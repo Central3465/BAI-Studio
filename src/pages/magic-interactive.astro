@@ -12,13 +12,11 @@ import { magicInteractiveUrl } from '../data/products';
     lead="An independent company that works alongside BAI Studio, with its own leadership, management and operations."
     crumbs={[{ label: 'Company', href: '/about' }, { label: 'Magic Interactive' }]}
   >
-    <div class="btn-row">
-      {magicInteractiveUrl ? (
+    {magicInteractiveUrl && (
+      <div class="btn-row">
         <a href={magicInteractiveUrl} class="btn" target="_blank" rel="noopener">Visit Magic Interactive <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
-      ) : (
-        <span class="btn" aria-disabled="true">Website link coming soon</span>
-      )}
-    </div>
+      </div>
+    )}
   </PageHeader>
 
   <section class="section">
@@ -30,14 +28,14 @@ import { magicInteractiveUrl } from '../data/products';
       <div class="stack">
         <dl class="facts card">
           <dt>Relationship</dt><dd>Independent sister company</dd>
-          <dt>Leadership</dt><dd>Directed by Hanlin Bai’s brother</dd>
+          <dt>Director</dt><dd>Matthew Bai</dd>
           <dt>Management</dt><dd>Separate from BAI Studio</dd>
           <dt>Operations</dt><dd>Separate from BAI Studio</dd>
-          <dt>Website</dt><dd>{magicInteractiveUrl ? <a href={magicInteractiveUrl}>{magicInteractiveUrl.replace(/^https?:\/\//, '')}</a> : <span class="placeholder-value">To be published</span>}</dd>
+          {magicInteractiveUrl && <><dt>Website</dt><dd><a href={magicInteractiveUrl}>{magicInteractiveUrl.replace(/^https?:\/\//, '')}</a></dd></>}
         </dl>
         <div class="prose">
           <p>
-            Magic Interactive is a separate company led by its own director. BAI Studio and Magic Interactive share a
+            Magic Interactive is a separate company led by its director, Matthew Bai, Hanlin Bai’s brother. BAI Studio and Magic Interactive share a
             family connection through their leadership and may collaborate where it makes sense, but each company makes
             its own decisions, manages its own staff and is responsible for its own products and services.
           </p>
@@ -59,7 +57,7 @@ import { magicInteractiveUrl } from '../data/products';
           <h3>Magic Interactive is…</h3>
           <ul class="checklist">
             <li><Icon name="check" /><span>An independent company</span></li>
-            <li><Icon name="check" /><span>Directed and managed by its own leadership</span></li>
+            <li><Icon name="check" /><span>Directed by Matthew Bai and managed by its own leadership</span></li>
             <li><Icon name="check" /><span>Responsible for its own products, customers and operations</span></li>
             <li><Icon name="check" /><span>A sister company that works alongside BAI Studio</span></li>
           </ul>

@@ -122,10 +122,8 @@ const channels = [
         <h2>Corporate information</h2>
       </div>
       <dl class="facts">
-        <dt>Company</dt><dd>{site.legalName ?? site.name}</dd>
+        <dt>Company</dt><dd>{site.name}</dd>
         <dt>Country</dt><dd>{site.country}</dd>
-        <dt>Registered office</dt><dd>{site.registration.registeredOffice ?? <span class="placeholder-value">To be published</span>}</dd>
-        <dt>Company number</dt><dd>{site.registration.companyNumber ?? <span class="placeholder-value">To be published</span>}</dd>
         <dt>Legal</dt><dd><a href="/legal">Legal information</a></dd>
       </dl>
     </div>

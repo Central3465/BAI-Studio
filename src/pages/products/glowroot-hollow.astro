@@ -30,12 +30,10 @@ const mechanics = [
     <span></span><span></span><span></span><span></span><span></span><span></span>
   </div>
   <Fragment slot="actions">
-    {glowrootRobloxUrl ? (
+    {glowrootRobloxUrl && (
       <a href={glowrootRobloxUrl} class="btn gr-btn" target="_blank" rel="noopener">Play on Roblox <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
-    ) : (
-      <span class="btn gr-btn" aria-disabled="true">Roblox link coming soon</span>
     )}
-    <a href="#updates" class="btn btn--outline-light">Patch notes</a>
+    <a href="#updates" class:list={['btn', glowrootRobloxUrl ? 'btn--outline-light' : 'gr-btn']}>Patch notes</a>
   </Fragment>
 
   <div class="gr-beta" role="note">
@@ -170,7 +168,7 @@ const mechanics = [
       {glowrootRobloxUrl ? (
         <a href={glowrootRobloxUrl} class="btn gr-btn" target="_blank" rel="noopener">Play on Roblox <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
       ) : (
-        <span class="btn gr-btn" aria-disabled="true">Roblox link coming soon</span>
+        <span class="gr-search">Search “Glowroot Hollow” on Roblox</span>
       )}
     </div>
   </section>
@@ -236,6 +234,7 @@ const mechanics = [
   .gr-kind--balance { color: var(--warn); }
   .empty-state h4 { margin: 0; }
 
+  .gr-search { font: 500 var(--fs-sm) var(--font-mono); color: #e8c468; }
   .gr-play { background: #0b1611; color: #b6c8bc; }
   .gr-play h2 { color: #fff; font-size: var(--fs-lg); margin-bottom: var(--s-2); }
   .gr-play p { margin: 0; }

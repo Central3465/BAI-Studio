@@ -1,21 +1,19 @@
 ---
-import Icon from './Icon.astro';
 import type { Person } from '../data/people';
 interface Props { person: Person; showBio?: boolean }
 const { person, showBio = true } = Astro.props;
-const initials = person.placeholder ? '' : person.name.split(' ').map((n) => n[0]).join('').slice(0, 2);
+const initials = person.name.split(' ').map((n) => n[0]).join('').slice(0, 2);
 ---
-<article class:list={['card', 'person', { 'person--placeholder': person.placeholder }]}>
+<article class="card person">
   <div class="person__head">
     <div class="person__avatar" aria-hidden="true">
-      {person.placeholder ? <Icon name="user" size={22} /> : initials}
+      {initials}
     </div>
     <div>
       <h3 class="person__name">{person.name}</h3>
       <p class="person__role">{person.role}</p>
     </div>
   </div>
-  {person.placeholder && <p class="person__note">Position profile — details will be published once confirmed.</p>}
   {showBio && person.bio && <p class="person__bio">{person.bio}</p>}
   {person.responsibilities && (
     <ul class="person__resp" role="list">
@@ -27,11 +25,8 @@ const initials = person.placeholder ? '' : person.name.split(' ').map((n) => n[0
 <style>
   .person__head { display: flex; gap: var(--s-4); align-items: center; margin-bottom: var(--s-4); }
   .person__avatar { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--ink-900); color: var(--paper); font-weight: 600; font-size: 1.05rem; letter-spacing: 0.02em; }
-  .person--placeholder { border-style: dashed; background: var(--paper-2); }
-  .person--placeholder .person__avatar { background: var(--paper); color: var(--ink-500); border: 1px dashed var(--line-strong); }
   .person__name { margin: 0 0 2px; font-size: var(--fs-base); }
   .person__role { margin: 0 !important; font-size: var(--fs-sm); color: var(--text-muted); }
-  .person__note { font-size: var(--fs-xs) !important; font-family: var(--font-mono); color: var(--text-faint) !important; }
   .person__resp { list-style: none; padding: 0; margin: var(--s-2) 0 0; display: grid; gap: var(--s-2); border-top: 1px solid var(--line); padding-top: var(--s-4); }
   .person__resp li { margin: 0; font-size: var(--fs-sm); color: var(--ink-700); padding-left: 1rem; position: relative; }
   .person__resp li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 6px; height: 1px; background: var(--ink-500); }

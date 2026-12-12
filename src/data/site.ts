@@ -1,15 +1,12 @@
 /**
  * Central company configuration.
  *
- * Everything that is a fact about the company (names, addresses, registration
- * details, contact channels) lives here so it can be confirmed and updated in
- * one place. Values set to `null` are deliberately unpublished: the UI renders
- * a clearly marked "to be confirmed" state instead of inventing a value.
+ * Everything that is a fact about the company (names, contact channels,
+ * navigation) lives here so it can be updated in one place.
  */
 
 export const site = {
   name: 'BAI Studio',
-  legalName: null as string | null, // e.g. "BAI Studio Ltd" — confirm before publishing
   url: 'https://bai.studio',
   tagline: 'A UK technology company building and stewarding independent software products.',
   description:
@@ -17,14 +14,6 @@ export const site = {
   country: 'United Kingdom',
   founded: null as string | null,
 
-  /** Registration details. Leave null until confirmed; never guess. */
-  registration: {
-    companyNumber: null as string | null,
-    registeredIn: 'England and Wales' as string | null,
-    registeredOffice: null as string | null,
-    vatNumber: null as string | null,
-    icoRegistration: null as string | null,
-  },
 
   /**
    * Contact channels. These addresses must be confirmed as live mailboxes

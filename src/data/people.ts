@@ -1,19 +1,13 @@
 /**
- * People shown on Leadership and Team pages.
- *
- * Only details that have been provided are published. Entries with
- * `placeholder: true` are vacant or not-yet-announced positions and are
- * rendered with a clearly marked placeholder card. Do not add names,
- * photographs, qualifications or biographies that have not been confirmed.
+ * People shown on the Leadership and Team pages.
  */
 
 export type Person = {
   name: string;
   role: string;
-  group: 'board' | 'executive' | 'product' | 'corporate';
+  group: 'board' | 'executive' | 'corporate';
   bio?: string;
   responsibilities?: string[];
-  placeholder?: boolean;
 };
 
 export const people: Person[] = [
@@ -25,25 +19,35 @@ export const people: Person[] = [
     responsibilities: ['Leads the board of directors', 'Long-term strategy and portfolio direction', 'Oversight of the Chief Executive'],
   },
   {
-    name: 'Chief Executive Officer',
-    role: 'CEO — profile to be published',
+    name: 'Oliver Wang',
+    role: 'Chief Executive Officer',
     group: 'executive',
-    placeholder: true,
+    bio: 'Oliver leads BAI Studio day to day, working with product teams and corporate services to deliver the strategy agreed by the board.',
     responsibilities: ['Day-to-day leadership of the company', 'Delivery of the board-approved strategy', 'Accountable to the board for company performance'],
   },
   {
-    name: 'Board director',
-    role: 'Director — profile to be published',
+    name: 'James Chidwick',
+    role: 'Board Director',
     group: 'board',
-    placeholder: true,
     responsibilities: ['Independent challenge and oversight', 'Risk, audit and compliance review'],
   },
   {
-    name: 'Board director',
-    role: 'Director — profile to be published',
+    name: 'Zhang Huang',
+    role: 'Board Director',
     group: 'board',
-    placeholder: true,
     responsibilities: ['Governance and stakeholder interests', 'Review of major decisions and investments'],
+  },
+  {
+    name: 'Tom',
+    role: 'Privacy team',
+    group: 'corporate',
+    responsibilities: ['Data deletion schedules and retention', 'Handling data protection requests'],
+  },
+  {
+    name: 'Jake',
+    role: 'Privacy team',
+    group: 'corporate',
+    responsibilities: ['Data protection requests and enquiries', 'Liaison with product teams, including Travelut'],
   },
 ];
 

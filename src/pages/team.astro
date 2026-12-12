@@ -7,7 +7,8 @@ import CtaBand from '../components/CtaBand.astro';
 import { people, teams } from '../data/people';
 import { products } from '../data/products';
 
-const leadership = people.filter((p) => p.group === 'executive' || p.name === 'Hanlin Bai');
+const leadership = people.filter((p) => p.group === 'executive' || p.group === 'board');
+const privacyTeam = people.filter((p) => p.group === 'corporate');
 const productFor = (slug: string | null) => (slug ? products.find((p) => p.slug === slug) : undefined);
 ---
 <BaseLayout title="Our team" description="The people and teams who build, maintain and support BAI Studio's products.">
@@ -30,13 +31,25 @@ const productFor = (slug: string | null) => (slug ? products.find((p) => p.slug 
     </div>
   </section>
 
+  <section class="section section--bordered">
+    <div class="container">
+      <div class="section-head">
+        <div><p class="eyebrow">Corporate services</p><h2>Privacy team</h2><p>Handles data protection requests, retention and deletion, and works with product teams on privacy matters.</p></div>
+        <a href="/legal/data-protection" class="btn btn--secondary">Data protection</a>
+      </div>
+      <div class="grid grid--3">
+        {privacyTeam.map((p) => <PersonCard person={p} />)}
+      </div>
+    </div>
+  </section>
+
   <section class="section section--subtle">
     <div class="container">
       <div class="section-head">
         <div>
           <p class="eyebrow">Product & corporate teams</p>
           <h2>Teams and responsibilities</h2>
-          <p>Individual team member profiles will be added as people choose to be featured. Roles below describe each team's responsibilities.</p>
+          <p>Each team's remit and the roles within it.</p>
         </div>
       </div>
       <div class="grid grid--2">

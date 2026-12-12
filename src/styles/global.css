@@ -459,17 +459,6 @@ hr { border: 0; border-top: 1px solid var(--line); margin: var(--s-7) 0; }
 .notice--warn { border-left-color: #d97706; background: var(--warn-tint); }
 .notice--warn svg { color: var(--warn); }
 
-.placeholder-value {
-  display: inline-block;
-  padding: 0 0.4em;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: 0.85em;
-  color: var(--ink-500);
-  background: var(--paper-2);
-}
-
 /* ---------- Empty / error states ---------- */
 .empty-state {
   display: grid;

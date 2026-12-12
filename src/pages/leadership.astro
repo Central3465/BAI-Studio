@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import PersonCard from '../components/PersonCard.astro';
 import Icon from '../components/Icon.astro';
-import Notice from '../components/Notice.astro';
 import { people } from '../data/people';
 
 const chair = people.find((p) => p.name === 'Hanlin Bai')!;
@@ -31,7 +30,7 @@ const responsibilities = [
   <PageHeader
     eyebrow="Leadership & governance"
     title="Accountable leadership, independent oversight"
-    lead="BAI Studio is led by a Chief Executive and governed by a board of directors chaired by our founder and largest shareholder, Hanlin Bai."
+    lead="BAI Studio is led by Chief Executive Oliver Wang and governed by a board of directors chaired by our founder and largest shareholder, Hanlin Bai."
     crumbs={[{ label: 'Company', href: '/about' }, { label: 'Leadership & governance' }]}
   />
 
@@ -70,11 +69,6 @@ const responsibilities = [
       <div class="grid grid--3">
         <PersonCard person={chair} showBio={false} />
         {directors.map((p) => <PersonCard person={p} />)}
-      </div>
-      <div style="margin-top: var(--s-6); max-width: 52rem;">
-        <Notice>
-          <p>Profiles marked “to be published” are positions whose holders’ details have not yet been announced. We will update this page as appointments are confirmed.</p>
-        </Notice>
       </div>
     </div>
   </section>
@@ -116,10 +110,10 @@ const responsibilities = [
   <section class="section section--subtle">
     <div class="container">
       <div class="section-head"><div><p class="eyebrow">Organisational structure</p><h2>How the company fits together</h2></div></div>
-      <div class="orgchart" role="img" aria-label="Organisational chart: the Board of directors, chaired by Hanlin Bai, oversees the Chief Executive Officer. The CEO leads corporate services and four product teams: Travelut, Headway, JamTime and Glowroot Hollow. Magic Interactive is a separate, independent sister company.">
+      <div class="orgchart" role="img" aria-label="Organisational chart: the Board of directors, chaired by Hanlin Bai, oversees the Chief Executive Officer, Oliver Wang. The CEO leads corporate services and four product teams: Travelut, Headway, JamTime and Glowroot Hollow. Magic Interactive is a separate, independent sister company.">
         <div class="orgchart__row"><div class="oc oc--dark"><span>Board of directors</span><strong>Chair: Hanlin Bai</strong></div></div>
         <div class="orgchart__line"></div>
-        <div class="orgchart__row"><div class="oc"><span>Executive</span><strong>Chief Executive Officer</strong></div></div>
+        <div class="orgchart__row"><div class="oc"><span>Executive</span><strong>CEO: Oliver Wang</strong></div></div>
         <div class="orgchart__line"></div>
         <div class="orgchart__row orgchart__row--wide">
           <div class="oc oc--soft"><span>Corporate services</span><strong>Legal · Privacy · People · Finance · Engineering · Security</strong></div>
@@ -132,7 +126,7 @@ const responsibilities = [
           <div class="oc"><span>Product</span><strong>Glowroot Hollow</strong></div>
         </div>
         <div class="orgchart__sister">
-          <div class="oc oc--dashed"><span>Independent sister company</span><strong>Magic Interactive</strong><em>Separate management — not part of this structure</em></div>
+          <div class="oc oc--dashed"><span>Independent sister company</span><strong>Magic Interactive — Director: Matthew Bai</strong><em>Separate management — not part of this structure</em></div>
         </div>
       </div>
     </div>

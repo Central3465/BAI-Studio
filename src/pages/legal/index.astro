@@ -1,27 +1,17 @@
 ---
 import LegalLayout from '../../layouts/LegalLayout.astro';
-import Notice from '../../components/Notice.astro';
 import { site, legalPages } from '../../data/site';
-const r = site.registration;
-const tbc = '<span class="placeholder-value">To be published</span>';
-const v = (x: string | null) => x ?? tbc;
 ---
 <LegalLayout title="Legal information" lead="Corporate and regulatory information about BAI Studio, and links to the policies that apply to this website and our products.">
   <h2>Company details</h2>
   <table>
     <tbody>
-      <tr><th scope="row">Company name</th><td set:html={v(site.legalName ?? site.name)} /></tr>
-      <tr><th scope="row">Jurisdiction</th><td set:html={v(r.registeredIn)} /></tr>
-      <tr><th scope="row">Company number</th><td set:html={v(r.companyNumber)} /></tr>
-      <tr><th scope="row">Registered office</th><td set:html={v(r.registeredOffice)} /></tr>
-      <tr><th scope="row">VAT number</th><td set:html={v(r.vatNumber)} /></tr>
-      <tr><th scope="row">ICO registration</th><td set:html={v(r.icoRegistration)} /></tr>
+      <tr><th scope="row">Company name</th><td>{site.name}</td></tr>
+      <tr><th scope="row">Country</th><td>{site.country}</td></tr>
+      <tr><th scope="row">General enquiries</th><td><a href={`mailto:${site.contact.general}`}>{site.contact.general}</a></td></tr>
       <tr><th scope="row">Legal contact</th><td><a href={`mailto:${site.contact.legal}`}>{site.contact.legal}</a></td></tr>
     </tbody>
   </table>
-  <Notice>
-    <p>Details marked “To be published” will be added once confirmed. We do not publish registration details until they have been verified.</p>
-  </Notice>
 
   <h2>Governance</h2>
   <p>BAI Studio is governed by a board of directors chaired by its founder, Hanlin Bai, and led day to day by a Chief Executive Officer. See <a href="/leadership">Leadership & governance</a>.</p>

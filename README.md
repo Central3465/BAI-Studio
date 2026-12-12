@@ -29,18 +29,11 @@ src/
   styles/global.css  Design system: tokens, base, layout, components
 ```
 
-## Unconfirmed details
+## Optional links
 
-Facts that have not been confirmed are deliberately set to `null` and render as
-"To be published" / "coming soon". Fill them in before launch:
-
-- `src/data/site.ts` — legal company name, company number, registered office, VAT, ICO registration.
-- `src/data/site.ts` — **contact email addresses must be confirmed as live mailboxes.**
-- `src/data/products.ts` — `glowrootRobloxUrl`, `magicInteractiveUrl`.
-- `src/data/people.ts` — CEO and board director profiles (placeholders until announced).
-
-Legal pages (`src/pages/legal/`) are a starting point written for a UK company and
-UK GDPR, and should be reviewed by a qualified adviser before publication.
+`glowrootRobloxUrl` and `magicInteractiveUrl` in `src/data/products.ts` are `null`
+until real URLs exist; the related buttons are hidden while they are unset.
+Confirm the contact addresses in `src/data/site.ts` are live mailboxes.
 
 ## Adding content
 

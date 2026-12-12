@@ -1,6 +1,6 @@
 /**
  * Product portfolio. Links set to `null` have not been confirmed and are
- * rendered as "coming soon" rather than as guessed URLs.
+ * hidden rather than replaced with guessed URLs.
  */
 
 export type ProductLink = { label: string; href: string };
