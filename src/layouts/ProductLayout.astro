@@ -1,0 +1,81 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import Icon from '../components/Icon.astro';
+import { getProduct, products } from '../data/products';
+
+interface Props {
+  slug: string;
+  title: string; // hero headline
+  lead: string;
+  /** "dark" for products whose identity suits a dark hero (e.g. games). */
+  tone?: 'light' | 'dark';
+}
+const { slug, title, lead, tone = 'light' } = Astro.props;
+const p = getProduct(slug);
+const idx = products.findIndex((x) => x.slug === slug);
+const next = products[(idx + 1) % products.length];
+---
+<BaseLayout title={p.name} description={p.summary} bodyClass={`product product--${p.slug}`}>
+  <div class="product-scope" style={`--p-accent:${p.theme.accent};--p-accent-ink:${p.theme.accentInk};--p-tint:${p.theme.tint}`}>
+    <section class:list={['p-hero', `p-hero--${tone}`]}>
+      <slot name="hero-bg" />
+      <div class="container p-hero__inner">
+        <Breadcrumbs items={[{ label: 'Products', href: '/products' }, { label: p.name }]} inverse={tone === 'dark'} />
+        <div class="p-hero__meta">
+          <span class="p-hero__icon"><Icon name={p.icon} size={22} /></span>
+          <span class="p-hero__name">{p.name}</span>
+          <StatusBadge status={p.status} />
+        </div>
+        <h1>{title}</h1>
+        <p class="lead">{lead}</p>
+        <div class="btn-row">
+          <slot name="actions">
+            {p.links.map((l, i) => (
+              <a href={l.href} class:list={['btn', i === 0 ? 'p-btn' : tone === 'dark' ? 'btn--outline-light' : 'btn--secondary']} target="_blank" rel="noopener">
+                {l.label} <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            ))}
+          </slot>
+        </div>
+        <p class="p-hero__by">A product of <a href="/about">BAI Studio</a></p>
+      </div>
+    </section>
+
+    <slot />
+
+    <nav class="section section--tight section--bordered p-next" aria-label="More products">
+      <div class="container p-next__inner">
+        <a href="/products" class="link-arrow"><Icon name="arrow-left" size={16} /> All products</a>
+        <a href={`/products/${next.slug}`} class="p-next__link">
+          <span class="mono small muted">Next product</span>
+          <span class="link-arrow">{next.name} <Icon name="arrow-right" size={16} /></span>
+        </a>
+      </div>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .p-hero { position: relative; overflow: hidden; padding-block: var(--s-8) var(--s-9); background: var(--p-tint); border-bottom: 1px solid var(--line); }
+  .p-hero__inner { position: relative; z-index: 1; }
+  .p-hero h1 { max-width: 20ch; font-size: clamp(2.125rem, 1.6rem + 2.2vw, 3.25rem); }
+  .p-hero .lead { margin-bottom: var(--s-6); }
+  .p-hero__meta { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-5); }
+  .p-hero__icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius); background: var(--p-accent); color: var(--p-accent-ink); }
+  .p-hero__name { font-weight: 600; font-size: var(--fs-md); }
+  .p-hero__by { margin: var(--s-6) 0 0; font-size: var(--fs-xs); color: var(--text-faint); font-family: var(--font-mono); }
+  .p-hero--dark { background: #0b1611; color: #d5e2d9; border-bottom-color: #0b1611; }
+  .p-hero--dark h1 { color: #fff; }
+  .p-hero--dark .lead { color: #b6c8bc; }
+  .p-hero--dark .p-hero__name { color: #fff; }
+  .p-hero--dark .p-hero__by, .p-hero--dark .p-hero__by a { color: #9fb3a6; }
+  .product-scope :global(.p-btn) { --btn-bg: var(--p-accent); --btn-fg: var(--p-accent-ink); --btn-border: var(--p-accent); }
+  .product-scope :global(.p-btn:hover) { --btn-bg: color-mix(in srgb, var(--p-accent) 85%, black); --btn-border: var(--btn-bg); }
+  .product-scope :global(.eyebrow) { color: var(--p-accent); }
+  .product-scope :global(.icon-tile) { background: var(--p-tint); color: var(--p-accent); }
+  .p-next__inner { display: flex; justify-content: space-between; align-items: center; gap: var(--s-5); }
+  .p-next__link { display: grid; justify-items: end; text-decoration: none; }
+  .p-next .link-arrow { font-size: var(--fs-md); }
+</style>

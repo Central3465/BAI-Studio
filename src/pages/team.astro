@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PersonCard from '../components/PersonCard.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { people, teams } from '../data/people';
+import { products } from '../data/products';
+
+const leadership = people.filter((p) => p.group === 'executive' || p.name === 'Hanlin Bai');
+const productFor = (slug: string | null) => (slug ? products.find((p) => p.slug === slug) : undefined);
+---
+<BaseLayout title="Our team" description="The people and teams who build, maintain and support BAI Studio's products.">
+  <PageHeader
+    eyebrow="The team behind BAI Studio"
+    title="The people who build and maintain our products"
+    lead="Each product is owned by a dedicated team, supported by shared corporate services. Here's who does what."
+    crumbs={[{ label: 'Company', href: '/about' }, { label: 'Our team' }]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><p class="eyebrow">Leadership</p><h2>Company leadership</h2></div>
+        <a href="/leadership" class="btn btn--secondary">Leadership & governance</a>
+      </div>
+      <div class="grid grid--3">
+        {leadership.map((p) => <PersonCard person={p} showBio={false} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Product & corporate teams</p>
+          <h2>Teams and responsibilities</h2>
+          <p>Individual team member profiles will be added as people choose to be featured. Roles below describe each team's responsibilities.</p>
+        </div>
+      </div>
+      <div class="grid grid--2">
+        {teams.map((t) => {
+          const p = productFor(t.product);
+          return (
+            <article class="card team" style={p ? `--p-accent:${p.theme.accent};--p-tint:${p.theme.tint}` : ''}>
+              <div class="team__head">
+                <span class="team__icon"><Icon name={p?.icon ?? 'building'} size={20} /></span>
+                <div>
+                  <h3>{t.name}</h3>
+                  {p ? <a href={`/products/${p.slug}`} class="small">{p.name} product page</a> : <span class="small muted">Serves every product</span>}
+                </div>
+              </div>
+              <p>{t.remit}</p>
+              <h4 class="team__label">Roles</h4>
+              <ul class="team__roles" role="list">
+                {t.roles.map((r) => <li>{r}</li>)}
+              </ul>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Join the team" text="We list paid roles, internships and volunteer opportunities on our careers page.">
+    <a href="/careers" class="btn btn--light">View careers</a>
+    <a href="/support" class="btn btn--outline-light">Contribute to open source</a>
+  </CtaBand>
+</BaseLayout>
+
+<style>
+  .team { --p-accent: var(--ink-700); --p-tint: var(--paper-2); }
+  .team__head { display: flex; gap: var(--s-4); align-items: center; margin-bottom: var(--s-4); }
+  .team__head h3 { margin: 0; }
+  .team__icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius); background: var(--p-tint); color: var(--p-accent); flex: none; }
+  .team__label { margin: var(--s-2) 0 var(--s-3); font: 500 var(--fs-xs) var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); }
+  .team__roles { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .team__roles li { margin: 0; padding: 0.25rem 0.65rem; border: 1px solid var(--line); border-radius: 999px; font-size: var(--fs-xs); color: var(--ink-700); }
+</style>

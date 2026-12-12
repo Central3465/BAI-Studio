@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro';
+import StatusBadge from './StatusBadge.astro';
+import type { Product } from '../data/products';
+interface Props { product: Product; headingLevel?: 'h2' | 'h3'; showHighlights?: boolean }
+const { product: p, headingLevel = 'h3', showHighlights = true } = Astro.props;
+const H = headingLevel;
+---
+<article class="card card--link product-card" style={`--p-accent:${p.theme.accent};--p-tint:${p.theme.tint}`}>
+  <div class="product-card__top">
+    <span class="product-card__icon"><Icon name={p.icon} size={22} /></span>
+    <StatusBadge status={p.status} />
+  </div>
+  <p class="product-card__cat">{p.category}</p>
+  <H class="product-card__name">
+    <a class="card__link" href={`/products/${p.slug}`}>{p.name}</a>
+  </H>
+  <p>{p.summary}</p>
+  {showHighlights && (
+    <ul class="product-card__list" role="list">
+      {p.highlights.map((h) => <li>{h}</li>)}
+    </ul>
+  )}
+  <div class="card__foot">
+    <span class="link-arrow product-card__more" aria-hidden="true">Explore {p.name} <Icon name="arrow-right" size={16} /></span>
+  </div>
+</article>
+
+<style>
+  .product-card { border-top: 3px solid var(--p-accent); }
+  .product-card__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--s-5); }
+  .product-card__icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius); background: var(--p-tint); color: var(--p-accent); }
+  .product-card__cat { margin: 0 0 var(--s-1); font: 500 var(--fs-xs) var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint) !important; }
+  .product-card__name { font-size: var(--fs-lg); margin-bottom: var(--s-3); }
+  .product-card__list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .product-card__list li { margin: 0; padding: 0.15rem 0.55rem; font-size: var(--fs-xs); color: var(--ink-700); background: var(--paper-2); border-radius: var(--radius-sm); }
+  .product-card__more { color: var(--p-accent); font-size: var(--fs-sm); }
+  .product-card:hover .product-card__more :global(svg) { transform: translateX(3px); }
+</style>

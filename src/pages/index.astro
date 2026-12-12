@@ -1,0 +1,261 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import ProductCard from '../components/ProductCard.astro';
+import NewsCard from '../components/NewsCard.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import CtaBand from '../components/CtaBand.astro';
+import EmptyState from '../components/EmptyState.astro';
+import { products } from '../data/products';
+import { corporateFunctions, values } from '../data/site';
+import { getNews } from '../lib/news';
+
+const news = (await getNews()).slice(0, 3);
+---
+<BaseLayout>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow">UK technology company</p>
+        <h1>Independent software products, built and stewarded for the long term.</h1>
+        <p class="lead">
+          BAI Studio is a UK-based parent technology company. We develop, maintain and oversee a portfolio of
+          independent products — in public transport, open source, music and gaming — and provide the shared legal,
+          privacy, engineering and operational foundations they rely on.
+        </p>
+        <div class="btn-row">
+          <a href="/products" class="btn">Explore our products <Icon name="arrow-right" size={16} /></a>
+          <a href="/about" class="btn btn--secondary">About the company</a>
+        </div>
+      </div>
+
+      <aside class="portfolio-panel" aria-labelledby="portfolio-panel-title">
+        <div class="portfolio-panel__head">
+          <h2 id="portfolio-panel-title">Portfolio</h2>
+          <span class="mono small muted">{products.length} products</span>
+        </div>
+        <ul role="list">
+          {products.map((p) => (
+            <li>
+              <a href={`/products/${p.slug}`} style={`--p-accent:${p.theme.accent};--p-tint:${p.theme.tint}`}>
+                <span class="portfolio-panel__icon"><Icon name={p.icon} size={18} /></span>
+                <span class="portfolio-panel__text">
+                  <strong>{p.name}</strong>
+                  <span>{p.category}</span>
+                </span>
+                <StatusBadge status={p.status} />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a href="/magic-interactive" class="portfolio-panel__sister">
+          <span>Sister company: <strong>Magic Interactive</strong></span>
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Overview -->
+  <section class="section section--bordered">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">What we do</p>
+        <h2>One company. Independent products. Shared foundations.</h2>
+        <p class="muted">
+          Each of our products has its own team, roadmap and community. BAI Studio sits above them as the parent
+          company: setting standards, managing risk, and providing the corporate functions that would be hard for a
+          small product team to sustain alone.
+        </p>
+        <a href="/about" class="link-arrow">How the company works <Icon name="arrow-right" size={16} /></a>
+      </div>
+      <ul class="functions" role="list">
+        {corporateFunctions.map((f) => (
+          <li class="reveal">
+            <span class="icon-tile"><Icon name={f.icon} /></span>
+            <div>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="section section--subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Our products</p>
+          <h2>A growing portfolio</h2>
+          <p>From live transport data to on-device audio analysis, our products share a commitment to usefulness, privacy and craft.</p>
+        </div>
+        <a href="/products" class="btn btn--secondary">View all products</a>
+      </div>
+      <div class="grid grid--2">
+        {products.map((p) => <ProductCard product={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Values -->
+  <section class="section section--dark">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Our values</p>
+          <h2>How we make decisions</h2>
+          <p>Principles that apply to every product we build and every team we support.</p>
+        </div>
+      </div>
+      <ol class="values" role="list">
+        {values.map((v, i) => (
+          <li class="reveal">
+            <span class="values__num mono">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{v.title}</h3>
+            <p>{v.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Governance snapshot -->
+  <section class="section">
+    <div class="container split split--even">
+      <div>
+        <p class="eyebrow">Leadership & governance</p>
+        <h2>Clear accountability, from the board to every product</h2>
+        <p class="muted">
+          BAI Studio is led by a Chief Executive and governed by a board of directors chaired by our founder and largest
+          shareholder, Hanlin Bai. The board sets direction and oversees risk; the executive team runs the company day to
+          day; product teams own their products.
+        </p>
+        <div class="btn-row">
+          <a href="/leadership" class="btn btn--secondary">Leadership & governance</a>
+          <a href="/team" class="btn btn--ghost">Meet the team <Icon name="arrow-right" size={16} /></a>
+        </div>
+      </div>
+      <ol class="org" role="list" aria-label="Organisational structure">
+        <li class="org__node org__node--board"><span class="mono">Board of directors</span><strong>Chaired by Hanlin Bai, Founder</strong></li>
+        <li class="org__node"><span class="mono">Executive</span><strong>Chief Executive Officer</strong></li>
+        <li class="org__node"><span class="mono">Shared functions</span><strong>Legal · Privacy · People · Finance · Engineering · Security</strong></li>
+        <li class="org__node org__node--products">
+          <span class="mono">Product teams</span>
+          <strong>Travelut · Headway · JamTime · Glowroot Hollow</strong>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- News -->
+  <section class="section section--subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">News & announcements</p>
+          <h2>Latest from BAI Studio</h2>
+        </div>
+        <a href="/news" class="btn btn--secondary">All news</a>
+      </div>
+      {news.length ? (
+        <div class="grid grid--3">{news.map((post) => <NewsCard post={post} />)}</div>
+      ) : (
+        <EmptyState icon="megaphone" title="No announcements yet" text="Company and product news will appear here." />
+      )}
+    </div>
+  </section>
+
+  <!-- Quick links -->
+  <section class="section">
+    <div class="container grid grid--3">
+      <a class="card card--link quick" href="/careers">
+        <span class="icon-tile"><Icon name="briefcase" /></span>
+        <h3>Careers</h3>
+        <p>Current opportunities, internships and volunteer roles across our teams.</p>
+        <span class="card__foot link-arrow">View careers <Icon name="arrow-right" size={16} /></span>
+      </a>
+      <a class="card card--link quick" href="/support">
+        <span class="icon-tile"><Icon name="heart" /></span>
+        <h3>Support our work</h3>
+        <p>Contribute code, documentation, bug reports or feedback to our open-source projects.</p>
+        <span class="card__foot link-arrow">Ways to help <Icon name="arrow-right" size={16} /></span>
+      </a>
+      <a class="card card--link quick" href="/legal">
+        <span class="icon-tile"><Icon name="shield" /></span>
+        <h3>Corporate information</h3>
+        <p>Privacy, data protection, terms, cookies and open-source licensing.</p>
+        <span class="card__foot link-arrow">Legal information <Icon name="arrow-right" size={16} /></span>
+      </a>
+    </div>
+  </section>
+
+  <CtaBand title="Get in touch" text="Business enquiries, product support, press or careers — we'll direct your message to the right team.">
+    <a href="/contact" class="btn btn--light">Contact us</a>
+    <a href="/about" class="btn btn--outline-light">Learn more about us</a>
+  </CtaBand>
+</BaseLayout>
+
+<style>
+  .hero { padding-block: var(--s-9) var(--s-9); background:
+      linear-gradient(to bottom, var(--paper-2), var(--paper) 85%); }
+  .hero__inner { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-8); align-items: center; }
+  .hero h1 { font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.4rem); max-width: 18ch; }
+  .hero .lead { margin-bottom: var(--s-6); }
+  @media (max-width: 960px) { .hero__inner { grid-template-columns: 1fr; } .hero { padding-block: var(--s-8); } }
+
+  .portfolio-panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden; }
+  .portfolio-panel__head { display: flex; justify-content: space-between; align-items: center; padding: var(--s-4) var(--s-5); border-bottom: 1px solid var(--line); }
+  .portfolio-panel__head h2 { margin: 0; font-size: var(--fs-sm); font-family: var(--font-mono); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-600); }
+  .portfolio-panel ul { list-style: none; margin: 0; padding: var(--s-2); }
+  .portfolio-panel li { margin: 0; }
+  .portfolio-panel ul a { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s-4); align-items: center; padding: var(--s-3); border-radius: var(--radius); text-decoration: none; color: var(--ink-900); transition: background-color var(--dur) var(--ease); }
+  .portfolio-panel ul a:hover { background: var(--paper-2); }
+  .portfolio-panel__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--radius); background: var(--p-tint); color: var(--p-accent); }
+  .portfolio-panel__text { display: grid; line-height: 1.3; }
+  .portfolio-panel__text strong { font-weight: 600; font-size: var(--fs-sm); }
+  .portfolio-panel__text span { font-size: var(--fs-xs); color: var(--text-faint); }
+  .portfolio-panel__sister { display: flex; justify-content: space-between; align-items: center; padding: var(--s-4) var(--s-5); border-top: 1px solid var(--line); background: var(--paper-2); font-size: var(--fs-sm); color: var(--ink-700); text-decoration: none; }
+  .portfolio-panel__sister:hover { color: var(--brand); }
+
+  .functions { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-6) var(--s-6); }
+  .functions li { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: var(--s-4); }
+  .functions .icon-tile { margin: 0; }
+  .functions h3 { font-size: var(--fs-base); margin-bottom: var(--s-1); }
+  .functions p { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+  @media (max-width: 600px) { .functions { grid-template-columns: 1fr; } }
+
+  .values { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgb(255 255 255 / 0.14); }
+  .values li { margin: 0; padding: var(--s-6) var(--s-5) 0 0; }
+  .values li + li { padding-left: var(--s-5); border-left: 1px solid rgb(255 255 255 / 0.1); }
+  .values__num { display: block; color: var(--brand-on-dark); margin-bottom: var(--s-4); font-size: var(--fs-xs); }
+  .values h3 { font-size: var(--fs-md); }
+  .values p { color: #aeb5c2; font-size: var(--fs-sm); margin: 0; }
+  @media (max-width: 960px) {
+    .values { grid-template-columns: 1fr 1fr; }
+    .values li:nth-child(3) { padding-left: 0; border-left: 0; }
+  }
+  @media (max-width: 560px) {
+    .values { grid-template-columns: 1fr; }
+    .values li, .values li + li { padding-left: 0; border-left: 0; padding-bottom: var(--s-2); }
+  }
+
+  .org { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); position: relative; }
+  .org::before { content: ''; position: absolute; left: 22px; top: 24px; bottom: 24px; width: 1px; background: var(--line-strong); }
+  .org__node { position: relative; margin: 0; display: grid; gap: 2px; padding: var(--s-4) var(--s-5) var(--s-4) 52px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper); }
+  .org__node::before { content: ''; position: absolute; left: 17px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; background: var(--paper); border: 2px solid var(--brand); }
+  .org__node span { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); }
+  .org__node strong { font-weight: 500; font-size: var(--fs-sm); }
+  .org__node--board { background: var(--ink-900); border-color: var(--ink-900); color: #fff; }
+  .org__node--board span { color: var(--brand-on-dark); }
+  .org__node--board::before { background: var(--brand-on-dark); border-color: var(--brand-on-dark); }
+  .org__node--products::before { background: var(--brand); }
+
+  .quick { text-decoration: none; color: inherit; }
+  .quick h3 { color: var(--ink-900); }
+  .quick .link-arrow { color: var(--brand); font-size: var(--fs-sm); }
+  .quick:hover .link-arrow :global(svg) { transform: translateX(3px); }
+</style>

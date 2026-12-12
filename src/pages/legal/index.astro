@@ -1,0 +1,42 @@
+---
+import LegalLayout from '../../layouts/LegalLayout.astro';
+import Notice from '../../components/Notice.astro';
+import { site, legalPages } from '../../data/site';
+const r = site.registration;
+const tbc = '<span class="placeholder-value">To be published</span>';
+const v = (x: string | null) => x ?? tbc;
+---
+<LegalLayout title="Legal information" lead="Corporate and regulatory information about BAI Studio, and links to the policies that apply to this website and our products.">
+  <h2>Company details</h2>
+  <table>
+    <tbody>
+      <tr><th scope="row">Company name</th><td set:html={v(site.legalName ?? site.name)} /></tr>
+      <tr><th scope="row">Jurisdiction</th><td set:html={v(r.registeredIn)} /></tr>
+      <tr><th scope="row">Company number</th><td set:html={v(r.companyNumber)} /></tr>
+      <tr><th scope="row">Registered office</th><td set:html={v(r.registeredOffice)} /></tr>
+      <tr><th scope="row">VAT number</th><td set:html={v(r.vatNumber)} /></tr>
+      <tr><th scope="row">ICO registration</th><td set:html={v(r.icoRegistration)} /></tr>
+      <tr><th scope="row">Legal contact</th><td><a href={`mailto:${site.contact.legal}`}>{site.contact.legal}</a></td></tr>
+    </tbody>
+  </table>
+  <Notice>
+    <p>Details marked “To be published” will be added once confirmed. We do not publish registration details until they have been verified.</p>
+  </Notice>
+
+  <h2>Governance</h2>
+  <p>BAI Studio is governed by a board of directors chaired by its founder, Hanlin Bai, and led day to day by a Chief Executive Officer. See <a href="/leadership">Leadership & governance</a>.</p>
+
+  <h2>Sister company</h2>
+  <p>Magic Interactive is an independent company with its own management and operations. It is not a subsidiary or division of BAI Studio, and BAI Studio is not responsible for its products, services or content. See <a href="/magic-interactive">Magic Interactive</a>.</p>
+
+  <h2>Products</h2>
+  <p>Each of our products may have its own terms of service and privacy notice, which are presented within the product and take precedence over general website policies for that product. Roblox experiences, including Glowroot Hollow, are also subject to the Roblox Terms of Use.</p>
+
+  <h2>Trade marks</h2>
+  <p>“BAI Studio”, “Travelut”, “Headway”, “JamTime” and “Glowroot Hollow” are names used by BAI Studio for its company and products. Third-party names — including Transport for London, bustimes.org, Roblox and Stripe — belong to their respective owners and are used only to describe integrations or platforms. Their use does not imply endorsement.</p>
+
+  <h2>Policies</h2>
+  <ul>
+    {legalPages.filter((l) => l.href !== '/legal').map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+  </ul>
+</LegalLayout>

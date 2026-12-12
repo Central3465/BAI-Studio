@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro';
+interface Props { icon?: string; title: string; text?: string; headingLevel?: 'h2' | 'h3' }
+const { icon = 'info', title, text, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+---
+<div class="empty-state" role="status">
+  <Icon name={icon} />
+  <H>{title}</H>
+  {text && <p>{text}</p>}
+  {Astro.slots.has('default') && <div class="btn-row"><slot /></div>}
+</div>

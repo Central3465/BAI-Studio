@@ -1,0 +1,128 @@
+---
+import ProductLayout from '../../layouts/ProductLayout.astro';
+import Icon from '../../components/Icon.astro';
+import Notice from '../../components/Notice.astro';
+
+const features = [
+  { icon: 'clock', title: 'Live departures', text: 'Real-time bus and train departure information for the stops and stations you use, so you know exactly when to leave.' },
+  { icon: 'map', title: 'Journey planning', text: 'Plan journeys across public transport with clear routes, connections and timings.' },
+  { icon: 'database', title: 'Integrated transport data', text: 'Travelut brings together public transport data sources into a single, consistent experience.' },
+  { icon: 'camera', title: 'Community bus photography', text: 'Share and browse photographs of buses and vehicles, contributed by the Travelut community.' },
+  { icon: 'star', title: 'Enthusiast features', text: 'Tools for people who love public transport — tracking vehicles, routes and fleets in more detail.' },
+  { icon: 'users', title: 'Built with the community', text: 'Feature ideas and feedback from passengers and enthusiasts directly shape what we build next.' },
+];
+---
+<ProductLayout
+  slug="travelut"
+  title="Public transport, made easier for everyone."
+  lead="Travelut combines live departures, journey planning and a passionate enthusiast community in one app — designed to make travelling by bus and train simpler and more accessible."
+>
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Features</p>
+          <h2>Everything you need for the journey</h2>
+          <p>Whether you're commuting or chasing a rare vehicle, Travelut is designed around how people actually use public transport.</p>
+        </div>
+      </div>
+      <div class="grid grid--3">
+        {features.map((f) => (
+          <div class="card reveal">
+            <span class="icon-tile"><Icon name={f.icon} /></span>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Purpose</p>
+        <h2>Making travel easier and more accessible</h2>
+      </div>
+      <div class="prose">
+        <p>
+          Public transport works best when people have confidence in it. Travelut exists to give passengers clear, timely
+          information — when the next bus is coming, how to get from A to B, and what's happening on the network — in an
+          interface that's straightforward to use.
+        </p>
+        <p>
+          Accessibility is part of that goal: clear typography, sensible contrast and predictable navigation help more
+          people travel independently.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Community</p>
+        <h2>For passengers and enthusiasts alike</h2>
+      </div>
+      <div class="prose">
+        <p>
+          Travelut is a community-oriented product. Alongside everyday journey tools, it celebrates the people who
+          know the network best — the transport enthusiasts who photograph vehicles, follow fleet changes and spot
+          what's running where.
+        </p>
+        <p>
+          We ask everyone who contributes photographs to respect other people's privacy — and we take reports of
+          inappropriate content seriously.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle" aria-labelledby="plans">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Subscription</p>
+          <h2 id="plans">Travelut and Travelut Plus</h2>
+          <p>Travelut's core features are free. Travelut Plus is an optional subscription for people who want more — and who want to support ongoing development.</p>
+        </div>
+      </div>
+      <div class="grid grid--2 plans">
+        <div class="card">
+          <p class="eyebrow">Travelut</p>
+          <h3 class="plan__price">Free</h3>
+          <ul class="checklist">
+            <li><Icon name="check" /><span>Live departures</span></li>
+            <li><Icon name="check" /><span>Journey planning</span></li>
+            <li><Icon name="check" /><span>Community features</span></li>
+          </ul>
+        </div>
+        <div class="card plan--plus">
+          <p class="eyebrow">Travelut Plus</p>
+          <h3 class="plan__price">Optional subscription</h3>
+          <ul class="checklist">
+            <li><Icon name="check" /><span>Additional features for frequent travellers and enthusiasts</span></li>
+            <li><Icon name="check" /><span>Directly supports Travelut's development</span></li>
+            <li><Icon name="check" /><span>Billing handled securely by Stripe</span></li>
+          </ul>
+          <p class="small muted">Current pricing and the full list of Plus benefits are shown in the app and on travelut.app.</p>
+        </div>
+      </div>
+      <div class="payments">
+        <Notice>
+          <p><strong>Secure payments with Stripe.</strong> Travelut Plus payments are processed by Stripe, a PCI DSS-compliant payment provider. Your full card details are handled by Stripe and are never stored on Travelut or BAI Studio servers.</p>
+        </Notice>
+      </div>
+      <div class="btn-row" style="margin-top: var(--s-6)">
+        <a href="https://www.travelut.app" class="btn p-btn" target="_blank" rel="noopener">Get Travelut <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a href="/legal/privacy" class="btn btn--secondary">Privacy information</a>
+      </div>
+    </div>
+  </section>
+</ProductLayout>
+
+<style>
+  .plan__price { font-size: var(--fs-lg); margin-bottom: var(--s-5); }
+  .plan--plus { border-color: var(--p-accent); box-shadow: inset 0 3px 0 var(--p-accent); }
+  .payments { margin-top: var(--s-6); max-width: 52rem; }
+</style>

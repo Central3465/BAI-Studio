@@ -1,0 +1,9 @@
+---
+import Icon from './Icon.astro';
+interface Props { tone?: 'info' | 'warn' }
+const { tone = 'info' } = Astro.props;
+---
+<div class:list={['notice', { 'notice--warn': tone === 'warn' }]}>
+  <Icon name={tone === 'warn' ? 'alert' : 'info'} />
+  <div><slot /></div>
+</div>

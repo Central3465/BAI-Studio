@@ -1,0 +1,29 @@
+---
+import Breadcrumbs from './Breadcrumbs.astro';
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  crumbs?: { label: string; href?: string }[];
+  variant?: 'default' | 'subtle';
+}
+const { eyebrow, title, lead, crumbs, variant = 'subtle' } = Astro.props;
+---
+<section class:list={['page-header', `page-header--${variant}`]}>
+  <div class="container">
+    {crumbs && <Breadcrumbs items={crumbs} />}
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .page-header { padding-block: var(--s-8) var(--s-8); border-bottom: 1px solid var(--line); }
+  .page-header--subtle { background: var(--paper-2); }
+  .page-header h1 { max-width: 22ch; margin-bottom: var(--s-4); }
+  .page-header .lead { margin-bottom: 0; }
+  .page-header :global(.btn-row) { margin-top: var(--s-6); }
+  @media (max-width: 720px) { .page-header { padding-block: var(--s-7); } }
+</style>

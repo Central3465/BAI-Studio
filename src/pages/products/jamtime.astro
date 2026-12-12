@@ -1,0 +1,104 @@
+---
+import ProductLayout from '../../layouts/ProductLayout.astro';
+import Icon from '../../components/Icon.astro';
+
+const repo = 'https://github.com/Central3465/jamatime';
+const features = [
+  { icon: 'sparkle', title: 'Automatic practice detection', text: 'JamTime recognises when you are playing, so you never forget to start or stop a timer.' },
+  { icon: 'cpu', title: 'On-device audio analysis', text: 'Detection runs locally on your own hardware. Audio is analysed on the device and is not uploaded.' },
+  { icon: 'database', title: 'SQLite storage', text: 'Your practice history lives in a local SQLite database — portable, inspectable and yours.' },
+  { icon: 'device', title: 'Cross-platform', text: 'Designed to run across the platforms musicians actually use.' },
+  { icon: 'chart', title: 'Statistics and insights', text: 'See how much you practise, when you practise, and how your habits change over time.' },
+  { icon: 'code', title: 'Open source', text: 'The complete source code is public. Inspect it, build it yourself, or help improve it.' },
+];
+---
+<ProductLayout
+  slug="jamtime"
+  title="Understand your practice. Keep your data."
+  lead="JamTime is an open-source, local-first music practice tracker. It detects practice automatically using on-device audio analysis and stores everything locally — so your habits are visible to you, and only you."
+>
+  <Fragment slot="actions">
+    <a href={repo} class="btn p-btn" target="_blank" rel="noopener"><Icon name="github" size={16} /> View on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
+    <a href={`${repo}#readme`} class="btn btn--secondary" target="_blank" rel="noopener"><Icon name="book" size={16} /> Documentation<span class="visually-hidden"> (opens in a new tab)</span></a>
+  </Fragment>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Features</p>
+          <h2>Practice tracking without the busywork</h2>
+          <p>Musicians improve by practising consistently. JamTime makes that consistency visible without asking you to manage it.</p>
+        </div>
+      </div>
+      <div class="grid grid--3">
+        {features.map((f) => (
+          <div class="card reveal">
+            <span class="icon-tile"><Icon name={f.icon} /></span>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Privacy</p>
+        <h2>Local-first, by design</h2>
+        <p class="muted">Practice is personal. JamTime is built so that it never needs to know more than your device already does.</p>
+      </div>
+      <div class="flow" role="list" aria-label="How JamTime handles your data">
+        <div class="flow__step" role="listitem">
+          <span class="icon-tile"><Icon name="music" /></span>
+          <div><h3>You play</h3><p>Your microphone picks up your instrument as normal.</p></div>
+        </div>
+        <div class="flow__step" role="listitem">
+          <span class="icon-tile"><Icon name="cpu" /></span>
+          <div><h3>Analysed on your device</h3><p>Audio analysis runs locally to decide whether you're practising. Audio is not sent to a server.</p></div>
+        </div>
+        <div class="flow__step" role="listitem">
+          <span class="icon-tile"><Icon name="database" /></span>
+          <div><h3>Stored in local SQLite</h3><p>Practice history is saved in a local database file that you own and control.</p></div>
+        </div>
+        <div class="flow__step" role="listitem">
+          <span class="icon-tile"><Icon name="chart" /></span>
+          <div><h3>Insights for you</h3><p>Statistics are calculated from your local data and shown only to you.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Open source</p>
+        <h2>Built in the open</h2>
+      </div>
+      <div class="prose">
+        <p>
+          JamTime is free and open-source software. Its repository describes it as a WakaTime-compatible music time
+          tracker — bringing the idea of automatic time tracking, familiar to software developers, to musicians.
+        </p>
+        <p>
+          The licence is published in the <a href={repo} target="_blank" rel="noopener">JamTime repository</a>. Bug
+          reports, feature ideas and pull requests are welcome.
+        </p>
+        <div class="btn-row">
+          <a href={`${repo}/issues`} class="btn btn--secondary" target="_blank" rel="noopener"><Icon name="bug" size={16} /> Report an issue<span class="visually-hidden"> (opens in a new tab)</span></a>
+          <a href="/support" class="btn btn--ghost">Other ways to help <Icon name="arrow-right" size={16} /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</ProductLayout>
+
+<style>
+  .flow { display: grid; gap: var(--s-3); position: relative; }
+  .flow__step { display: grid; grid-template-columns: auto 1fr; gap: var(--s-4); padding: var(--s-4) var(--s-5); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .flow__step .icon-tile { margin: 0; }
+  .flow__step h3 { font-size: var(--fs-base); margin-bottom: 2px; }
+  .flow__step p { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+</style>

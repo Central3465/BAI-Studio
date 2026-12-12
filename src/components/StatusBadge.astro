@@ -1,0 +1,6 @@
+---
+interface Props { status: string }
+const { status } = Astro.props;
+const cls = { Live: 'badge--live', Beta: 'badge--beta', 'Open source': 'badge--oss' }[status] ?? '';
+---
+<span class:list={['badge', cls]}>{status}</span>

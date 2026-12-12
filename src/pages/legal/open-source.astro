@@ -1,0 +1,45 @@
+---
+import LegalLayout from '../../layouts/LegalLayout.astro';
+import Notice from '../../components/Notice.astro';
+import { site } from '../../data/site';
+---
+<LegalLayout title="Open-source licensing" lead="How BAI Studio publishes open-source software, what our licences require, and how we use third-party open-source components.">
+  <h2>Our approach</h2>
+  <p>We publish source code where openness benefits users and communities. When we do, we choose licences deliberately, explain what they mean in plain English, and honour the obligations of the open-source software we use ourselves.</p>
+
+  <h2>Our open-source projects</h2>
+  <table>
+    <thead><tr><th scope="col">Project</th><th scope="col">Repository</th><th scope="col">Licence</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="/products/headway">Headway</a></th><td><a href="https://github.com/Central3465/Headway" rel="noopener">github.com/Central3465/Headway</a></td><td>Copyleft — see repository</td></tr>
+      <tr><th scope="row"><a href="/products/jamtime">JamTime</a></th><td><a href="https://github.com/Central3465/jamatime" rel="noopener">github.com/Central3465/jamatime</a></td><td>See repository</td></tr>
+    </tbody>
+  </table>
+  <p>The licence file in each repository is the authoritative statement of its terms. Summaries on this page are for convenience and are not legal advice.</p>
+
+  <h2 id="headway">Headway’s copyleft principles</h2>
+  <p>Headway is free to use, study, modify and share. Its licensing is intended to keep improvements open for everyone:</p>
+  <ul>
+    <li><strong>Derivatives remain open source.</strong> Versions derived from Headway must remain open source.</li>
+    <li><strong>Modifications are published.</strong> Modifications to Headway must be published under its applicable copyleft licence terms.</li>
+    <li><strong>Hosted services are included.</strong> Operators who host a modified version of Headway as a commercial software-as-a-service offering must publish their modifications.</li>
+    <li><strong>File-level scope.</strong> Copyleft obligations apply to files derived from Headway. They are not intended to extend unnecessarily to separate, unrelated software that is combined or distributed with it.</li>
+  </ul>
+  <Notice>
+    <p>If you’re unsure whether your use of Headway triggers these obligations, open a discussion in the repository or email <a href={`mailto:${site.contact.legal}`}>{site.contact.legal}</a> before you deploy.</p>
+  </Notice>
+
+  <h2>Contributions</h2>
+  <p>Contributions to our open-source projects are accepted under the same licence as the project, unless the project states otherwise. By submitting a contribution you confirm that you have the right to do so.</p>
+
+  <h2>Third-party open-source software</h2>
+  <p>Our products and this website are built with open-source components, each used in accordance with its licence. This website, for example, uses:</p>
+  <ul>
+    <li><a href="https://astro.build" rel="noopener">Astro</a> — MIT License</li>
+    <li>IBM Plex Sans and IBM Plex Mono typefaces — SIL Open Font License 1.1</li>
+  </ul>
+  <p>Each product maintains its own notices for the third-party components it uses.</p>
+
+  <h2>Reporting a licence concern</h2>
+  <p>If you believe we are not meeting the terms of an open-source licence, please tell us at <a href={`mailto:${site.contact.legal}`}>{site.contact.legal}</a> and we will look into it promptly.</p>
+</LegalLayout>

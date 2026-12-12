@@ -1,0 +1,45 @@
+---
+import LegalLayout from '../../layouts/LegalLayout.astro';
+import { site } from '../../data/site';
+const privacy = site.contact.privacy;
+---
+<LegalLayout title="Data protection" lead="How BAI Studio approaches data protection across its products under UK GDPR and the Data Protection Act 2018, and how to exercise your rights.">
+  <h2>Our approach</h2>
+  <p>Data protection is a shared corporate function at BAI Studio. Rather than each product team handling it alone, we set common standards and keep accountability at company level, reporting to the board.</p>
+  <ul>
+    <li><strong>Data minimisation.</strong> Products collect only the information needed for the features people use.</li>
+    <li><strong>Privacy by design and default.</strong> Privacy is considered from the start of product design — JamTime’s local-first architecture is one example.</li>
+    <li><strong>Assessment.</strong> We carry out data protection impact assessments where processing is likely to result in a high risk to individuals.</li>
+    <li><strong>Transparency.</strong> Each product explains what it collects and why in its own privacy notice.</li>
+    <li><strong>Processor oversight.</strong> Suppliers that process personal information for us do so under written contracts that meet UK GDPR requirements.</li>
+  </ul>
+
+  <h2>How each product handles data</h2>
+  <table>
+    <thead><tr><th scope="col">Product</th><th scope="col">Summary</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="/products/travelut">Travelut</a></th><td>Processes account and usage information needed to provide the service and community features. Travelut Plus payments are processed by Stripe; full card details are handled by Stripe and are not stored by Travelut or BAI Studio.</td></tr>
+      <tr><th scope="row"><a href="/products/headway">Headway</a></th><td>Open-source software. People or organisations who host their own copy of Headway are responsible for the data processing of their own deployment.</td></tr>
+      <tr><th scope="row"><a href="/products/jamtime">JamTime</a></th><td>Local-first. Audio is analysed on your device and practice data is stored in a local SQLite database under your control.</td></tr>
+      <tr><th scope="row"><a href="/products/glowroot-hollow">Glowroot Hollow</a></th><td>Played on Roblox. Account information is managed by Roblox under its own privacy policy; game data is limited to what is needed for gameplay and progress.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Your rights</h2>
+  <p>You can ask us to access, correct, erase or restrict your personal information, to object to processing, or to provide your data in a portable format. Our <a href="/legal/privacy#rights">privacy policy</a> describes each right.</p>
+  <h3>Making a request</h3>
+  <ol>
+    <li>Email <a href={`mailto:${privacy}`}>{privacy}</a> with the subject line “Data protection request”.</li>
+    <li>Tell us which product or service your request relates to, and what you would like us to do.</li>
+    <li>We may need to verify your identity before acting on the request, to protect your information.</li>
+    <li>We will respond within one month. For complex requests this may be extended by up to two further months; if so, we will tell you why.</li>
+  </ol>
+  <p>Requests are free of charge in most cases.</p>
+
+  <h2>Personal data breaches</h2>
+  <p>We maintain a process for detecting, investigating and recording personal data breaches. Where a breach is likely to result in a risk to people’s rights and freedoms, we will notify the ICO within 72 hours of becoming aware of it, and inform affected individuals without undue delay where the risk is high.</p>
+
+  <h2>Regulator</h2>
+  <p>The UK’s data protection regulator is the Information Commissioner’s Office. You can contact the ICO or raise a concern at <a href="https://ico.org.uk" rel="noopener">ico.org.uk</a>.</p>
+  <p>ICO registration reference: {site.registration.icoRegistration ?? <span class="placeholder-value">To be published</span>}</p>
+</LegalLayout>

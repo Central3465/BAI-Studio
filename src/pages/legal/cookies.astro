@@ -1,0 +1,27 @@
+---
+import LegalLayout from '../../layouts/LegalLayout.astro';
+import { site } from '../../data/site';
+---
+<LegalLayout title="Cookie policy" lead="What cookies and similar technologies this website uses, and how you can control them.">
+  <h2>Summary</h2>
+  <p><strong>This website does not set any cookies.</strong> We don’t use analytics, advertising or social media tracking on bai.studio, so we do not need to ask for your consent to cookies.</p>
+
+  <h2>What are cookies?</h2>
+  <p>Cookies are small text files placed on your device by websites you visit. Similar technologies include local storage and tracking pixels. Under the Privacy and Electronic Communications Regulations (PECR), websites must ask for consent before using non-essential cookies.</p>
+
+  <h2>How this website works without cookies</h2>
+  <ul>
+    <li>Pages are served as static files with no login or session.</li>
+    <li>Fonts are hosted on our own server, so your browser does not contact a third-party font service.</li>
+    <li>The contact form opens your own email app rather than submitting data to us.</li>
+  </ul>
+
+  <h2>Third-party websites</h2>
+  <p>This website links to other sites, such as GitHub, travelut.app and Roblox. Those sites may set their own cookies under their own policies once you visit them.</p>
+
+  <h2>Our products</h2>
+  <p>Our products may use cookies or similar technologies where necessary for them to work — for example to keep you signed in or to process a subscription payment. Each product explains its use of these technologies and, where required, asks for your consent.</p>
+
+  <h2>If this changes</h2>
+  <p>If we ever introduce non-essential cookies on this website, we will update this policy and ask for your consent before setting them. Questions? Email <a href={`mailto:${site.contact.privacy}`}>{site.contact.privacy}</a>.</p>
+</LegalLayout>

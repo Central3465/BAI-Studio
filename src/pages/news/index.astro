@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { getNews } from '../../lib/news';
+import { newsCategories } from '../../data/news';
+
+const posts = await getNews();
+const count = (c: string) => posts.filter((p) => p.data.category === c).length;
+---
+<BaseLayout title="News & announcements" description="Company announcements, product updates, development updates, releases and community news from BAI Studio.">
+  <PageHeader
+    eyebrow="Newsroom"
+    title="News & announcements"
+    lead="Company announcements, product and development updates, releases and community news."
+    crumbs={[{ label: 'News' }]}
+  />
+
+  <section class="section">
+    <div class="container">
+      {posts.length === 0 ? (
+        <EmptyState icon="megaphone" title="No news yet" text="Announcements will be published here." />
+      ) : (
+        <div data-news>
+          <h2 class="visually-hidden">All posts</h2>
+          <div class="chips" role="group" aria-label="Filter by category">
+            <button type="button" class="chip" aria-pressed="true" data-cat="">All <span>{posts.length}</span></button>
+            {newsCategories.map((c) => (
+              <button type="button" class="chip" aria-pressed="false" data-cat={c}>{c} <span>{count(c)}</span></button>
+            ))}
+          </div>
+          <p class="visually-hidden" aria-live="polite" data-status></p>
+          <div class="grid grid--3 news-grid">
+            {posts.map((post) => (
+              <div data-item data-category={post.data.category}><NewsCard post={post} /></div>
+            ))}
+          </div>
+          <div hidden data-empty>
+            <EmptyState icon="megaphone" title="Nothing in this category yet" text="There are no posts in this category at the moment. Try another category." />
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-6); }
+  .chip { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 38px; padding: 0 0.9rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--paper); color: var(--ink-700); font: 500 var(--fs-sm) var(--font-sans); cursor: pointer; transition: all var(--dur) var(--ease); }
+  .chip span { font: 500 var(--fs-xs) var(--font-mono); color: var(--text-faint); }
+  .chip:hover { border-color: var(--ink-300); background: var(--paper-2); }
+  .chip[aria-pressed='true'] { background: var(--ink-900); border-color: var(--ink-900); color: #fff; }
+  .chip[aria-pressed='true'] span { color: var(--ink-300); }
+  .news-grid > div { display: flex; }
+  .news-grid > div > :global(*) { flex: 1; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-news]');
+  if (root) {
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-cat]')];
+    const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const select = (cat: string) => {
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.cat === cat)));
+      let n = 0;
+      items.forEach((i) => { const ok = !cat || i.dataset.category === cat; i.hidden = !ok; if (ok) n++; });
+      empty.hidden = n > 0;
+      status.textContent = `${n} ${n === 1 ? 'post' : 'posts'} shown`;
+    };
+    chips.forEach((c) => c.addEventListener('click', () => select(c.dataset.cat ?? '')));
+  }
+</script>

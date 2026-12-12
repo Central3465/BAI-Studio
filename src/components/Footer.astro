@@ -1,0 +1,56 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { footerNav, site } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__about">
+        <a href="/" aria-label="BAI Studio home" class="site-footer__brand"><Logo inverse /></a>
+        <p>{site.tagline}</p>
+        <div class="site-footer__contact">
+          <a href={`mailto:${site.contact.general}`}><Icon name="mail" size={16} /> {site.contact.general}</a>
+          <a href={site.social.github} rel="noopener" target="_blank"><Icon name="github" size={16} /> GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
+        </div>
+      </div>
+      {footerNav.map((col) => (
+        <nav class="site-footer__col" aria-label={col.heading}>
+          <h2 class="site-footer__heading">{col.heading}</h2>
+          <ul role="list">
+            {col.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+          </ul>
+        </nav>
+      ))}
+    </div>
+    <div class="site-footer__bottom">
+      <p>
+        © {year} {site.legalName ?? site.name}. Registered in {site.registration.registeredIn}.
+        {site.registration.companyNumber ? ` Company number ${site.registration.companyNumber}.` : ''}
+      </p>
+      <p>
+        Magic Interactive is an independent sister company and is not part of BAI Studio.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--ink-900); color: #aeb5c2; font-size: var(--fs-sm); padding-block: var(--s-8) var(--s-6); }
+  .site-footer a { color: #d6dae2; text-decoration: none; }
+  .site-footer a:hover { color: #fff; text-decoration: underline; }
+  .site-footer__top { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: var(--s-7); padding-bottom: var(--s-7); border-bottom: 1px solid rgb(255 255 255 / 0.1); }
+  .site-footer__brand { display: inline-block; margin-bottom: var(--s-4); }
+  .site-footer__brand:hover { text-decoration: none; }
+  .site-footer__about p { max-width: 22rem; }
+  .site-footer__contact { display: grid; gap: var(--s-2); margin-top: var(--s-5); }
+  .site-footer__contact a { display: inline-flex; align-items: center; gap: var(--s-2); width: fit-content; }
+  .site-footer__heading { font: 500 var(--fs-xs) var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: #8790a0; margin-bottom: var(--s-4); }
+  .site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }
+  .site-footer li { margin: 0; }
+  .site-footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3) var(--s-6); padding-top: var(--s-5); font-size: var(--fs-xs); color: #8790a0; }
+  .site-footer__bottom p { margin: 0; }
+  @media (max-width: 900px) { .site-footer__top { grid-template-columns: 1fr 1fr; } .site-footer__about { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .site-footer__top { grid-template-columns: 1fr; gap: var(--s-6); } }
+</style>

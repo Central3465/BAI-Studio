@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Icon from '../components/Icon.astro';
+import Notice from '../components/Notice.astro';
+import { magicInteractiveUrl } from '../data/products';
+---
+<BaseLayout title="Magic Interactive" description="Magic Interactive is an independent sister company of BAI Studio, with its own management and operations.">
+  <PageHeader
+    eyebrow="Sister company"
+    title="Magic Interactive"
+    lead="An independent company that works alongside BAI Studio, with its own leadership, management and operations."
+    crumbs={[{ label: 'Company', href: '/about' }, { label: 'Magic Interactive' }]}
+  >
+    <div class="btn-row">
+      {magicInteractiveUrl ? (
+        <a href={magicInteractiveUrl} class="btn" target="_blank" rel="noopener">Visit Magic Interactive <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
+      ) : (
+        <span class="btn" aria-disabled="true">Website link coming soon</span>
+      )}
+    </div>
+  </PageHeader>
+
+  <section class="section">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Company profile</p>
+        <h2>About Magic Interactive</h2>
+      </div>
+      <div class="stack">
+        <dl class="facts card">
+          <dt>Relationship</dt><dd>Independent sister company</dd>
+          <dt>Leadership</dt><dd>Directed by Hanlin Bai’s brother</dd>
+          <dt>Management</dt><dd>Separate from BAI Studio</dd>
+          <dt>Operations</dt><dd>Separate from BAI Studio</dd>
+          <dt>Website</dt><dd>{magicInteractiveUrl ? <a href={magicInteractiveUrl}>{magicInteractiveUrl.replace(/^https?:\/\//, '')}</a> : <span class="placeholder-value">To be published</span>}</dd>
+        </dl>
+        <div class="prose">
+          <p>
+            Magic Interactive is a separate company led by its own director. BAI Studio and Magic Interactive share a
+            family connection through their leadership and may collaborate where it makes sense, but each company makes
+            its own decisions, manages its own staff and is responsible for its own products and services.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Clarifying the relationship</p>
+          <h2>Two companies, clearly separated</h2>
+        </div>
+      </div>
+      <div class="grid grid--2">
+        <div class="card">
+          <h3>Magic Interactive is…</h3>
+          <ul class="checklist">
+            <li><Icon name="check" /><span>An independent company</span></li>
+            <li><Icon name="check" /><span>Directed and managed by its own leadership</span></li>
+            <li><Icon name="check" /><span>Responsible for its own products, customers and operations</span></li>
+            <li><Icon name="check" /><span>A sister company that works alongside BAI Studio</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Magic Interactive is not…</h3>
+          <ul class="checklist not">
+            <li><Icon name="close" /><span>A subsidiary of BAI Studio</span></li>
+            <li><Icon name="close" /><span>A department or division of BAI Studio</span></li>
+            <li><Icon name="close" /><span>Governed by BAI Studio's board</span></li>
+            <li><Icon name="close" /><span>Part of the BAI Studio product portfolio</span></li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top: var(--s-6); max-width: 52rem;">
+        <Notice>
+          <p>Enquiries about Magic Interactive's products or services should be directed to Magic Interactive. BAI Studio cannot respond on its behalf.</p>
+        </Notice>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not :global(svg) { color: var(--danger); }
+</style>

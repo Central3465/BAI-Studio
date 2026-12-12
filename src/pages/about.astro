@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { corporateFunctions, values, site } from '../data/site';
+import { products } from '../data/products';
+---
+<BaseLayout title="About us" description="Who BAI Studio is, what we do, how the company is structured and how we work with our sister company, Magic Interactive.">
+  <PageHeader
+    eyebrow="About us"
+    title="A parent company for independent technology products"
+    lead="BAI Studio develops, maintains and oversees a portfolio of software products, and provides the shared corporate functions that let each of them focus on the people they serve."
+    crumbs={[{ label: 'About us' }]}
+  />
+
+  <section class="section">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Our story</p>
+        <h2>From individual projects to a portfolio</h2>
+      </div>
+      <div class="prose">
+        <p>
+          BAI Studio was founded by Hanlin Bai, who remains the company’s largest shareholder and chairs its board of
+          directors. What began as a set of independent software projects — a transport app, an open-source bus
+          information platform, a music practice tracker and a Roblox game — has grown into a portfolio that needs
+          proper structure behind it.
+        </p>
+        <p>
+          BAI Studio exists to provide that structure. Rather than each product handling its own legal, privacy,
+          financial and infrastructure needs in isolation, the company provides them centrally — consistently, and to a
+          standard that users can rely on.
+        </p>
+        <p>
+          We are based in the {site.country} and operate under UK law, including the UK General Data Protection
+          Regulation and the Data Protection Act 2018.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle">
+    <div class="container grid grid--2">
+      <div class="card mv">
+        <p class="eyebrow">Mission</p>
+        <h2>To build and sustain useful, trustworthy software for the communities that depend on it.</h2>
+      </div>
+      <div class="card mv">
+        <p class="eyebrow">Vision</p>
+        <h2>A portfolio of independent products, each excellent in its field, supported by a company people can trust.</h2>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">What BAI Studio does</p>
+          <h2>Two roles: building products and supporting them</h2>
+          <p>We develop products directly, and we provide every product team with the corporate functions it needs.</p>
+        </div>
+      </div>
+      <div class="split split--even">
+        <div class="card card--flat">
+          <span class="icon-tile"><Icon name="code" /></span>
+          <h3>Product development</h3>
+          <p>We design, build and maintain software across several categories:</p>
+          <ul class="checklist">
+            {products.map((p) => (
+              <li><Icon name="check" /><span><a href={`/products/${p.slug}`}>{p.name}</a> — {p.category.toLowerCase()}</span></li>
+            ))}
+          </ul>
+        </div>
+        <div class="card card--flat">
+          <span class="icon-tile"><Icon name="building" /></span>
+          <h3>Shared corporate functions</h3>
+          <p>Every product benefits from centrally provided:</p>
+          <ul class="checklist">
+            {corporateFunctions.map((f) => <li><Icon name="check" /><span>{f.title}</span></li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Company structure</p>
+        <h2>How BAI Studio is organised</h2>
+        <p class="muted">A small parent company with clear lines of accountability.</p>
+        <a href="/leadership" class="link-arrow">Leadership & governance <Icon name="arrow-right" size={16} /></a>
+      </div>
+      <dl class="structure">
+        <div><dt>Board of directors</dt><dd>Chaired by founder Hanlin Bai. Sets strategy, approves major decisions and oversees risk, compliance and the performance of the Chief Executive.</dd></div>
+        <div><dt>Chief Executive Officer</dt><dd>Leads the company day to day and is accountable to the board for delivering the agreed strategy.</dd></div>
+        <div><dt>Corporate services</dt><dd>Legal, privacy, people, finance, engineering infrastructure and security functions shared across the portfolio.</dd></div>
+        <div><dt>Product teams</dt><dd>Each product has its own team responsible for its roadmap, quality and community.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Business philosophy</p>
+          <h2>What we believe</h2>
+        </div>
+      </div>
+      <div class="grid grid--4">
+        {values.map((v) => (
+          <div class="card">
+            <h3>{v.title}</h3>
+            <p>{v.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--bordered" id="magic-interactive">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Sister company</p>
+        <h2>Our relationship with Magic Interactive</h2>
+      </div>
+      <div class="prose">
+        <p>
+          Magic Interactive is an independent sister company directed by Hanlin Bai’s brother. The two companies work
+          alongside each other, but they are <strong>separate businesses</strong> with their own management, decisions
+          and operations.
+        </p>
+        <p>
+          Magic Interactive is not a subsidiary, division or department of BAI Studio, and BAI Studio does not direct its
+          work. Its products are not part of the BAI Studio portfolio.
+        </p>
+        <p><a href="/magic-interactive" class="link-arrow">Magic Interactive company profile <Icon name="arrow-right" size={16} /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Want to work with us?" text="Whether you're a potential partner, contributor or future colleague, we'd like to hear from you.">
+    <a href="/contact" class="btn btn--light">Contact us</a>
+    <a href="/careers" class="btn btn--outline-light">Careers</a>
+  </CtaBand>
+</BaseLayout>
+
+<style>
+  .mv h2 { font-size: var(--fs-lg); line-height: 1.3; margin: 0; font-weight: 500; }
+  .mv { padding: var(--s-7); }
+  .structure { margin: 0; display: grid; gap: 0; border-top: 1px solid var(--line-strong); }
+  .structure > div { display: grid; grid-template-columns: 14rem 1fr; gap: var(--s-5); padding: var(--s-5) 0; border-bottom: 1px solid var(--line); }
+  .structure dt { font-weight: 600; }
+  .structure dd { margin: 0; color: var(--text-muted); }
+  @media (max-width: 640px) { .structure > div { grid-template-columns: 1fr; gap: var(--s-1); } }
+</style>

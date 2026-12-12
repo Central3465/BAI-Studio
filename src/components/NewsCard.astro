@@ -1,0 +1,19 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/format';
+interface Props { post: CollectionEntry<'news'>; compact?: boolean }
+const { post, compact = false } = Astro.props;
+---
+<article class:list={['card', 'card--link', 'news-card', { 'news-card--compact': compact }]}>
+  <div class="news-card__meta">
+    <span class="badge badge--plain">{post.data.category}</span>
+    <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+  </div>
+  <h3><a class="card__link" href={`/news/${post.id}`}>{post.data.title}</a></h3>
+  {!compact && <p>{post.data.summary}</p>}
+</article>
+<style>
+  .news-card__meta { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); font-size: var(--fs-xs); color: var(--text-faint); font-family: var(--font-mono); }
+  .news-card h3 { font-size: var(--fs-md); }
+  .news-card h3 a:hover { color: var(--brand); }
+</style>

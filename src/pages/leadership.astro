@@ -1,0 +1,168 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PersonCard from '../components/PersonCard.astro';
+import Icon from '../components/Icon.astro';
+import Notice from '../components/Notice.astro';
+import { people } from '../data/people';
+
+const chair = people.find((p) => p.name === 'Hanlin Bai')!;
+const ceo = people.filter((p) => p.group === 'executive');
+const directors = people.filter((p) => p.group === 'board' && p !== chair);
+
+const principles = [
+  { icon: 'scale', title: 'Separation of roles', text: 'The Chair leads the board; the Chief Executive leads the company. Keeping these roles distinct provides independent oversight of management.' },
+  { icon: 'shield', title: 'Risk & compliance oversight', text: 'The board reviews legal, data protection, security and financial risk across the whole portfolio.' },
+  { icon: 'file', title: 'Transparency', text: 'We publish how the company is structured, who is accountable, and the policies that govern our products.' },
+  { icon: 'users', title: 'Stakeholder interests', text: 'Decisions consider users, contributors, employees and shareholders — consistent with directors’ duties under UK company law.' },
+  { icon: 'lock', title: 'Privacy accountability', text: 'Accountability for UK GDPR compliance sits at company level and is reported to the board.' },
+  { icon: 'handshake', title: 'Independence of sister company', text: 'Magic Interactive is governed separately. BAI Studio’s board has no authority over its decisions.' },
+];
+
+const responsibilities = [
+  ['Board of directors', 'Strategy, approval of major decisions and investments, risk and compliance oversight, appointment and oversight of the CEO.'],
+  ['Chair', 'Leads the board, sets board agendas, ensures effective challenge and represents shareholders’ long-term interests.'],
+  ['Chief Executive Officer', 'Runs the company day to day, delivers the agreed strategy, leads the executive and corporate services teams.'],
+  ['Corporate services', 'Provide legal, privacy, people, finance, infrastructure and security support to every product.'],
+  ['Product leads', 'Own their product’s roadmap, quality, community and day-to-day operation within company policy.'],
+];
+---
+<BaseLayout title="Leadership & governance" description="How BAI Studio is led and governed: the board of directors, its Chair and founder Hanlin Bai, the Chief Executive and our governance principles.">
+  <PageHeader
+    eyebrow="Leadership & governance"
+    title="Accountable leadership, independent oversight"
+    lead="BAI Studio is led by a Chief Executive and governed by a board of directors chaired by our founder and largest shareholder, Hanlin Bai."
+    crumbs={[{ label: 'Company', href: '/about' }, { label: 'Leadership & governance' }]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><div><p class="eyebrow">Board chair & founder</p><h2>Chair of the Board</h2></div></div>
+      <div class="split">
+        <PersonCard person={chair} />
+        <div class="prose">
+          <p>
+            As founder and top shareholder, Hanlin Bai established BAI Studio to bring a growing set of independent
+            products under a single, properly governed company. In the role of Chair, Hanlin is responsible for
+            leading the board — not for running the business day to day, which is the responsibility of the Chief
+            Executive.
+          </p>
+          <p>
+            This separation means the people setting direction and the people delivering it hold each other to account.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle">
+    <div class="container">
+      <div class="section-head"><div><p class="eyebrow">Executive leadership</p><h2>Chief Executive Officer</h2><p>The CEO leads the company and reports to the board.</p></div></div>
+      <div class="grid grid--3">
+        {ceo.map((p) => <PersonCard person={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><div><p class="eyebrow">Board of directors</p><h2>Directors</h2><p>Directors provide oversight, challenge and expertise alongside the Chair.</p></div></div>
+      <div class="grid grid--3">
+        <PersonCard person={chair} showBio={false} />
+        {directors.map((p) => <PersonCard person={p} />)}
+      </div>
+      <div style="margin-top: var(--s-6); max-width: 52rem;">
+        <Notice>
+          <p>Profiles marked “to be published” are positions whose holders’ details have not yet been announced. We will update this page as appointments are confirmed.</p>
+        </Notice>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle">
+    <div class="container">
+      <div class="section-head"><div><p class="eyebrow">Governance principles</p><h2>How we govern the company</h2></div></div>
+      <div class="grid grid--3">
+        {principles.map((p) => (
+          <div class="card">
+            <span class="icon-tile"><Icon name={p.icon} /></span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Management responsibilities</p>
+        <h2>Who is responsible for what</h2>
+        <p class="muted">A summary of responsibilities across the organisation.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="resp">
+          <caption class="visually-hidden">Management responsibilities by role</caption>
+          <thead><tr><th scope="col">Role</th><th scope="col">Responsibilities</th></tr></thead>
+          <tbody>
+            {responsibilities.map(([r, t]) => <tr><th scope="row">{r}</th><td>{t}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle">
+    <div class="container">
+      <div class="section-head"><div><p class="eyebrow">Organisational structure</p><h2>How the company fits together</h2></div></div>
+      <div class="orgchart" role="img" aria-label="Organisational chart: the Board of directors, chaired by Hanlin Bai, oversees the Chief Executive Officer. The CEO leads corporate services and four product teams: Travelut, Headway, JamTime and Glowroot Hollow. Magic Interactive is a separate, independent sister company.">
+        <div class="orgchart__row"><div class="oc oc--dark"><span>Board of directors</span><strong>Chair: Hanlin Bai</strong></div></div>
+        <div class="orgchart__line"></div>
+        <div class="orgchart__row"><div class="oc"><span>Executive</span><strong>Chief Executive Officer</strong></div></div>
+        <div class="orgchart__line"></div>
+        <div class="orgchart__row orgchart__row--wide">
+          <div class="oc oc--soft"><span>Corporate services</span><strong>Legal · Privacy · People · Finance · Engineering · Security</strong></div>
+        </div>
+        <div class="orgchart__line"></div>
+        <div class="orgchart__row orgchart__row--products">
+          <div class="oc"><span>Product</span><strong>Travelut</strong></div>
+          <div class="oc"><span>Product</span><strong>Headway</strong></div>
+          <div class="oc"><span>Product</span><strong>JamTime</strong></div>
+          <div class="oc"><span>Product</span><strong>Glowroot Hollow</strong></div>
+        </div>
+        <div class="orgchart__sister">
+          <div class="oc oc--dashed"><span>Independent sister company</span><strong>Magic Interactive</strong><em>Separate management — not part of this structure</em></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .table-wrap { overflow-x: auto; }
+  .resp { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  .resp th, .resp td { text-align: left; vertical-align: top; padding: var(--s-4); border-bottom: 1px solid var(--line); }
+  .resp thead th { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); border-bottom-color: var(--line-strong); }
+  .resp tbody th { width: 30%; font-weight: 600; }
+  .resp td { color: var(--ink-700); }
+
+  .orgchart { display: grid; justify-items: center; }
+  .orgchart__row { display: flex; justify-content: center; gap: var(--s-4); width: 100%; }
+  .orgchart__row--products { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 900px; }
+  .orgchart__row--wide .oc { max-width: 640px; width: 100%; }
+  .orgchart__line { width: 1px; height: 28px; background: var(--line-strong); }
+  .oc { display: grid; gap: 2px; padding: var(--s-4) var(--s-5); min-width: 220px; text-align: center; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .oc span { font: 500 var(--fs-xs) var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); }
+  .oc strong { font-weight: 500; font-size: var(--fs-sm); }
+  .oc em { font-style: normal; font-size: var(--fs-xs); color: var(--text-faint); }
+  .oc--dark { background: var(--ink-900); border-color: var(--ink-900); color: #fff; }
+  .oc--dark span { color: var(--brand-on-dark); }
+  .oc--soft { background: var(--brand-tint); border-color: #d3dbf7; }
+  .oc--dashed { border-style: dashed; background: transparent; }
+  .orgchart__sister { margin-top: var(--s-7); padding-top: var(--s-6); border-top: 1px dashed var(--line-strong); width: 100%; display: flex; justify-content: center; }
+  @media (max-width: 760px) {
+    .orgchart__row--products { grid-template-columns: 1fr 1fr; }
+    .oc { min-width: 0; }
+  }
+</style>

@@ -1,0 +1,61 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import Icon from '../../components/Icon.astro';
+import { getNews } from '../../lib/news';
+import { products } from '../../data/products';
+import { formatDate } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const posts = await getNews();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const product = post.data.product ? products.find((p) => p.slug === post.data.product) : undefined;
+const related = (await getNews()).filter((p) => p.id !== post.id).slice(0, 3);
+---
+<BaseLayout title={post.data.title} description={post.data.summary}>
+  <article>
+    <header class="article-head">
+      <div class="container container--narrow">
+        <Breadcrumbs items={[{ label: 'News', href: '/news' }, { label: post.data.title }]} />
+        <div class="article-meta">
+          <span class="badge badge--plain">{post.data.category}</span>
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+          {product && <a href={`/products/${product.slug}`}>{product.name}</a>}
+        </div>
+        <h1>{post.data.title}</h1>
+        <p class="lead">{post.data.summary}</p>
+      </div>
+    </header>
+    <div class="section section--tight">
+      <div class="container container--narrow prose">
+        <Content />
+      </div>
+      <div class="container container--narrow">
+        <hr />
+        <a href="/news" class="link-arrow"><Icon name="arrow-left" size={16} /> All news</a>
+      </div>
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="section section--subtle" aria-labelledby="more-news">
+      <div class="container">
+        <h2 id="more-news" class="more-title">More news</h2>
+        <div class="grid grid--3">{related.map((p) => <NewsCard post={p} />)}</div>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .article-head { padding-block: var(--s-8) var(--s-6); background: var(--paper-2); border-bottom: 1px solid var(--line); }
+  .article-head h1 { font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem); }
+  .article-meta { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin-bottom: var(--s-4); font: 400 var(--fs-xs) var(--font-mono); color: var(--text-faint); }
+  .more-title { font-size: var(--fs-lg); margin-bottom: var(--s-6); }
+</style>

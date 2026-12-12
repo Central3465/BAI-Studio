@@ -1,0 +1,122 @@
+---
+import ProductLayout from '../../layouts/ProductLayout.astro';
+import Icon from '../../components/Icon.astro';
+import Notice from '../../components/Notice.astro';
+
+const repo = 'https://github.com/Central3465/Headway';
+const sources = [
+  { name: 'Transport for London (TfL)', text: 'Official network, route and stop information from TfL’s open data.' },
+  { name: 'Countdown predictions', text: 'Live arrival predictions for London buses.' },
+  { name: 'bustimes.org', text: 'Community-maintained vehicle and timetable data.' },
+];
+---
+<ProductLayout
+  slug="headway"
+  title="Free, open-source transport information."
+  lead="Headway combines TfL data, Countdown predictions and bustimes.org into one clear view of how London's buses are really running — and anyone can read, run or improve the code."
+>
+  <Fragment slot="actions">
+    <a href={repo} class="btn p-btn" target="_blank" rel="noopener"><Icon name="github" size={16} /> View on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
+    <a href={`${repo}#readme`} class="btn btn--secondary" target="_blank" rel="noopener"><Icon name="book" size={16} /> Documentation<span class="visually-hidden"> (opens in a new tab)</span></a>
+  </Fragment>
+
+  <section class="section">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">About Headway</p>
+        <h2>An independent alternative for transport information</h2>
+      </div>
+      <div class="prose">
+        <p>
+          Headway is an independent open-source project supported by BAI Studio. It aims to provide a useful,
+          transparent alternative to existing transport information platforms — one where the methods are visible and
+          the community can contribute.
+        </p>
+        <p>
+          A bus <em>headway</em> is the gap between consecutive buses on a route. Seeing headways — not just individual
+          arrival times — makes it easier to understand bunching, gaps and service reliability.
+        </p>
+        <p class="small muted">Headway is an independent project. It is not affiliated with or endorsed by Transport for London or bustimes.org.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Data sources</p>
+          <h2>Combining the best available data</h2>
+        </div>
+      </div>
+      <div class="grid grid--3">
+        {sources.map((s) => (
+          <div class="card">
+            <span class="icon-tile"><Icon name="database" /></span>
+            <h3>{s.name}</h3>
+            <p>{s.text}</p>
+          </div>
+        ))}
+      </div>
+      <p class="small muted" style="margin-top: var(--s-5)">Each data source is used in line with its own terms and attribution requirements.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="licensing">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Open-source principles</p>
+        <h2 id="licensing">Copyleft that keeps improvements open</h2>
+        <p class="muted">Headway is free to use, study and modify. In return, improvements made to Headway stay open for everyone.</p>
+      </div>
+      <div>
+        <ol class="principles" role="list">
+          <li><span class="mono">01</span><div><h3>Derivatives stay open source</h3><p>Versions derived from Headway must remain open source.</p></div></li>
+          <li><span class="mono">02</span><div><h3>Modifications are published</h3><p>Changes to Headway's files must be published under the applicable copyleft licence.</p></div></li>
+          <li><span class="mono">03</span><div><h3>Hosted services share their changes</h3><p>Operators running a modified Headway as a commercial SaaS service must publish their modifications.</p></div></li>
+          <li><span class="mono">04</span><div><h3>Scoped to Headway's files</h3><p>Copyleft obligations apply to files derived from Headway — not unnecessarily to unrelated software combined with it.</p></div></li>
+        </ol>
+        <Notice>
+          <p>This is a plain-English summary, not legal advice. The <a href={`${repo}#license`} target="_blank" rel="noopener">licence file in the Headway repository</a> is the authoritative statement of the terms. See also our <a href="/legal/open-source">open-source licensing page</a>.</p>
+        </Notice>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Get involved</p>
+          <h2>Contribute to Headway</h2>
+        </div>
+      </div>
+      <div class="grid grid--3">
+        <a class="card card--link gi" href={`${repo}/issues`} target="_blank" rel="noopener">
+          <span class="icon-tile"><Icon name="bug" /></span>
+          <h3>Report an issue</h3>
+          <p>Found a bug or a data problem? Open an issue on GitHub.</p>
+        </a>
+        <a class="card card--link gi" href={`${repo}/pulls`} target="_blank" rel="noopener">
+          <span class="icon-tile"><Icon name="code" /></span>
+          <h3>Submit a change</h3>
+          <p>Fork the repository and open a pull request with your improvement.</p>
+        </a>
+        <a class="card card--link gi" href={repo} target="_blank" rel="noopener">
+          <span class="icon-tile"><Icon name="book" /></span>
+          <h3>Improve the docs</h3>
+          <p>Help others run and understand Headway by improving its documentation.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+</ProductLayout>
+
+<style>
+  .principles { list-style: none; margin: 0 0 var(--s-6); padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .principles li { display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--s-3); margin: 0; padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+  .principles .mono { color: var(--p-accent); font-size: var(--fs-xs); padding-top: 0.25rem; }
+  .principles h3 { font-size: var(--fs-base); margin-bottom: var(--s-1); }
+  .principles p { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
+  .gi { text-decoration: none; color: inherit; }
+</style>

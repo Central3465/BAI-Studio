@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+<BaseLayout title="Page not found" noindex>
+  <section class="section nf">
+    <div class="container container--narrow">
+      <p class="eyebrow">Error 404</p>
+      <h1>We couldn’t find that page</h1>
+      <p class="lead">The page may have moved, or the link may be incorrect. Try one of these instead:</p>
+      <div class="btn-row">
+        <a href="/" class="btn"><Icon name="arrow-left" size={16} /> Home</a>
+        <a href="/products" class="btn btn--secondary">Our products</a>
+        <a href="/contact" class="btn btn--secondary">Contact us</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+<style>.nf { min-height: 50vh; }</style>

@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Icon from '../../components/Icon.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { products } from '../../data/products';
+
+const facts = [
+  { label: 'Products', value: String(products.length) },
+  { label: 'Open source', value: String(products.filter((p) => p.status === 'Open source').length) },
+  { label: 'In beta', value: String(products.filter((p) => p.status === 'Beta').length) },
+];
+---
+<BaseLayout title="Our products" description="The BAI Studio product portfolio: Travelut, Headway, JamTime and Glowroot Hollow.">
+  <PageHeader
+    eyebrow="Our products"
+    title="The BAI Studio portfolio"
+    lead="Independent products with their own teams and communities, supported by shared corporate, privacy and engineering foundations."
+    crumbs={[{ label: 'Products' }]}
+  >
+    <dl class="pfacts">
+      {facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+    </dl>
+  </PageHeader>
+
+  <section class="section">
+    <div class="container grid grid--2">
+      {products.map((p) => <ProductCard product={p} headingLevel="h2" />)}
+    </div>
+  </section>
+
+  <section class="section section--subtle">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Common standards</p>
+        <h2>What every product shares</h2>
+      </div>
+      <ul class="checklist">
+        <li><Icon name="check" /><span><strong>Privacy by design.</strong> Each product collects only what it needs, and is covered by our UK GDPR governance.</span></li>
+        <li><Icon name="check" /><span><strong>Secure payments.</strong> Where a product takes payments — such as Travelut Plus — card details are handled by a PCI DSS-compliant processor and never stored by us.</span></li>
+        <li><Icon name="check" /><span><strong>Open source where it helps.</strong> Headway and JamTime publish their full source code; licences are honoured and explained.</span></li>
+        <li><Icon name="check" /><span><strong>Long-term maintenance.</strong> Products are owned by named teams and supported by shared engineering infrastructure.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--bordered">
+    <div class="container sister">
+      <div>
+        <p class="eyebrow">Sister company — not part of the portfolio</p>
+        <h2>Magic Interactive</h2>
+        <p class="muted">Magic Interactive is an independent company with its own management. It works alongside BAI Studio but is not a subsidiary or department, and its products are not BAI Studio products.</p>
+      </div>
+      <a href="/magic-interactive" class="btn btn--secondary">Company profile <Icon name="arrow-right" size={16} /></a>
+    </div>
+  </section>
+
+  <CtaBand title="Building something together?" text="We're open to partnerships, data collaborations and community projects across our portfolio.">
+    <a href="/contact" class="btn btn--light">Business enquiries</a>
+  </CtaBand>
+</BaseLayout>
+
+<style>
+  .pfacts { display: flex; gap: var(--s-7); margin: var(--s-6) 0 0; }
+  .pfacts div { display: grid; }
+  .pfacts dt { order: 2; font-family: var(--font-mono); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); }
+  .pfacts dd { order: 1; margin: 0; font-size: var(--fs-xl); font-weight: 600; line-height: 1.1; }
+  .sister { display: flex; justify-content: space-between; align-items: center; gap: var(--s-6); flex-wrap: wrap; }
+  .sister > div { max-width: 44rem; }
+  .sister .eyebrow { color: var(--ink-500); }
+</style>

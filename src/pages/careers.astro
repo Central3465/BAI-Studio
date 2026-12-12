@@ -1,0 +1,255 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Icon from '../components/Icon.astro';
+import EmptyState from '../components/EmptyState.astro';
+import { vacancies, departments, employmentTypes } from '../data/careers';
+import { site } from '../data/site';
+import { formatDate } from '../lib/format';
+
+const open = vacancies.filter((v) => !v.closingDate || new Date(v.closingDate) >= new Date(new Date().toDateString()));
+const countBy = (key: 'department' | 'type', value: string) => open.filter((v) => v[key] === value).length;
+const usedDepartments = [...new Set(open.map((v) => v.department))];
+const early = open.filter((v) => v.type === 'Internship' || v.type === 'Volunteer');
+const careersMail = `mailto:${site.contact.careers}`;
+---
+<BaseLayout title="Careers" description="Current opportunities at BAI Studio, including internships and volunteer roles, and how to apply.">
+  <PageHeader
+    eyebrow="Careers"
+    title="Build software that people rely on"
+    lead="Join a small company with a growing portfolio of products in transport, open source, music and gaming. We list every genuine opening here."
+    crumbs={[{ label: 'Careers' }]}
+  />
+
+  <!-- Dashboard summary -->
+  <section class="section section--tight">
+    <div class="container">
+      <div class="dash" aria-label="Careers summary">
+        <div class="dash__stat">
+          <span class="dash__num">{open.length}</span>
+          <span class="dash__label">Open {open.length === 1 ? 'role' : 'roles'}</span>
+        </div>
+        <div class="dash__stat">
+          <span class="dash__num">{usedDepartments.length}</span>
+          <span class="dash__label">Hiring departments</span>
+        </div>
+        <div class="dash__stat">
+          <span class="dash__num">{early.length}</span>
+          <span class="dash__label">Internships & volunteer</span>
+        </div>
+        <div class="dash__stat dash__stat--status">
+          <span class:list={['badge', open.length ? 'badge--live' : '']}>{open.length ? 'Currently hiring' : 'No current vacancies'}</span>
+          <span class="dash__label">Updated as roles open and close</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Opportunities -->
+  <section class="section section--subtle" aria-labelledby="roles-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Current opportunities</p>
+          <h2 id="roles-title">Open roles</h2>
+        </div>
+      </div>
+
+      {open.length === 0 ? (
+        <EmptyState icon="briefcase" title="There are no current vacancies" text="We don't have any open roles right now. New opportunities — including internships and volunteer roles — will be listed here as soon as they're available. You're welcome to send a speculative application.">
+          <a class="btn" href={`${careersMail}?subject=${encodeURIComponent('Speculative application')}`}><Icon name="mail" size={16} /> Send a speculative application</a>
+          <a class="btn btn--secondary" href="#how-to-apply">How to apply</a>
+        </EmptyState>
+      ) : (
+        <div class="jobs" data-jobs>
+          <form class="filters" role="search" aria-label="Filter roles" data-filters>
+            <div class="field">
+              <label for="f-q">Search</label>
+              <input class="input" id="f-q" name="q" type="search" placeholder="Job title or keyword" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="f-dept">Department</label>
+              <select class="select" id="f-dept" name="department">
+                <option value="">All departments</option>
+                {usedDepartments.map((d) => <option value={d}>{d} ({countBy('department', d)})</option>)}
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-type">Employment type</label>
+              <select class="select" id="f-type" name="type">
+                <option value="">All types</option>
+                {employmentTypes.filter((t) => countBy('type', t)).map((t) => <option value={t}>{t} ({countBy('type', t)})</option>)}
+              </select>
+            </div>
+          </form>
+          <p class="jobs__count small muted" aria-live="polite" data-count>{open.length} {open.length === 1 ? 'role' : 'roles'}</p>
+
+          <ul class="jobs__list" role="list">
+            {open.map((v) => (
+              <li class="job card" data-job data-department={v.department} data-type={v.type} data-text={`${v.title} ${v.summary} ${v.team ?? ''}`.toLowerCase()}>
+                <details>
+                  <summary>
+                    <div class="job__main">
+                      <h3>{v.title}</h3>
+                      <p class="job__meta">
+                        <span>{v.department}{v.team ? ` · ${v.team}` : ''}</span>
+                        <span><Icon name="pin" size={14} /> {v.location}</span>
+                        <span class="badge badge--plain">{v.type}</span>
+                        {v.closingDate && <span>Closes {formatDate(v.closingDate)}</span>}
+                      </p>
+                    </div>
+                    <Icon name="chevron-down" class="job__chev" />
+                  </summary>
+                  <div class="job__body">
+                    <p>{v.summary}</p>
+                    <div class="grid grid--2">
+                      <div><h4>Responsibilities</h4><ul>{v.responsibilities.map((r) => <li>{r}</li>)}</ul></div>
+                      <div><h4>What we're looking for</h4><ul>{v.requirements.map((r) => <li>{r}</li>)}</ul></div>
+                    </div>
+                    <a class="btn" href={`${careersMail}?subject=${encodeURIComponent(`Application: ${v.title} (${v.id})`)}`}>Apply for this role</a>
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+          <div hidden data-no-results>
+            <EmptyState icon="search" title="No roles match your filters" text="Try a different keyword, or clear the filters to see every open role.">
+              <button type="button" class="btn btn--secondary" data-reset>Clear filters</button>
+            </EmptyState>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- Departments -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><div><p class="eyebrow">Departments & teams</p><h2>Where you could work</h2><p>Roles open across product and corporate teams as the portfolio grows.</p></div></div>
+      <div class="grid grid--4">
+        {departments.map((d) => (
+          <div class="card card--flat">
+            <h3>{d.name}</h3>
+            <p>{d.text}</p>
+            <p class="small mono muted dept__count">{countBy('department', d.name) ? `${countBy('department', d.name)} open` : 'No open roles'}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Early careers -->
+  <section class="section section--subtle">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Internships & volunteering</p>
+        <h2>Early careers and community roles</h2>
+      </div>
+      <div class="prose">
+        <p>
+          When we can offer them, we advertise internships and volunteer roles here alongside paid positions. Every
+          opportunity will state clearly whether it is paid, its expected time commitment, and what support is provided.
+        </p>
+        <p>
+          You don't need to wait for a listing to get involved with our open-source projects: contributions to
+          <a href="/products/headway">Headway</a> and <a href="/products/jamtime">JamTime</a> are welcome at any time.
+          See <a href="/support">Support us</a> for how to start.
+        </p>
+        {early.length === 0 && <p class="small muted"><Icon name="info" size={14} class="inline-icon" /> There are currently no internship or volunteer openings.</p>}
+      </div>
+    </div>
+  </section>
+
+  <!-- How to apply -->
+  <section class="section" id="how-to-apply">
+    <div class="container">
+      <div class="section-head"><div><p class="eyebrow">Application process</p><h2>How to apply</h2></div></div>
+      <ol class="steps" role="list">
+        <li><span class="mono">01</span><h3>Choose a role</h3><p>Read the role description and check the closing date. If nothing fits, you can send a speculative application.</p></li>
+        <li><span class="mono">02</span><h3>Email your application</h3><p>Send your CV and a short note about why you're interested to <a href={careersMail}>{site.contact.careers}</a>, with the role title in the subject line.</p></li>
+        <li><span class="mono">03</span><h3>Initial conversation</h3><p>If your experience is a good match, we'll invite you to an informal conversation with the hiring team.</p></li>
+        <li><span class="mono">04</span><h3>Decision</h3><p>We aim to let every applicant know the outcome, whether or not they are successful.</p></li>
+      </ol>
+      <div class="apply-notes grid grid--2">
+        <div class="card card--flat">
+          <h3>Adjustments</h3>
+          <p>If you need any adjustments to take part in the application process, let us know in your application and we'll make reasonable arrangements.</p>
+        </div>
+        <div class="card card--flat">
+          <h3>Your data</h3>
+          <p>We use the information you send only to assess your application. See our <a href="/legal/privacy#recruitment">privacy policy</a> for how long we keep it and your rights.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .dash { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper); }
+  .dash__stat { display: grid; gap: var(--s-1); padding: var(--s-5) var(--s-6); align-content: center; justify-items: start; }
+  .dash__stat + .dash__stat { border-left: 1px solid var(--line); }
+  .dash__num { font-size: var(--fs-xl); font-weight: 600; line-height: 1.1; }
+  .dash__label { font: 500 var(--fs-xs) var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); }
+  @media (max-width: 860px) {
+    .dash { grid-template-columns: 1fr 1fr; }
+    .dash__stat:nth-child(3) { border-left: 0; }
+    .dash__stat:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 480px) {
+    .dash { grid-template-columns: 1fr; }
+    .dash__stat + .dash__stat { border-left: 0; border-top: 1px solid var(--line); }
+  }
+
+  .filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--s-4); margin-bottom: var(--s-4); }
+  @media (max-width: 760px) { .filters { grid-template-columns: 1fr; } }
+  .jobs__list { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; gap: var(--s-3); }
+  .job { padding: 0; margin: 0; }
+  .job summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); padding: var(--s-5) var(--s-6); cursor: pointer; list-style: none; }
+  .job summary::-webkit-details-marker { display: none; }
+  .job h3 { margin: 0 0 var(--s-2); }
+  .job__meta { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); align-items: center; margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+  .job__meta span { display: inline-flex; align-items: center; gap: 0.3em; }
+  .job :global(.job__chev) { flex: none; color: var(--ink-500); transition: transform var(--dur) var(--ease); }
+  .job details[open] :global(.job__chev) { transform: rotate(180deg); }
+  .job__body { padding: 0 var(--s-6) var(--s-6); border-top: 1px solid var(--line); padding-top: var(--s-5); }
+  .job__body h4 { margin-bottom: var(--s-2); }
+  .job__body ul { font-size: var(--fs-sm); color: var(--ink-700); }
+
+  .dept__count { margin-top: auto !important; padding-top: var(--s-3); }
+  .inline-icon { display: inline; vertical-align: -2px; }
+
+  .steps { list-style: none; margin: 0 0 var(--s-6); padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-5); counter-reset: s; }
+  .steps li { margin: 0; padding-top: var(--s-4); border-top: 2px solid var(--ink-900); }
+  .steps .mono { display: block; color: var(--brand); font-size: var(--fs-xs); margin-bottom: var(--s-3); }
+  .steps h3 { font-size: var(--fs-base); margin-bottom: var(--s-2); }
+  .steps p { font-size: var(--fs-sm); color: var(--text-muted); margin: 0; }
+  @media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-jobs]');
+  if (root) {
+    const form = root.querySelector<HTMLFormElement>('[data-filters]')!;
+    const jobs = [...root.querySelectorAll<HTMLElement>('[data-job]')];
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const none = root.querySelector<HTMLElement>('[data-no-results]')!;
+    const apply = () => {
+      const fd = new FormData(form);
+      const q = String(fd.get('q') ?? '').trim().toLowerCase();
+      const dept = String(fd.get('department') ?? '');
+      const type = String(fd.get('type') ?? '');
+      let shown = 0;
+      jobs.forEach((j) => {
+        const ok = (!q || j.dataset.text!.includes(q)) && (!dept || j.dataset.department === dept) && (!type || j.dataset.type === type);
+        j.hidden = !ok;
+        if (ok) shown++;
+      });
+      count.textContent = `${shown} ${shown === 1 ? 'role' : 'roles'}`;
+      none.hidden = shown !== 0;
+    };
+    form.addEventListener('input', apply);
+    form.addEventListener('submit', (e) => { e.preventDefault(); apply(); });
+    root.querySelector('[data-reset]')?.addEventListener('click', () => { form.reset(); apply(); });
+  }
+</script>

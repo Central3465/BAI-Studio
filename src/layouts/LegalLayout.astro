@@ -1,0 +1,51 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { legalPages, site } from '../data/site';
+import { formatDate } from '../lib/format';
+
+interface Props { title: string; lead: string; description?: string }
+const { title, lead, description } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '');
+const crumbs = path === '/legal' ? [{ label: 'Legal' }] : [{ label: 'Legal', href: '/legal' }, { label: title }];
+---
+<BaseLayout title={title} description={description ?? lead}>
+  <PageHeader eyebrow="Corporate information" title={title} lead={lead} crumbs={crumbs}>
+    <p class="updated mono">Last updated: <time datetime={site.policiesUpdated}>{formatDate(site.policiesUpdated)}</time></p>
+  </PageHeader>
+  <div class="section section--tight">
+    <div class="container legal">
+      <nav class="legal__nav" aria-label="Legal pages">
+        <p class="legal__nav-title">Legal</p>
+        <ul role="list">
+          {legalPages.map((l) => (
+            <li><a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <article class="prose legal__body">
+        <slot />
+      </article>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .updated { margin: var(--s-5) 0 0; font-size: var(--fs-xs); color: var(--text-faint); }
+  .legal { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--s-8); align-items: start; }
+  .legal__nav { position: sticky; top: calc(var(--header-h) + var(--s-5)); }
+  .legal__nav-title { font: 500 var(--fs-xs) var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); margin-bottom: var(--s-3); }
+  .legal__nav ul { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--line); }
+  .legal__nav li { margin: 0; }
+  .legal__nav a { display: block; padding: 0.4rem 0 0.4rem var(--s-4); margin-left: -1px; border-left: 2px solid transparent; color: var(--ink-600); text-decoration: none; font-size: var(--fs-sm); }
+  .legal__nav a:hover { color: var(--ink-900); border-left-color: var(--line-strong); }
+  .legal__nav a[aria-current='page'] { color: var(--brand); border-left-color: var(--brand); font-weight: 500; }
+  .legal__body :global(h2:first-child) { margin-top: 0; }
+  @media (max-width: 900px) {
+    .legal { grid-template-columns: 1fr; gap: var(--s-6); }
+    .legal__nav { position: static; }
+    .legal__nav ul { display: flex; flex-wrap: wrap; gap: var(--s-2); border: 0; }
+    .legal__nav a { border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.8rem; margin: 0; }
+    .legal__nav a[aria-current='page'] { border-color: var(--brand); }
+  }
+</style>

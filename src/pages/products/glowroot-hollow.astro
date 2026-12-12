@@ -1,0 +1,237 @@
+---
+import ProductLayout from '../../layouts/ProductLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { glowrootRobloxUrl } from '../../data/products';
+import { patchNotes, devAnnouncements } from '../../data/glowroot';
+import { formatDate } from '../../lib/format';
+
+const steps = [
+  { icon: 'compass', title: 'Explore the Hollow', text: 'Venture through a glowing, overgrown world full of hidden paths and secrets.' },
+  { icon: 'orb', title: 'Collect magical orbs', text: 'Gather the orbs scattered across the Hollow — they hold the power to heal the tree.' },
+  { icon: 'ghost', title: 'Avoid the Glooms', text: 'Dangerous Glooms lurk in the shadows. Stay alert, keep moving and don’t get caught.' },
+  { icon: 'bolt', title: 'Use special abilities', text: 'Unlock and use abilities to outmanoeuvre Glooms and reach places others can’t.' },
+  { icon: 'sprout', title: 'Save the central tree', text: 'Return orbs to the dying tree at the heart of the Hollow and bring it back to life.' },
+];
+
+const mechanics = [
+  { title: 'Exploration', text: 'A handcrafted world that rewards curiosity, with areas to discover and routes to learn.' },
+  { title: 'Collecting', text: 'Orbs are the core resource — finding and safely returning them drives your progress.' },
+  { title: 'Survival-inspired play', text: 'Glooms create tension: every trip out is a balance of risk and reward.' },
+  { title: 'Abilities', text: 'Special abilities add options for movement, escape and strategy.' },
+];
+---
+<ProductLayout
+  slug="glowroot-hollow"
+  tone="dark"
+  title="The heart of the Hollow is fading. Only you can save it."
+  lead="Glowroot Hollow is an exploration and collecting adventure on Roblox. Gather magical orbs, evade the Glooms and use special abilities to restore the dying tree at the centre of the world."
+>
+  <div slot="hero-bg" class="gr-glow" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <Fragment slot="actions">
+    {glowrootRobloxUrl ? (
+      <a href={glowrootRobloxUrl} class="btn gr-btn" target="_blank" rel="noopener">Play on Roblox <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
+    ) : (
+      <span class="btn gr-btn" aria-disabled="true">Roblox link coming soon</span>
+    )}
+    <a href="#updates" class="btn btn--outline-light">Patch notes</a>
+  </Fragment>
+
+  <div class="gr-beta" role="note">
+    <div class="container gr-beta__inner">
+      <span class="badge badge--beta">Beta</span>
+      <p>Glowroot Hollow is in <strong>beta</strong>. The game is playable but still in active development — expect changes, rebalancing and the occasional bug. <a href="/news/glowroot-hollow-beta">What beta means</a></p>
+    </div>
+  </div>
+
+  <section class="section gr-section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">How to play</p>
+          <h2 class="gr-title">Your journey through the Hollow</h2>
+          <p>Every run follows the same goal: bring light back to the tree. How you get there is up to you.</p>
+        </div>
+      </div>
+      <ol class="gr-steps" role="list">
+        {steps.map((s, i) => (
+          <li class="reveal">
+            <span class="gr-steps__icon"><Icon name={s.icon} size={22} /></span>
+            <span class="gr-steps__num mono">Step {i + 1}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Features & mechanics</p>
+        <h2 class="gr-title">What makes Glowroot Hollow</h2>
+        <p class="muted">A focused game built around a few strong ideas, refined through beta feedback.</p>
+      </div>
+      <div class="grid grid--2">
+        {mechanics.map((m) => (
+          <div class="card">
+            <h3>{m.title}</h3>
+            <p>{m.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle" id="updates" aria-labelledby="updates-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Updates</p>
+          <h2 class="gr-title" id="updates-title">Announcements & patch notes</h2>
+          <p>Developer announcements and the full update history, newest first.</p>
+        </div>
+      </div>
+      <div class="split split--even">
+        <div>
+          <h3 class="gr-sub">Developer announcements</h3>
+          {devAnnouncements.length ? (
+            <ul class="gr-feed" role="list">
+              {devAnnouncements.map((a) => (
+                <li class="card">
+                  <time class="mono small muted" datetime={a.date}>{formatDate(a.date)}</time>
+                  <h4>{a.title}</h4>
+                  <p>{a.body}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div class="empty-state" role="status">
+              <Icon name="megaphone" />
+              <h4>No announcements yet</h4>
+              <p>Announcements from the development team will be posted here during the beta.</p>
+            </div>
+          )}
+        </div>
+        <div>
+          <h3 class="gr-sub">Patch notes</h3>
+          {patchNotes.length ? (
+            <ol class="gr-feed" role="list">
+              {patchNotes.map((n) => (
+                <li class="card">
+                  <div class="gr-patch__head">
+                    <span class="badge badge--plain mono">v{n.version}</span>
+                    <time class="mono small muted" datetime={n.date}>{formatDate(n.date)}</time>
+                  </div>
+                  <h4>{n.title}</h4>
+                  <ul class="gr-changes" role="list">
+                    {n.changes.map((c) => <li><span class={`gr-kind gr-kind--${c.kind.toLowerCase()}`}>{c.kind}</span> {c.text}</li>)}
+                  </ul>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <div class="empty-state" role="status">
+              <Icon name="file" />
+              <h4>No patch notes published yet</h4>
+              <p>Each beta update will be listed here with what's new, what's improved and what's fixed.</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container grid grid--2">
+      <div class="card card--flat">
+        <span class="icon-tile"><Icon name="code" /></span>
+        <h2 class="gr-h3">Development</h2>
+        <p>Glowroot Hollow is developed by BAI Studio's game team on the Roblox platform using Luau. During beta, the team focuses on stability, game balance and expanding the world based on what players tell us.</p>
+        <p>Every update is documented in the patch notes above.</p>
+      </div>
+      <div class="card card--flat">
+        <span class="icon-tile"><Icon name="users" /></span>
+        <h2 class="gr-h3">Community</h2>
+        <p>Player feedback is central to the beta. Share bug reports and ideas with the team through our <a href="/contact?topic=support&product=glowroot-hollow">product support form</a>.</p>
+        <p class="small muted">Glowroot Hollow is played on Roblox and is subject to Roblox's own Terms of Use and community standards, including its rules for younger players.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight gr-play">
+    <div class="container gr-play__inner">
+      <div>
+        <h2 class="gr-title">Ready to enter the Hollow?</h2>
+        <p>Join the beta on Roblox and help shape the game.</p>
+      </div>
+      {glowrootRobloxUrl ? (
+        <a href={glowrootRobloxUrl} class="btn gr-btn" target="_blank" rel="noopener">Play on Roblox <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
+      ) : (
+        <span class="btn gr-btn" aria-disabled="true">Roblox link coming soon</span>
+      )}
+    </div>
+  </section>
+</ProductLayout>
+
+<style>
+  /* Glowroot Hollow complementary identity — scoped to this page. */
+  .gr-title, .gr-h3 { font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; font-weight: 600; letter-spacing: -0.01em; }
+  .gr-h3 { font-size: var(--fs-md); }
+  :global(.product--glowroot-hollow .p-hero h1) { font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; letter-spacing: -0.015em; }
+  :global(.product--glowroot-hollow .p-hero) { background: radial-gradient(ellipse at 70% 110%, #1f3a26 0%, #0b1611 60%); }
+  :global(.product--glowroot-hollow .p-hero__icon) { background: #e8c468; color: #1a1405; }
+
+  .gr-btn { --btn-bg: #e8c468; --btn-fg: #1a1405; --btn-border: #e8c468; }
+  .gr-btn:hover { --btn-bg: #f1d488; --btn-border: #f1d488; color: #1a1405; }
+  .gr-btn[aria-disabled='true'] { --btn-bg: rgb(232 196 104 / 0.14); --btn-fg: #e8d6a6; --btn-border: rgb(232 196 104 / 0.35); }
+
+  .gr-glow { position: absolute; inset: 0; pointer-events: none; }
+  .gr-glow span { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #9ff0c4; box-shadow: 0 0 18px 6px rgb(126 224 176 / 0.45); opacity: 0.7; }
+  .gr-glow span:nth-child(1) { left: 72%; top: 28%; }
+  .gr-glow span:nth-child(2) { left: 84%; top: 52%; width: 6px; height: 6px; }
+  .gr-glow span:nth-child(3) { left: 64%; top: 70%; width: 8px; height: 8px; background: #f3dc9a; box-shadow: 0 0 18px 6px rgb(232 196 104 / 0.4); }
+  .gr-glow span:nth-child(4) { left: 92%; top: 22%; width: 5px; height: 5px; }
+  .gr-glow span:nth-child(5) { left: 78%; top: 80%; width: 7px; height: 7px; }
+  .gr-glow span:nth-child(6) { left: 58%; top: 40%; width: 4px; height: 4px; background: #f3dc9a; }
+  @media (prefers-reduced-motion: no-preference) {
+    .gr-glow span { animation: gr-float 7s ease-in-out infinite alternate; }
+    .gr-glow span:nth-child(2n) { animation-duration: 9s; animation-delay: -3s; }
+    .gr-glow span:nth-child(3n) { animation-duration: 11s; animation-delay: -5s; }
+  }
+  @keyframes gr-float { from { transform: translateY(0); opacity: 0.45; } to { transform: translateY(-18px); opacity: 0.9; } }
+  @media (max-width: 760px) { .gr-glow { opacity: 0.4; } }
+
+  .gr-beta { background: #fbf3dc; border-bottom: 1px solid #efdca6; }
+  .gr-beta__inner { display: flex; gap: var(--s-4); align-items: center; padding-block: var(--s-4); }
+  .gr-beta p { margin: 0; font-size: var(--fs-sm); color: #4a3a12; }
+  .gr-beta a { color: #7a4e00; }
+
+  .gr-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s-4); }
+  .gr-steps li { margin: 0; padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper); }
+  .gr-steps__icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: var(--s-4); border-radius: 50%; background: #0b1611; color: #e8c468; }
+  .gr-steps__num { display: block; font-size: var(--fs-xs); color: var(--text-faint); margin-bottom: var(--s-1); }
+  .gr-steps h3 { font-size: var(--fs-base); }
+  .gr-steps p { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+  @media (max-width: 1100px) { .gr-steps { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 720px) { .gr-steps { grid-template-columns: 1fr; } }
+
+  .gr-sub { font-size: var(--fs-base); margin-bottom: var(--s-4); }
+  .gr-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
+  .gr-feed > li { margin: 0; }
+  .gr-feed h4 { margin: var(--s-2) 0; }
+  .gr-patch__head { display: flex; gap: var(--s-3); align-items: center; }
+  .gr-changes { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); font-size: var(--fs-sm); }
+  .gr-kind { display: inline-block; min-width: 5.5em; font: 500 var(--fs-xs) var(--font-mono); color: var(--ink-600); }
+  .gr-kind--new { color: var(--ok); }
+  .gr-kind--fixed { color: var(--brand); }
+  .gr-kind--balance { color: var(--warn); }
+  .empty-state h4 { margin: 0; }
+
+  .gr-play { background: #0b1611; color: #b6c8bc; }
+  .gr-play h2 { color: #fff; font-size: var(--fs-lg); margin-bottom: var(--s-2); }
+  .gr-play p { margin: 0; }
+  .gr-play__inner { display: flex; justify-content: space-between; align-items: center; gap: var(--s-5); flex-wrap: wrap; }
+</style>

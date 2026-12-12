@@ -1,0 +1,170 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Icon from '../components/Icon.astro';
+import Notice from '../components/Notice.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { products } from '../data/products';
+import { site } from '../data/site';
+
+const ways = [
+  { icon: 'code', title: 'Contribute code', text: 'Fix a bug or build a feature in one of our open-source projects. Fork the repository, make your change and open a pull request.', href: '#open-source', cta: 'Open-source projects' },
+  { icon: 'bug', title: 'Report bugs', text: 'Clear, reproducible bug reports are one of the most valuable contributions you can make. Tell us what happened and what you expected.', href: '#feedback', cta: 'How to report' },
+  { icon: 'book', title: 'Improve documentation', text: 'Better setup guides, clearer explanations and corrected examples help everyone who comes after you.', href: '#open-source', cta: 'Find the docs' },
+  { icon: 'message', title: 'Share feedback', text: 'Ideas, feature requests and honest feedback about what isn’t working help us decide what to build next.', href: '/contact?topic=support', cta: 'Send feedback' },
+  { icon: 'star', title: 'Spread the word', text: 'Star our repositories, recommend our products and share them with communities who would find them useful.', href: site.social.github, cta: 'BAI Studio on GitHub' },
+  { icon: 'users', title: 'Help the community', text: 'Answer questions, welcome new contributors and help keep our communities friendly and constructive.', href: '#products', cta: 'Our communities' },
+];
+
+const productSupport: Record<string, { how: string; link?: { label: string; href: string } }> = {
+  travelut: { how: 'Subscribe to Travelut Plus — an optional subscription that directly funds Travelut’s development — or contribute community photography.', link: { label: 'travelut.app', href: 'https://www.travelut.app' } },
+  headway: { how: 'Contribute code, report data issues and improve documentation on GitHub.', link: { label: 'Headway on GitHub', href: 'https://github.com/Central3465/Headway' } },
+  jamtime: { how: 'Test JamTime on your platform and instrument, report issues and contribute improvements.', link: { label: 'JamTime on GitHub', href: 'https://github.com/Central3465/jamatime' } },
+  'glowroot-hollow': { how: 'Play the beta, report bugs and share feedback that helps shape the game.' },
+};
+---
+<BaseLayout title="Support us" description="How to support BAI Studio and its projects: open-source contributions, bug reports, documentation, feedback and supporting individual products.">
+  <PageHeader
+    eyebrow="Support us"
+    title="Help independent software thrive"
+    lead="Our products are built by a small team and, in the case of Headway and JamTime, by an open-source community. Here's how you can help — whether you have five minutes or five weekends."
+    crumbs={[{ label: 'Support us' }]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><div><p class="eyebrow">Ways to help</p><h2>Every contribution counts</h2></div></div>
+      <div class="grid grid--3">
+        {ways.map((w) => (
+          <article class="card card--link">
+            <span class="icon-tile"><Icon name={w.icon} /></span>
+            <h3>{w.title}</h3>
+            <p>{w.text}</p>
+            <div class="card__foot">
+              <a class="card__link link-arrow" href={w.href} {...(w.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{w.cta} <Icon name="arrow-right" size={16} /></a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle" id="why">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Why it matters</p>
+        <h2>Supporting independent software development</h2>
+      </div>
+      <div class="prose">
+        <p>
+          Independent software gives people real alternatives: transport information that isn’t locked behind a single
+          provider, practice tools that don’t harvest your data, and games built by people who listen to players.
+        </p>
+        <p>
+          Sustaining that work takes time. Community contributions mean our teams can spend more of it on the things
+          only they can do — and that the products stay healthy for the long term.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="open-source">
+    <div class="container">
+      <div class="section-head"><div><p class="eyebrow">Open source</p><h2>Supporting our open-source projects</h2><p>Both projects are developed in public on GitHub. Start with the README, then look at open issues.</p></div></div>
+      <div class="grid grid--2">
+        {[
+          { name: 'Headway', slug: 'headway', repo: 'https://github.com/Central3465/Headway', text: 'Open-source transport information combining TfL, Countdown and bustimes.org data.' },
+          { name: 'JamTime', slug: 'jamtime', repo: 'https://github.com/Central3465/jamatime', text: 'Local-first music practice tracking with on-device audio analysis.' },
+        ].map((r) => (
+          <div class="card repo">
+            <div class="repo__head"><Icon name="github" size={22} /><h3>{r.name}</h3></div>
+            <p>{r.text}</p>
+            <ul class="repo__links" role="list">
+              <li><a href={r.repo} target="_blank" rel="noopener">Repository<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+              <li><a href={`${r.repo}#readme`} target="_blank" rel="noopener">Documentation<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+              <li><a href={`${r.repo}/issues`} target="_blank" rel="noopener">Issues<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+              <li><a href={`/products/${r.slug}`}>Product page</a></li>
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div class="contrib">
+        <h3>Before you contribute</h3>
+        <ul class="checklist">
+          <li><Icon name="check" /><span>Read the project’s README and licence. Contributions are accepted under the project’s licence.</span></li>
+          <li><Icon name="check" /><span>Search existing issues before opening a new one, and discuss large changes in an issue first.</span></li>
+          <li><Icon name="check" /><span>Keep pull requests focused, describe what they change and why, and include tests where the project has them.</span></li>
+          <li><Icon name="check" /><span>Be respectful. We want our communities to be welcoming to contributors of every background and experience level.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle" id="feedback">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Bug reports & feedback</p>
+        <h2>Writing a useful bug report</h2>
+        <p class="muted">For open-source projects, use GitHub issues. For Travelut and Glowroot Hollow, use our <a href="/contact?topic=support">product support form</a>.</p>
+      </div>
+      <ol class="report" role="list">
+        <li><strong>What happened.</strong> Describe the problem in a sentence or two.</li>
+        <li><strong>Steps to reproduce.</strong> List exactly what you did, in order.</li>
+        <li><strong>What you expected.</strong> Explain what should have happened instead.</li>
+        <li><strong>Your environment.</strong> Device, operating system, browser or app version.</li>
+        <li><strong>Evidence.</strong> Screenshots or error messages — with any personal information removed.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="products">
+    <div class="container">
+      <div class="section-head"><div><p class="eyebrow">Individual products</p><h2>Supporting a specific product</h2></div></div>
+      <div class="grid grid--2">
+        {products.map((p) => {
+          const s = productSupport[p.slug];
+          return (
+            <div class="card ps" style={`--p-accent:${p.theme.accent};--p-tint:${p.theme.tint}`}>
+              <div class="ps__head"><span class="ps__icon"><Icon name={p.icon} size={18} /></span><h3><a href={`/products/${p.slug}`}>{p.name}</a></h3></div>
+              <p>{s.how}</p>
+              {s.link && <a class="link-arrow small" href={s.link.href} target="_blank" rel="noopener">{s.link.label} <Icon name="external" size={14} /><span class="visually-hidden"> (opens in a new tab)</span></a>}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle section--tight" id="donations">
+    <div class="container container--narrow">
+      <Notice>
+        <p><strong>Donations.</strong> There are no official BAI Studio donation or fundraising channels at this time. If we introduce one, its official link will be published on this page. Please be cautious of anyone asking for money on our behalf.</p>
+      </Notice>
+    </div>
+  </section>
+
+  <CtaBand title="Want to get more involved?" text="Interested in contributing regularly, or in volunteering with one of our teams? We'd like to hear from you.">
+    <a href="/careers" class="btn btn--light">Volunteer opportunities</a>
+    <a href="/contact" class="btn btn--outline-light">Contact us</a>
+  </CtaBand>
+</BaseLayout>
+
+<style>
+  .repo__head { display: flex; gap: var(--s-3); align-items: center; margin-bottom: var(--s-3); }
+  .repo__head h3 { margin: 0; }
+  .repo__links { list-style: none; margin: var(--s-2) 0 0; padding: var(--s-4) 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); font-size: var(--fs-sm); }
+  .repo__links li { margin: 0; }
+  .contrib { margin-top: var(--s-7); max-width: 52rem; }
+  .contrib h3 { margin-bottom: var(--s-4); }
+  .report { margin: 0; padding: 0; list-style: none; counter-reset: r; display: grid; gap: var(--s-3); }
+  .report li { counter-increment: r; position: relative; margin: 0; padding: var(--s-4) var(--s-5) var(--s-4) 3.5rem; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); font-size: var(--fs-sm); color: var(--ink-700); }
+  .report li::before { content: counter(r, decimal-leading-zero); position: absolute; left: var(--s-5); top: var(--s-4); font: 500 var(--fs-xs)/1.9 var(--font-mono); color: var(--brand); }
+  .report strong { color: var(--ink-900); }
+  .ps { border-left: 3px solid var(--p-accent); }
+  .ps__head { display: flex; gap: var(--s-3); align-items: center; margin-bottom: var(--s-3); }
+  .ps__head h3 { margin: 0; }
+  .ps__head a { color: var(--ink-900); text-decoration: none; }
+  .ps__head a:hover { color: var(--p-accent); text-decoration: underline; }
+  .ps__icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius); background: var(--p-tint); color: var(--p-accent); }
+  .ps .link-arrow { color: var(--p-accent); }
+</style>

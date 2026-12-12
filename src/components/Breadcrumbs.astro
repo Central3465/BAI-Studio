@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+interface Props { items: { label: string; href?: string }[]; inverse?: boolean }
+const { items, inverse = false } = Astro.props;
+const all = [{ label: 'Home', href: '/' }, ...items];
+---
+<nav aria-label="Breadcrumb" class:list={['crumbs', { 'crumbs--inverse': inverse }]}>
+  <ol role="list">
+    {all.map((item, i) => (
+      <li>
+        {i > 0 && <Icon name="chevron-right" size={14} />}
+        {item.href && i < all.length - 1 ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+<style>
+  .crumbs { margin-bottom: var(--s-5); font-size: var(--fs-xs); }
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: var(--s-1); list-style: none; margin: 0; padding: 0; }
+  .crumbs li { display: inline-flex; align-items: center; gap: var(--s-1); margin: 0; color: var(--text-faint); }
+  .crumbs a { color: var(--ink-600); text-decoration: none; }
+  .crumbs a:hover { color: var(--brand); text-decoration: underline; }
+  .crumbs svg { color: var(--ink-300); }
+  .crumbs--inverse li, .crumbs--inverse a { color: rgb(255 255 255 / 0.72); }
+  .crumbs--inverse a:hover { color: #fff; }
+  .crumbs--inverse svg { color: rgb(255 255 255 / 0.4); }
+</style>
