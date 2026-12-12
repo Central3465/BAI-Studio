@@ -164,7 +164,7 @@ const productSupport: Record<string, { how: string; link?: { label: string; href
   .ps__head { display: flex; gap: var(--s-3); align-items: center; margin-bottom: var(--s-3); }
   .ps__head h3 { margin: 0; }
   .ps__head a { color: var(--ink-900); text-decoration: none; }
-  .ps__head a:hover { color: var(--p-accent); text-decoration: underline; }
-  .ps__icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius); background: var(--p-tint); color: var(--p-accent); }
-  .ps .link-arrow { color: var(--p-accent); }
+  .ps__head a:hover { color: color-mix(in srgb, var(--p-accent), #fff var(--accent-lift)); text-decoration: underline; }
+  .ps__icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius); background: color-mix(in srgb, var(--p-accent) var(--tint-mix), var(--paper)); color: color-mix(in srgb, var(--p-accent), #fff var(--accent-lift)); }
+  .ps .link-arrow { color: color-mix(in srgb, var(--p-accent), #fff var(--accent-lift)); }
 </style>

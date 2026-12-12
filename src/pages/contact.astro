@@ -144,8 +144,8 @@ const channels = [
   .form__actions { display: flex; align-items: center; gap: var(--s-4); flex-wrap: wrap; }
   .form__error, .form__success { display: flex; gap: var(--s-3); padding: var(--s-4); border-radius: var(--radius); font-size: var(--fs-sm); }
   .form__error[hidden], .form__success[hidden] { display: none; }
-  .form__error { background: var(--danger-tint); color: var(--danger); border: 1px solid #f5c2c2; }
-  .form__success { background: var(--ok-tint); color: #065f46; border: 1px solid #b7e4d2; }
+  .form__error { background: var(--danger-tint); color: var(--danger); border: 1px solid var(--danger-line); }
+  .form__success { background: var(--ok-tint); color: var(--ok-text); border: 1px solid var(--ok-line); }
   .form__error p, .form__success p { margin: 0; }
   .form__success p + p { margin-top: var(--s-1); }
   .form__error :global(svg), .form__success :global(svg) { flex: none; margin-top: 2px; }

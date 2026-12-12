@@ -16,12 +16,13 @@ const { inverse = false, class: className } = Astro.props;
 <style>
   .logo { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--ink-900); }
   .logo__bg { fill: var(--ink-900); }
-  .logo__bar { fill: #fff; }
-  .logo__bar--accent { fill: var(--brand-on-dark); }
+  .logo__bar { fill: var(--paper); }
+  .logo__bar--accent { fill: #a9b8f5; }
+  @media (prefers-color-scheme: dark) { .logo__bar--accent { fill: #1f3fbf; } }
   .logo__text { font-weight: 600; font-size: 1.125rem; letter-spacing: -0.01em; line-height: 1; }
   .logo__thin { font-weight: 400; }
   .logo--inverse { color: #fff; }
   .logo--inverse .logo__bg { fill: #fff; }
-  .logo--inverse .logo__bar { fill: var(--ink-900); }
-  .logo--inverse .logo__bar--accent { fill: var(--brand); }
+  .logo--inverse .logo__bar { fill: #0e1420; }
+  .logo--inverse .logo__bar--accent { fill: #1f3fbf; }
 </style>

@@ -208,6 +208,12 @@ const mechanics = [
   .gr-beta__inner { display: flex; gap: var(--s-4); align-items: center; padding-block: var(--s-4); }
   .gr-beta p { margin: 0; font-size: var(--fs-sm); color: #4a3a12; }
   .gr-beta a { color: #7a4e00; }
+  @media (prefers-color-scheme: dark) {
+    .gr-beta { background: #221c0c; border-bottom-color: #4a3a14; }
+    .gr-beta p { color: #eadbb0; }
+    .gr-beta a { color: #f2c26b; }
+    .gr-steps__icon { box-shadow: 0 0 0 1px #2c4a36; }
+  }
 
   .gr-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s-4); }
   .gr-steps li { margin: 0; padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper); }

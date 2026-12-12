@@ -62,40 +62,44 @@ const groupActive = (g: (typeof primaryNav)[number]) =>
     </div>
   </div>
 
-  <div class="mobile-nav" id="mobile-nav" hidden data-mobile-nav>
-    <nav class="container" aria-label="Mobile">
-      {primaryNav.map((group) => (
-        <div class="mobile-nav__group">
-          {group.children ? (
-            <>
-              <p class="mobile-nav__heading">{group.label}</p>
-              <ul role="list">
-                {group.children.map((c) => (
-                  <li><a href={c.href} aria-current={path === c.href ? 'page' : undefined}>{c.label}</a></li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <a class="mobile-nav__top" href={group.href} aria-current={isActive(group.href) ? 'page' : undefined}>{group.label}</a>
-          )}
-        </div>
-      ))}
-      <a href="/contact" class="btn mobile-nav__cta">Contact us</a>
-    </nav>
-  </div>
 </header>
+
+<div class="mobile-nav" id="mobile-nav" hidden data-mobile-nav>
+  <nav class="container" aria-label="Mobile">
+    {primaryNav.map((group) => (
+      <div class="mobile-nav__group">
+        {group.children ? (
+          <>
+            <p class="mobile-nav__heading">{group.label}</p>
+            <ul role="list">
+              {group.children.map((c) => (
+                <li><a href={c.href} aria-current={path === c.href ? 'page' : undefined}>{c.label}</a></li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <a class="mobile-nav__top" href={group.href} aria-current={isActive(group.href) ? 'page' : undefined}>{group.label}</a>
+        )}
+      </div>
+    ))}
+    <a href="/contact" class="btn mobile-nav__cta">Contact us</a>
+  </nav>
+</div>
+
 
 <style>
   .site-header {
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgb(255 255 255 / 0.96);
+    background: var(--paper);
     border-bottom: 1px solid transparent;
     transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
   }
   @supports (backdrop-filter: blur(8px)) {
-    .site-header { background: rgb(255 255 255 / 0.88); backdrop-filter: saturate(1.4) blur(10px); }
+    .site-header { background: var(--header-bg); backdrop-filter: saturate(1.4) blur(10px); }
+    /* Solid header while the menu is open, so nothing shows through. */
+    .site-header.is-menu-open { background: var(--paper); }
   }
   .site-header.is-scrolled { border-bottom-color: var(--line); }
   .site-header__inner { display: flex; align-items: center; gap: var(--s-6); height: var(--header-h); }
@@ -168,9 +172,12 @@ const groupActive = (g: (typeof primaryNav)[number]) =>
   .menu-toggle[aria-expanded='true'] .menu-toggle__open { display: none; }
   .menu-toggle[aria-expanded='true'] .menu-toggle__close { display: block; }
 
+  /* Sibling of the header (not a child) so position:fixed is relative to the viewport. */
   .mobile-nav {
     position: fixed;
     inset: var(--header-h) 0 0;
+    z-index: 99;
+    overscroll-behavior: contain;
     overflow-y: auto;
     background: var(--paper);
     border-top: 1px solid var(--line);
@@ -261,12 +268,13 @@ const groupActive = (g: (typeof primaryNav)[number]) =>
 
     // Mobile navigation
     const toggle = header.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
-    const mobile = header.querySelector<HTMLElement>('[data-mobile-nav]')!;
+    const mobile = document.querySelector<HTMLElement>('[data-mobile-nav]')!;
     const setMobile = (open: boolean) => {
       toggle.setAttribute('aria-expanded', String(open));
       mobile.hidden = !open;
       document.documentElement.style.overflow = open ? 'hidden' : '';
       header.classList.toggle('is-scrolled', open || window.scrollY > 4);
+      header.classList.toggle('is-menu-open', open);
     };
     toggle.addEventListener('click', () => setMobile(toggle.getAttribute('aria-expanded') !== 'true'));
     document.addEventListener('keydown', (e) => {

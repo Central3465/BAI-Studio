@@ -58,7 +58,7 @@ const next = products[(idx + 1) % products.length];
 </BaseLayout>
 
 <style>
-  .p-hero { position: relative; overflow: hidden; padding-block: var(--s-8) var(--s-9); background: var(--p-tint); border-bottom: 1px solid var(--line); }
+  .p-hero { position: relative; overflow: hidden; padding-block: var(--s-8) var(--s-9); background: color-mix(in srgb, var(--p-accent) var(--tint-mix), var(--paper)); border-bottom: 1px solid var(--line); }
   .p-hero__inner { position: relative; z-index: 1; }
   .p-hero h1 { max-width: 20ch; font-size: clamp(2.125rem, 1.6rem + 2.2vw, 3.25rem); }
   .p-hero .lead { margin-bottom: var(--s-6); }
@@ -73,8 +73,8 @@ const next = products[(idx + 1) % products.length];
   .p-hero--dark .p-hero__by, .p-hero--dark .p-hero__by a { color: #9fb3a6; }
   .product-scope :global(.p-btn) { --btn-bg: var(--p-accent); --btn-fg: var(--p-accent-ink); --btn-border: var(--p-accent); }
   .product-scope :global(.p-btn:hover) { --btn-bg: color-mix(in srgb, var(--p-accent) 85%, black); --btn-border: var(--btn-bg); }
-  .product-scope :global(.eyebrow) { color: var(--p-accent); }
-  .product-scope :global(.icon-tile) { background: var(--p-tint); color: var(--p-accent); }
+  .product-scope :global(.eyebrow) { color: color-mix(in srgb, var(--p-accent), #fff var(--accent-lift)); }
+  .product-scope :global(.icon-tile) { background: color-mix(in srgb, var(--p-accent) var(--tint-mix), var(--paper)); color: color-mix(in srgb, var(--p-accent), #fff var(--accent-lift)); }
   .p-next__inner { display: flex; justify-content: space-between; align-items: center; gap: var(--s-5); }
   .p-next__link { display: grid; justify-items: end; text-decoration: none; }
   .p-next .link-arrow { font-size: var(--fs-md); }

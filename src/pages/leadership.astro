@@ -156,9 +156,10 @@ const responsibilities = [
   .oc span { font: 500 var(--fs-xs) var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); }
   .oc strong { font-weight: 500; font-size: var(--fs-sm); }
   .oc em { font-style: normal; font-size: var(--fs-xs); color: var(--text-faint); }
-  .oc--dark { background: var(--ink-900); border-color: var(--ink-900); color: #fff; }
+  .oc--dark { background: var(--night); border-color: var(--night); color: #fff; }
+  @media (prefers-color-scheme: dark) { .oc--dark { border-color: var(--line-strong); } }
   .oc--dark span { color: var(--brand-on-dark); }
-  .oc--soft { background: var(--brand-tint); border-color: #d3dbf7; }
+  .oc--soft { background: var(--brand-tint); border-color: var(--brand-line); }
   .oc--dashed { border-style: dashed; background: transparent; }
   .orgchart__sister { margin-top: var(--s-7); padding-top: var(--s-6); border-top: 1px dashed var(--line-strong); width: 100%; display: flex; justify-content: center; }
   @media (max-width: 760px) {
