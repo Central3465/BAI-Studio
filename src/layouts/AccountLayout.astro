@@ -1,0 +1,139 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import AccountsUnavailable from '../components/account/AccountsUnavailable.astro';
+import { ROLES } from '../server/roles';
+
+interface Props { title: string; lead?: string; /** render without the sidebar (sign-in, register) */ bare?: boolean }
+const { title, lead, bare = false } = Astro.props;
+const { user, accountsEnabled } = Astro.locals;
+const path = Astro.url.pathname.replace(/\/$/, '');
+
+const nav = user
+  ? [
+      { href: '/account', label: 'Dashboard', icon: 'layers' },
+      { href: '/account/requests/new', label: 'New request', icon: 'message' },
+      { href: '/careers', label: 'Browse careers', icon: 'briefcase' },
+      ...(user.staff ? [{ href: '/staff', label: 'Team inbox', icon: 'mail' }] : []),
+      ...(user.role === 'admin'
+        ? [
+            { href: '/admin/news', label: 'Manage news', icon: 'megaphone' },
+            { href: '/admin/careers', label: 'Manage careers', icon: 'file' },
+            { href: '/admin/users', label: 'Users & roles', icon: 'users' },
+          ]
+        : []),
+    ]
+  : [];
+const isActive = (href: string) => (href === '/account' ? path === '/account' : path === href || path.startsWith(href + '/'));
+---
+<BaseLayout title={title} noindex>
+  <div class="acct">
+    <div class="container">
+      {!accountsEnabled ? (
+        <AccountsUnavailable />
+      ) : bare || !user ? (
+        <div class="acct__bare"><slot /></div>
+      ) : (
+        <div class="acct__grid">
+          <aside class="acct__side" aria-label="Account">
+            <div class="acct__who">
+              <span class="acct__avatar" aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span>
+              <div>
+                <p class="acct__name">{user.name}</p>
+                <p class="acct__role"><span class:list={['badge', 'badge--plain', { 'badge--oss': user.staff }]}>{ROLES[user.role]}</span></p>
+              </div>
+            </div>
+            <nav>
+              <ul role="list">
+                {nav.map((n) => (
+                  <li><a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}><Icon name={n.icon} size={18} /> {n.label}</a></li>
+                ))}
+              </ul>
+            </nav>
+            <form method="post" action="/account/sign-out">
+              <button type="submit" class="btn btn--secondary acct__signout">Sign out</button>
+            </form>
+          </aside>
+          <div class="acct__main">
+            <header class="acct__head">
+              <h1>{title}</h1>
+              {lead && <p class="muted">{lead}</p>}
+            </header>
+            <slot />
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .acct { padding-block: var(--s-7) var(--s-9); background: var(--paper-2); min-height: 70vh; border-top: 1px solid var(--line); }
+  .acct__grid { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: var(--s-7); align-items: start; }
+  .acct__side { position: sticky; top: calc(var(--header-h) + var(--s-5)); display: grid; gap: var(--s-5); padding: var(--s-5); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .acct__who { display: flex; gap: var(--s-3); align-items: center; }
+  .acct__avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ink-900); color: var(--paper); font-weight: 600; flex: none; }
+  .acct__name { margin: 0; font-weight: 600; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+  .acct__role { margin: 2px 0 0; }
+  .acct__side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .acct__side li { margin: 0; }
+  .acct__side nav a { display: flex; align-items: center; gap: var(--s-3); padding: 0.55rem 0.7rem; border-radius: var(--radius); color: var(--ink-700); text-decoration: none; font-size: var(--fs-sm); font-weight: 500; }
+  .acct__side nav a:hover { background: var(--paper-2); color: var(--ink-900); }
+  .acct__side nav a[aria-current='page'] { background: var(--brand-tint); color: var(--brand); }
+  .acct__signout { width: 100%; }
+  .acct__head { margin-bottom: var(--s-6); }
+  .acct__head h1 { font-size: var(--fs-xl); margin-bottom: var(--s-2); }
+  .acct__head p { margin: 0; }
+  .acct__bare { max-width: 30rem; margin-inline: auto; }
+  @media (max-width: 900px) {
+    .acct__grid { grid-template-columns: 1fr; gap: var(--s-5); }
+    .acct__side { position: static; }
+    .acct__side ul { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+  }
+</style>
+
+<style is:global>
+  /* Shared account-area components */
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--s-6); }
+  .panel + .panel { margin-top: var(--s-5); }
+  .panel > h2 { font-size: var(--fs-md); margin-bottom: var(--s-4); }
+  .panel__head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); flex-wrap: wrap; margin-bottom: var(--s-4); }
+  .panel__head h2 { font-size: var(--fs-md); margin: 0; }
+  @media (max-width: 600px) { .panel { padding: var(--s-5); } }
+
+  .form-stack { display: grid; gap: var(--s-5); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); }
+  @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+  .check { display: flex; gap: var(--s-2); align-items: center; font-size: var(--fs-sm); }
+  .check input { width: 18px; height: 18px; accent-color: var(--brand); }
+
+  .alert { display: flex; gap: var(--s-3); padding: var(--s-4); border-radius: var(--radius); font-size: var(--fs-sm); margin-bottom: var(--s-5); border: 1px solid; }
+  .alert p { margin: 0; }
+  .alert--error { background: var(--danger-tint); color: var(--danger); border-color: var(--danger-line); }
+  .alert--ok { background: var(--ok-tint); color: var(--ok-text); border-color: var(--ok-line); }
+  .alert svg { flex: none; margin-top: 2px; }
+
+  .table-scroll { overflow-x: auto; }
+  .data { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  .data th, .data td { text-align: left; padding: var(--s-3) var(--s-3); border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .data thead th { font: 500 var(--fs-xs) var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); white-space: nowrap; }
+  .data tbody tr:hover { background: var(--paper-2); }
+  .data td a { font-weight: 500; }
+  .data .nowrap { white-space: nowrap; }
+
+  .pill { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font: 500 0.75rem/1.4 var(--font-mono); white-space: nowrap; border: 1px solid var(--line); color: var(--ink-700); background: var(--paper-2); }
+  .pill--open { color: var(--brand); background: var(--brand-tint); border-color: var(--brand-line); }
+  .pill--in_progress { color: var(--warn); background: var(--warn-tint); border-color: var(--warn-line); }
+  .pill--awaiting_user { color: #a855f7; border-color: color-mix(in srgb, #a855f7 35%, transparent); background: color-mix(in srgb, #a855f7 10%, var(--paper)); }
+  .pill--resolved { color: var(--ok); background: var(--ok-tint); border-color: var(--ok-line); }
+  .pill--closed { color: var(--ink-500); }
+  .pill--draft { color: var(--warn); background: var(--warn-tint); border-color: var(--warn-line); }
+  .pill--published { color: var(--ok); background: var(--ok-tint); border-color: var(--ok-line); }
+
+  .inline-form { display: inline; }
+  .link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--brand); cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
+  .link-btn--danger { color: var(--danger); }
+  .btn--danger { --btn-bg: var(--danger); --btn-border: var(--danger); --btn-fg: #fff; }
+  .btn--danger:hover { --btn-bg: color-mix(in srgb, var(--danger) 85%, black); }
+  @media (prefers-color-scheme: dark) { .btn--danger { --btn-fg: #1b0b0b; } }
+</style>

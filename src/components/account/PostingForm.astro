@@ -1,0 +1,66 @@
+---
+import { departments, employmentTypes } from '../../data/careers';
+import type { Errors } from '../../server/forms';
+import type { PostingInput } from '../../server/content';
+interface Props { values: PostingInput; errors: Errors; submit: string }
+const { values: v, errors, submit } = Astro.props;
+const invalid = (k: string) => (errors[k] ? { 'data-invalid': '' } : {});
+---
+<form method="post" class="form-stack">
+  <input type="hidden" name="action" value="save" />
+  <div class="field" {...invalid('title')}>
+    <label for="title">Job title</label>
+    <input class="input" id="title" name="title" required maxlength="150" value={v.title} />
+    <p class="error">{errors.title}</p>
+  </div>
+  <div class="form-row">
+    <div class="field" {...invalid('department')}>
+      <label for="department">Department</label>
+      <select class="select" id="department" name="department">
+        {departments.map((d) => <option value={d.name} selected={d.name === v.department}>{d.name}</option>)}
+      </select>
+      <p class="error">{errors.department}</p>
+    </div>
+    <div class="field">
+      <label for="team">Team <span class="hint">(optional)</span></label>
+      <input class="input" id="team" name="team" maxlength="80" value={v.team ?? ''} placeholder="e.g. Travelut" />
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="field" {...invalid('type')}>
+      <label for="type">Employment type</label>
+      <select class="select" id="type" name="type">
+        {employmentTypes.map((t) => <option value={t} selected={t === v.type}>{t}</option>)}
+      </select>
+      <p class="error">{errors.type}</p>
+    </div>
+    <div class="field" {...invalid('location')}>
+      <label for="location">Location</label>
+      <input class="input" id="location" name="location" required maxlength="100" value={v.location} placeholder="Remote (UK)" />
+      <p class="error">{errors.location}</p>
+    </div>
+  </div>
+  <div class="field" {...invalid('summary')}>
+    <label for="summary">Summary</label>
+    <textarea class="textarea" id="summary" name="summary" rows="4" required>{v.summary}</textarea>
+    <p class="error">{errors.summary}</p>
+  </div>
+  <div class="form-row">
+    <div class="field">
+      <label for="responsibilities">Responsibilities</label>
+      <textarea class="textarea" id="responsibilities" name="responsibilities" rows="6">{v.responsibilities}</textarea>
+      <p class="hint">One per line.</p>
+    </div>
+    <div class="field">
+      <label for="requirements">What we're looking for</label>
+      <textarea class="textarea" id="requirements" name="requirements" rows="6">{v.requirements}</textarea>
+      <p class="hint">One per line.</p>
+    </div>
+  </div>
+  <div class="field" {...invalid('closing_date')} style="max-width: 16rem">
+    <label for="closing_date">Closing date <span class="hint">(optional)</span></label>
+    <input class="input" id="closing_date" name="closing_date" type="date" value={v.closing_date ?? ''} />
+    <p class="error">{errors.closing_date}</p>
+  </div>
+  <div><button class="btn" type="submit">{submit}</button></div>
+</form>

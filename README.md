@@ -1,6 +1,7 @@
 # bai.studio
 
-Corporate website for BAI Studio, built with [Astro](https://astro.build) as a static site (no server or database needed).
+Corporate website for BAI Studio, built with [Astro](https://astro.build). Public pages are prerendered; an optional
+Node server with a SQLite database adds user accounts, a request inbox and admin tools.
 
 ## Commands
 
@@ -8,9 +9,34 @@ Corporate website for BAI Studio, built with [Astro](https://astro.build) as a s
 | ----------------- | ---------------------------------------- |
 | `npm install`     | Install dependencies                     |
 | `npm run dev`     | Start the dev server at `localhost:4321` |
-| `npm run build`   | Build the static site to `./dist/`       |
+| `npm run build`   | Build to `./dist/client` (static) and `./dist/server` |
+| `npm start`       | Run the built server (accounts enabled if `DATABASE_URL` is set) |
 | `npm run preview` | Preview the production build             |
 | `npm run check`   | Type-check all `.astro` and `.ts` files  |
+
+## Accounts and server
+
+Requires Node 22.13+ (uses the built-in `node:sqlite`, still marked experimental in Node 22).
+
+```bash
+cp .env.example .env   # or set the variables in your host
+npm run build
+DATABASE_URL=file:./data/bai.db ADMIN_EMAILS=you@example.com npm start
+```
+
+- `DATABASE_URL` — `file:path`, `sqlite:path` or a plain path. The file and tables are
+  created on first use. **If unset, the site still works:** account pages show
+  "Accounts are not available" and account links stay hidden. Hosting only
+  `dist/client` as static files gives the same result.
+- `ADMIN_EMAILS` — comma-separated; these accounts become admins when they register or sign in.
+  Admins can then change anyone's role under **Users & roles**.
+
+Roles: `user`, `admin`, `legal`, `privacy`, `careers`, and one team per product
+(`travelut`, `headway`, `jamtime`, `glowroot-hollow`). Requests are routed by category:
+general/business → admin, support → the chosen product's team, privacy → privacy,
+legal → legal, careers (applications) → careers. Staff see and reply to their team's
+inbox at `/staff`; admins see everything and can manage news posts and career postings
+under `/admin`. No emails are sent — replies appear only in the account dashboard.
 
 ## Structure
 
@@ -25,7 +51,9 @@ src/
   content/news/    News posts (Markdown, validated by src/content.config.ts)
   components/      Reusable UI (Header, Footer, cards, Icon, EmptyState…)
   layouts/         BaseLayout, ProductLayout, LegalLayout
-  pages/           One file per route
+  pages/           One file per route (account/, staff/, admin/, api/ are server-rendered)
+  server/          Database, auth, requests and content logic (server only)
+  middleware.ts    Loads the signed-in user for server-rendered routes
   styles/global.css  Design system: tokens, base, layout, components
 ```
 
@@ -38,5 +66,6 @@ Confirm the contact addresses in `src/data/site.ts` are live mailboxes.
 ## Adding content
 
 - **News:** add a Markdown file to `src/content/news/` with `title`, `summary`, `date`, `category`.
+- **News / vacancies (with accounts):** admins can publish from `/admin/news` and `/admin/careers`.
 - **Vacancy:** add an object to `vacancies` in `src/data/careers.ts`; filters update automatically.
 - **Patch notes:** add to `patchNotes` in `src/data/glowroot.ts` (newest first).

@@ -1,0 +1,65 @@
+---
+import AccountLayout from '../../layouts/AccountLayout.astro';
+import StatusPill from '../../components/account/StatusPill.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { listTeamRequests, teamCounts } from '../../server/requests';
+import { CATEGORIES, PRODUCTS, TEAM_LABELS, STAFF_STATUS, isStatus } from '../../server/roles';
+import { formatDateTime } from '../../lib/datetime';
+export const prerender = false;
+
+const { accountsEnabled, user } = Astro.locals;
+if (accountsEnabled && !user) return Astro.redirect('/account/sign-in?next=/staff', 303);
+if (accountsEnabled && user && !user.staff) return new Response(null, { status: 404 });
+
+const raw = Astro.url.searchParams.get('status') ?? 'active';
+const filter = raw === 'all' ? undefined : raw === 'active' || isStatus(raw) ? raw : 'active';
+const rows = user?.staff ? listTeamRequests(user, filter) : [];
+const counts = user?.staff ? teamCounts(user) : {};
+const active = (counts.open ?? 0) + (counts.in_progress ?? 0) + (counts.awaiting_user ?? 0);
+const tabs = [
+  { key: 'active', label: 'Active', n: active },
+  ...Object.entries(STAFF_STATUS).map(([k, v]) => ({ key: k, label: v, n: counts[k] ?? 0 })),
+  { key: 'all', label: 'All', n: Object.values(counts).reduce((a, b) => a + b, 0) },
+];
+const current = raw === 'all' ? 'all' : filter;
+---
+<AccountLayout title="Team inbox" lead={user?.role === 'admin' ? 'All requests across every team.' : `Requests routed to the ${user ? TEAM_LABELS[user.role] : ''}.`}>
+  <nav class="tabs" aria-label="Filter by status">
+    {tabs.map((t) => (
+      <a href={`/staff?status=${t.key}`} aria-current={current === t.key ? 'page' : undefined}>{t.label} <span>{t.n}</span></a>
+    ))}
+  </nav>
+  <div class="panel">
+    {rows.length === 0 ? (
+      <EmptyState icon="mail" title="Nothing here" headingLevel="h2" text="There are no requests with this status." />
+    ) : (
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th scope="col">Ref</th><th scope="col">Subject</th><th scope="col">From</th><th scope="col">Type</th>{user?.role === 'admin' && <th scope="col">Team</th>}<th scope="col">Status</th><th scope="col">Updated</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                <td class="mono muted">#{r.id}</td>
+                <td><a href={`/account/requests/${r.id}`}>{r.posting_title ? `Application: ${r.posting_title}` : r.subject}</a></td>
+                <td>{r.requester_name}</td>
+                <td>{CATEGORIES[r.category]}{r.product && ` · ${PRODUCTS[r.product as keyof typeof PRODUCTS]}`}</td>
+                {user?.role === 'admin' && <td>{TEAM_LABELS[r.team]}</td>}
+                <td><StatusPill status={r.status} staff /></td>
+                <td class="nowrap muted">{formatDateTime(r.updated_at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </div>
+</AccountLayout>
+
+<style>
+  .tabs { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-5); }
+  .tabs a { display: inline-flex; gap: var(--s-2); align-items: center; padding: 0.4rem 0.85rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: var(--fs-sm); font-weight: 500; color: var(--ink-700); text-decoration: none; background: var(--paper); }
+  .tabs a span { font: 500 var(--fs-xs) var(--font-mono); color: var(--text-faint); }
+  .tabs a:hover { background: var(--paper-2); }
+  .tabs a[aria-current='page'] { background: var(--ink-900); border-color: var(--ink-900); color: var(--paper); }
+  .tabs a[aria-current='page'] span { color: var(--ink-300); }
+</style>

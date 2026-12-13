@@ -1,0 +1,51 @@
+---
+import { newsCategories } from '../../data/news';
+import { PRODUCTS } from '../../server/roles';
+import type { Errors } from '../../server/forms';
+interface Props {
+  values: { title: string; summary: string; body: string; category: string; product: string | null; published: boolean };
+  errors: Errors;
+  submit: string;
+}
+const { values: v, errors, submit } = Astro.props;
+const invalid = (k: string) => (errors[k] ? { 'data-invalid': '' } : {});
+---
+<form method="post" class="form-stack">
+  <input type="hidden" name="action" value="save" />
+  <div class="field" {...invalid('title')}>
+    <label for="title">Title</label>
+    <input class="input" id="title" name="title" required maxlength="150" value={v.title} />
+    <p class="error">{errors.title}</p>
+  </div>
+  <div class="field" {...invalid('summary')}>
+    <label for="summary">Summary</label>
+    <input class="input" id="summary" name="summary" required maxlength="300" value={v.summary} />
+    <p class="hint">Shown on news cards and in search results.</p>
+    <p class="error">{errors.summary}</p>
+  </div>
+  <div class="form-row">
+    <div class="field" {...invalid('category')}>
+      <label for="category">Category</label>
+      <select class="select" id="category" name="category">
+        {newsCategories.map((c) => <option value={c} selected={c === v.category}>{c}</option>)}
+      </select>
+      <p class="error">{errors.category}</p>
+    </div>
+    <div class="field">
+      <label for="product">Related product <span class="hint">(optional)</span></label>
+      <select class="select" id="product" name="product">
+        <option value="">None</option>
+        {Object.entries(PRODUCTS).map(([k, label]) => <option value={k} selected={k === v.product}>{label}</option>)}
+      </select>
+    </div>
+  </div>
+  <div class="field" {...invalid('body')}>
+    <label for="body">Article</label>
+    <textarea class="textarea mono-area" id="body" name="body" rows="16" required aria-describedby="body-hint">{v.body}</textarea>
+    <p class="hint" id="body-hint">Blank line = new paragraph. <code>## Heading</code>, <code>- list item</code>, <code>**bold**</code>, <code>*italic*</code>, <code>[link](https://…)</code>.</p>
+    <p class="error">{errors.body}</p>
+  </div>
+  <label class="check"><input type="checkbox" name="published" value="1" checked={v.published} /> Published (visible on the newsroom)</label>
+  <div><button class="btn" type="submit">{submit}</button></div>
+</form>
+<style>.mono-area { font-family: var(--font-mono); font-size: 0.875rem; }</style>

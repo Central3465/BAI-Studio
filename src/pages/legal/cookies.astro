@@ -4,14 +4,22 @@ import { site } from '../../data/site';
 ---
 <LegalLayout title="Cookie policy" lead="What cookies and similar technologies this website uses, and how you can control them.">
   <h2>Summary</h2>
-  <p><strong>This website does not set any cookies.</strong> We don’t use analytics, advertising or social media tracking on bai.studio, so we do not need to ask for your consent to cookies.</p>
+  <p><strong>This website sets no cookies unless you sign in.</strong> We don’t use analytics, advertising or social media tracking on bai.studio. If you sign in to an account, we set one strictly necessary cookie to keep you signed in. Strictly necessary cookies don’t require consent under PECR.</p>
+
+  <h2>Cookies we use</h2>
+  <table>
+    <thead><tr><th scope="col">Name</th><th scope="col">Purpose</th><th scope="col">Duration</th></tr></thead>
+    <tbody>
+      <tr><td><code>bai_session</code></td><td>Keeps you signed in to your account. Set only when you sign in, and removed when you sign out. It is HTTP-only and can’t be read by scripts.</td><td>Up to 30 days</td></tr>
+    </tbody>
+  </table>
 
   <h2>What are cookies?</h2>
   <p>Cookies are small text files placed on your device by websites you visit. Similar technologies include local storage and tracking pixels. Under the Privacy and Electronic Communications Regulations (PECR), websites must ask for consent before using non-essential cookies.</p>
 
-  <h2>How this website works without cookies</h2>
+  <h2>How the rest of the website avoids cookies</h2>
   <ul>
-    <li>Pages are served as static files with no login or session.</li>
+    <li>Public pages are served as static files and don’t set cookies; only the account area uses a session.</li>
     <li>Fonts are hosted on our own server, so your browser does not contact a third-party font service.</li>
     <li>The contact form opens your own email app rather than submitting data to us.</li>
   </ul>

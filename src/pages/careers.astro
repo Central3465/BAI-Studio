@@ -26,19 +26,19 @@ const careersMail = `mailto:${site.contact.careers}`;
     <div class="container">
       <div class="dash" aria-label="Careers summary">
         <div class="dash__stat">
-          <span class="dash__num">{open.length}</span>
-          <span class="dash__label">Open {open.length === 1 ? 'role' : 'roles'}</span>
+          <span class="dash__num" data-stat-open>{open.length}</span>
+          <span class="dash__label">Open roles</span>
         </div>
         <div class="dash__stat">
-          <span class="dash__num">{usedDepartments.length}</span>
+          <span class="dash__num" data-stat-depts>{usedDepartments.length}</span>
           <span class="dash__label">Hiring departments</span>
         </div>
         <div class="dash__stat">
-          <span class="dash__num">{early.length}</span>
+          <span class="dash__num" data-stat-early>{early.length}</span>
           <span class="dash__label">Internships & volunteer</span>
         </div>
         <div class="dash__stat dash__stat--status">
-          <span class:list={['badge', open.length ? 'badge--live' : '']}>{open.length ? 'Currently hiring' : 'No current vacancies'}</span>
+          <span class:list={['badge', open.length ? 'badge--live' : '']} data-stat-badge>{open.length ? 'Currently hiring' : 'No current vacancies'}</span>
           <span class="dash__label">Updated as roles open and close</span>
         </div>
       </div>
@@ -46,7 +46,7 @@ const careersMail = `mailto:${site.contact.careers}`;
   </section>
 
   <!-- Opportunities -->
-  <section class="section section--subtle" aria-labelledby="roles-title">
+  <section class="section section--subtle" aria-labelledby="roles-title" data-careers>
     <div class="container">
       <div class="section-head">
         <div>
@@ -55,70 +55,73 @@ const careersMail = `mailto:${site.contact.careers}`;
         </div>
       </div>
 
-      {open.length === 0 ? (
+      <p class="small muted jobs__status" data-loading hidden role="status">Checking for the latest openings…</p>
+      <p class="small jobs__status jobs__status--error" data-error hidden role="status">We couldn’t check for the latest openings. Please try again later.</p>
+
+      <div data-empty-state hidden={open.length > 0}>
         <EmptyState icon="briefcase" title="There are no current vacancies" text="We don't have any open roles right now. New opportunities — including internships and volunteer roles — will be listed here as soon as they're available. You're welcome to send a speculative application.">
-          <a class="btn" href={`${careersMail}?subject=${encodeURIComponent('Speculative application')}`}><Icon name="mail" size={16} /> Send a speculative application</a>
+          <a class="btn" data-speculative href={`${careersMail}?subject=${encodeURIComponent('Speculative application')}`}><Icon name="mail" size={16} /> Send a speculative application</a>
           <a class="btn btn--secondary" href="#how-to-apply">How to apply</a>
         </EmptyState>
-      ) : (
-        <div class="jobs" data-jobs>
-          <form class="filters" role="search" aria-label="Filter roles" data-filters>
-            <div class="field">
-              <label for="f-q">Search</label>
-              <input class="input" id="f-q" name="q" type="search" placeholder="Job title or keyword" autocomplete="off" />
-            </div>
-            <div class="field">
-              <label for="f-dept">Department</label>
-              <select class="select" id="f-dept" name="department">
-                <option value="">All departments</option>
-                {usedDepartments.map((d) => <option value={d}>{d} ({countBy('department', d)})</option>)}
-              </select>
-            </div>
-            <div class="field">
-              <label for="f-type">Employment type</label>
-              <select class="select" id="f-type" name="type">
-                <option value="">All types</option>
-                {employmentTypes.filter((t) => countBy('type', t)).map((t) => <option value={t}>{t} ({countBy('type', t)})</option>)}
-              </select>
-            </div>
-          </form>
-          <p class="jobs__count small muted" aria-live="polite" data-count>{open.length} {open.length === 1 ? 'role' : 'roles'}</p>
+      </div>
 
-          <ul class="jobs__list" role="list">
-            {open.map((v) => (
-              <li class="job card" data-job data-department={v.department} data-type={v.type} data-text={`${v.title} ${v.summary} ${v.team ?? ''}`.toLowerCase()}>
-                <details>
-                  <summary>
-                    <div class="job__main">
-                      <h3>{v.title}</h3>
-                      <p class="job__meta">
-                        <span>{v.department}{v.team ? ` · ${v.team}` : ''}</span>
-                        <span><Icon name="pin" size={14} /> {v.location}</span>
-                        <span class="badge badge--plain">{v.type}</span>
-                        {v.closingDate && <span>Closes {formatDate(v.closingDate)}</span>}
-                      </p>
-                    </div>
-                    <Icon name="chevron-down" class="job__chev" />
-                  </summary>
-                  <div class="job__body">
-                    <p>{v.summary}</p>
-                    <div class="grid grid--2">
-                      <div><h4>Responsibilities</h4><ul>{v.responsibilities.map((r) => <li>{r}</li>)}</ul></div>
-                      <div><h4>What we're looking for</h4><ul>{v.requirements.map((r) => <li>{r}</li>)}</ul></div>
-                    </div>
-                    <a class="btn" href={`${careersMail}?subject=${encodeURIComponent(`Application: ${v.title} (${v.id})`)}`}>Apply for this role</a>
-                  </div>
-                </details>
-              </li>
-            ))}
-          </ul>
-          <div hidden data-no-results>
-            <EmptyState icon="search" title="No roles match your filters" text="Try a different keyword, or clear the filters to see every open role.">
-              <button type="button" class="btn btn--secondary" data-reset>Clear filters</button>
-            </EmptyState>
+      <div class="jobs" data-jobs hidden={open.length === 0}>
+        <form class="filters" role="search" aria-label="Filter roles" data-filters>
+          <div class="field">
+            <label for="f-q">Search</label>
+            <input class="input" id="f-q" name="q" type="search" placeholder="Job title or keyword" autocomplete="off" />
           </div>
+          <div class="field">
+            <label for="f-dept">Department</label>
+            <select class="select" id="f-dept" name="department">
+              <option value="">All departments</option>
+              {usedDepartments.map((d) => <option value={d}>{d} ({countBy('department', d)})</option>)}
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-type">Employment type</label>
+            <select class="select" id="f-type" name="type">
+              <option value="">All types</option>
+              {employmentTypes.filter((t) => countBy('type', t)).map((t) => <option value={t}>{t} ({countBy('type', t)})</option>)}
+            </select>
+          </div>
+        </form>
+        <p class="jobs__count small muted" aria-live="polite" data-count>{open.length} {open.length === 1 ? 'role' : 'roles'}</p>
+
+        <ul class="jobs__list" role="list" data-list>
+          {open.map((v) => (
+            <li class="job card" data-job data-department={v.department} data-type={v.type} data-text={`${v.title} ${v.summary} ${v.team ?? ''}`.toLowerCase()}>
+              <details>
+                <summary>
+                  <div class="job__main">
+                    <h3>{v.title}</h3>
+                    <p class="job__meta">
+                      <span>{v.department}{v.team ? ` · ${v.team}` : ''}</span>
+                      <span><Icon name="pin" size={14} /> {v.location}</span>
+                      <span class="badge badge--plain">{v.type}</span>
+                      {v.closingDate && <span>Closes {formatDate(v.closingDate)}</span>}
+                    </p>
+                  </div>
+                  <Icon name="chevron-down" class="job__chev" />
+                </summary>
+                <div class="job__body">
+                  <p>{v.summary}</p>
+                  <div class="grid grid--2">
+                    <div><h4>Responsibilities</h4><ul>{v.responsibilities.map((r) => <li>{r}</li>)}</ul></div>
+                    <div><h4>What we're looking for</h4><ul>{v.requirements.map((r) => <li>{r}</li>)}</ul></div>
+                  </div>
+                  <a class="btn" href={`${careersMail}?subject=${encodeURIComponent(`Application: ${v.title} (${v.id})`)}`}>Apply for this role</a>
+                </div>
+              </details>
+            </li>
+          ))}
+        </ul>
+        <div hidden data-no-results>
+          <EmptyState icon="search" title="No roles match your filters" text="Try a different keyword, or clear the filters to see every open role.">
+            <button type="button" class="btn btn--secondary" data-reset>Clear filters</button>
+          </EmptyState>
         </div>
-      )}
+      </div>
     </div>
   </section>
 
@@ -131,7 +134,7 @@ const careersMail = `mailto:${site.contact.careers}`;
           <div class="card card--flat">
             <h3>{d.name}</h3>
             <p>{d.text}</p>
-            <p class="small mono muted dept__count">{countBy('department', d.name) ? `${countBy('department', d.name)} open` : 'No open roles'}</p>
+            <p class="small mono muted dept__count" data-dept-count={d.name}>{countBy('department', d.name) ? `${countBy('department', d.name)} open` : 'No open roles'}</p>
           </div>
         ))}
       </div>
@@ -170,6 +173,9 @@ const careersMail = `mailto:${site.contact.careers}`;
         <li><span class="mono">03</span><h3>Initial conversation</h3><p>If your experience is a good match, we'll invite you to an informal conversation with the hiring team.</p></li>
         <li><span class="mono">04</span><h3>Decision</h3><p>We aim to let every applicant know the outcome, whether or not they are successful.</p></li>
       </ol>
+      <p class="notice-online" data-accounts-note hidden>
+        <strong>Apply online:</strong> with an account you can apply directly from a job listing and follow your application’s progress in your <a href="/account">careers dashboard</a>.
+      </p>
       <div class="apply-notes grid grid--2">
         <div class="card card--flat">
           <h3>Adjustments</h3>
@@ -200,21 +206,6 @@ const careersMail = `mailto:${site.contact.careers}`;
     .dash__stat + .dash__stat { border-left: 0; border-top: 1px solid var(--line); }
   }
 
-  .filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--s-4); margin-bottom: var(--s-4); }
-  @media (max-width: 760px) { .filters { grid-template-columns: 1fr; } }
-  .jobs__list { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; gap: var(--s-3); }
-  .job { padding: 0; margin: 0; }
-  .job summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); padding: var(--s-5) var(--s-6); cursor: pointer; list-style: none; }
-  .job summary::-webkit-details-marker { display: none; }
-  .job h3 { margin: 0 0 var(--s-2); }
-  .job__meta { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); align-items: center; margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
-  .job__meta span { display: inline-flex; align-items: center; gap: 0.3em; }
-  .job :global(.job__chev) { flex: none; color: var(--ink-500); transition: transform var(--dur) var(--ease); }
-  .job details[open] :global(.job__chev) { transform: rotate(180deg); }
-  .job__body { padding: 0 var(--s-6) var(--s-6); border-top: 1px solid var(--line); padding-top: var(--s-5); }
-  .job__body h4 { margin-bottom: var(--s-2); }
-  .job__body ul { font-size: var(--fs-sm); color: var(--ink-700); }
-
   .dept__count { margin-top: auto !important; padding-top: var(--s-3); }
   .inline-icon { display: inline; vertical-align: -2px; }
 
@@ -227,20 +218,54 @@ const careersMail = `mailto:${site.contact.careers}`;
   @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
 </style>
 
+<style is:global>
+  .filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--s-4); margin-bottom: var(--s-4); }
+  @media (max-width: 760px) { .filters { grid-template-columns: 1fr; } }
+  .jobs__list { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; gap: var(--s-3); }
+  .job { padding: 0; margin: 0; }
+  .job summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); padding: var(--s-5) var(--s-6); cursor: pointer; list-style: none; }
+  .job summary::-webkit-details-marker { display: none; }
+  .job h3 { margin: 0 0 var(--s-2); }
+  .job__meta { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); align-items: center; margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+  .job__meta span { display: inline-flex; align-items: center; gap: 0.3em; }
+  .job .job__chev { flex: none; color: var(--ink-500); transition: transform var(--dur) var(--ease); }
+  .job details[open] .job__chev { transform: rotate(180deg); }
+  .job__body { padding: 0 var(--s-6) var(--s-6); border-top: 1px solid var(--line); padding-top: var(--s-5); }
+  .job__body h4 { margin-bottom: var(--s-2); }
+  .job__body ul { font-size: var(--fs-sm); color: var(--ink-700); }
+
+  .jobs__status { margin: 0 0 var(--s-4); }
+  .jobs__status--error { color: var(--warn); }
+  .notice-online { max-width: 52rem; margin: 0 0 var(--s-5); padding: var(--s-4) var(--s-5); border: 1px solid var(--brand-line); background: var(--brand-tint); border-radius: var(--radius); font-size: var(--fs-sm); }
+</style>
+
 <script>
-  const root = document.querySelector<HTMLElement>('[data-jobs]');
+  import { getJson, getSession, esc, formatDate } from '../scripts/api';
+
+  type Job = {
+    id: string; title: string; department: string; team?: string; type: string; location: string;
+    summary: string; responsibilities: string[]; requirements: string[]; closingDate?: string; applyUrl: string;
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-careers]');
   if (root) {
+    const jobsBlock = root.querySelector<HTMLElement>('[data-jobs]')!;
+    const emptyBlock = root.querySelector<HTMLElement>('[data-empty-state]')!;
+    const list = root.querySelector<HTMLElement>('[data-list]')!;
     const form = root.querySelector<HTMLFormElement>('[data-filters]')!;
-    const jobs = [...root.querySelectorAll<HTMLElement>('[data-job]')];
     const count = root.querySelector<HTMLElement>('[data-count]')!;
     const none = root.querySelector<HTMLElement>('[data-no-results]')!;
+    const loading = root.querySelector<HTMLElement>('[data-loading]')!;
+    const errorMsg = root.querySelector<HTMLElement>('[data-error]')!;
+    const jobs = () => [...list.querySelectorAll<HTMLElement>('[data-job]')];
+
     const apply = () => {
       const fd = new FormData(form);
       const q = String(fd.get('q') ?? '').trim().toLowerCase();
       const dept = String(fd.get('department') ?? '');
       const type = String(fd.get('type') ?? '');
       let shown = 0;
-      jobs.forEach((j) => {
+      jobs().forEach((j) => {
         const ok = (!q || j.dataset.text!.includes(q)) && (!dept || j.dataset.department === dept) && (!type || j.dataset.type === type);
         j.hidden = !ok;
         if (ok) shown++;
@@ -251,5 +276,88 @@ const careersMail = `mailto:${site.contact.careers}`;
     form.addEventListener('input', apply);
     form.addEventListener('submit', (e) => { e.preventDefault(); apply(); });
     root.querySelector('[data-reset]')?.addEventListener('click', () => { form.reset(); apply(); });
+
+    const options = (select: HTMLSelectElement, values: string[], all: string) => {
+      const keep = select.value;
+      const counts = new Map<string, number>();
+      values.forEach((v) => counts.set(v, (counts.get(v) ?? 0) + 1));
+      select.innerHTML = `<option value="">${all}</option>` + [...counts].map(([v, n]) => `<option value="${esc(v)}">${esc(v)} (${n})</option>`).join('');
+      select.value = counts.has(keep) ? keep : '';
+    };
+
+    const refresh = () => {
+      const all = jobs();
+      const total = all.length;
+      jobsBlock.hidden = total === 0;
+      emptyBlock.hidden = total > 0;
+      options(form.querySelector('#f-dept')!, all.map((j) => j.dataset.department!), 'All departments');
+      options(form.querySelector('#f-type')!, all.map((j) => j.dataset.type!), 'All types');
+      const depts = new Set(all.map((j) => j.dataset.department));
+      document.querySelector('[data-stat-open]')!.textContent = String(total);
+      document.querySelector('[data-stat-depts]')!.textContent = String(depts.size);
+      document.querySelector('[data-stat-early]')!.textContent = String(all.filter((j) => j.dataset.type === 'Internship' || j.dataset.type === 'Volunteer').length);
+      const badge = document.querySelector<HTMLElement>('[data-stat-badge]')!;
+      badge.textContent = total ? 'Currently hiring' : 'No current vacancies';
+      badge.classList.toggle('badge--live', total > 0);
+      document.querySelectorAll<HTMLElement>('[data-dept-count]').forEach((el) => {
+        const n = all.filter((j) => j.dataset.department === el.dataset.deptCount).length;
+        el.textContent = n ? `${n} open` : 'No open roles';
+      });
+      apply();
+    };
+
+    const PIN = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>';
+    const CHEV = '<svg class="job__chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    const li = (items: string[]) => items.map((i) => `<li>${esc(i)}</li>`).join('');
+    const jobHtml = (v: Job) => `
+      <details>
+        <summary>
+          <div class="job__main">
+            <h3>${esc(v.title)}</h3>
+            <p class="job__meta">
+              <span>${esc(v.department)}${v.team ? ` · ${esc(v.team)}` : ''}</span>
+              <span>${PIN} ${esc(v.location)}</span>
+              <span class="badge badge--plain">${esc(v.type)}</span>
+              ${v.closingDate ? `<span>Closes ${esc(formatDate(v.closingDate))}</span>` : ''}
+            </p>
+          </div>
+          ${CHEV}
+        </summary>
+        <div class="job__body">
+          <p>${esc(v.summary)}</p>
+          <div class="grid grid--2">
+            ${v.responsibilities.length ? `<div><h4>Responsibilities</h4><ul>${li(v.responsibilities)}</ul></div>` : ''}
+            ${v.requirements.length ? `<div><h4>What we're looking for</h4><ul>${li(v.requirements)}</ul></div>` : ''}
+          </div>
+          <a class="btn" href="${esc(v.applyUrl)}">Apply online</a>
+        </div>
+      </details>`;
+
+    const slow = setTimeout(() => (loading.hidden = false), 300);
+    getJson<{ postings: Job[] }>('/api/careers').then((res) => {
+      clearTimeout(slow);
+      loading.hidden = true;
+      if (res.status === 'error') { errorMsg.hidden = false; return; }
+      if (res.status !== 'ok') return;
+      for (const v of res.data.postings) {
+        const el = document.createElement('li');
+        el.className = 'job card';
+        el.dataset.job = '';
+        el.dataset.department = v.department;
+        el.dataset.type = v.type;
+        el.dataset.text = `${v.title} ${v.summary} ${v.team ?? ''}`.toLowerCase();
+        el.innerHTML = jobHtml(v);
+        list.append(el);
+      }
+      refresh();
+    });
+
+    // With accounts available, speculative applications go through the account area.
+    getSession().then((res) => {
+      if (res.status !== 'ok' || !res.data.enabled) return;
+      const spec = document.querySelector<HTMLAnchorElement>('[data-speculative]');
+      if (spec) spec.href = '/account/requests/new?category=careers';
+      document.querySelector<HTMLElement>('[data-accounts-note]')!.hidden = false;
+    });
   }
 </script>

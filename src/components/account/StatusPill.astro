@@ -1,0 +1,6 @@
+---
+import { STATUSES, STAFF_STATUS, type Status } from '../../server/roles';
+interface Props { status: Status; staff?: boolean }
+const { status, staff = false } = Astro.props;
+---
+<span class={`pill pill--${status}`}>{(staff ? STAFF_STATUS : STATUSES)[status] ?? status}</span>

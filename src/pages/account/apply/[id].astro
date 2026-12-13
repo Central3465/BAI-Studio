@@ -1,0 +1,84 @@
+---
+import AccountLayout from '../../../layouts/AccountLayout.astro';
+import Alert from '../../../components/account/Alert.astro';
+import { getPosting, isPostingOpen, lines } from '../../../server/content';
+import { createRequest } from '../../../server/requests';
+import { getDb } from '../../../server/db';
+import { field, type Errors } from '../../../server/forms';
+import { formatDate } from '../../../lib/format';
+export const prerender = false;
+
+const { accountsEnabled, user } = Astro.locals;
+if (accountsEnabled && !user) return Astro.redirect(`/account/sign-in?next=${encodeURIComponent(Astro.url.pathname)}`, 303);
+
+const id = Number(Astro.params.id);
+const posting = accountsEnabled && Number.isInteger(id) ? getPosting(id) : undefined;
+if (accountsEnabled && !posting) return new Response(null, { status: 404 });
+
+const open = posting ? isPostingOpen(posting) : false;
+const existing = posting && user
+  ? (getDb()!.prepare("SELECT id FROM requests WHERE user_id = ? AND posting_id = ? AND category = 'careers'").get(user.id, posting.id) as { id: number } | undefined)
+  : undefined;
+
+const errors: Errors = {};
+let statement = '';
+let link = '';
+if (posting && user && open && !existing && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  statement = field(form, 'statement', 10000);
+  link = field(form, 'link', 500);
+  if (statement.length < 50) errors.statement = 'Tell us a little more (at least 50 characters).';
+  if (link && !/^https:\/\/\S+$/.test(link)) errors.link = 'Enter a full https:// link, or leave this blank.';
+  if (!Object.keys(errors).length) {
+    const body = link ? `${statement}\n\nCV / portfolio: ${link}` : statement;
+    createRequest(user, { category: 'careers', subject: `Application: ${posting.title}`, body, postingId: posting.id });
+    return Astro.redirect('/account?notice=application-sent', 303);
+  }
+  Astro.response.status = 400;
+}
+const invalid = (k: string) => (errors[k] ? { 'data-invalid': '' } : {});
+---
+<AccountLayout title={posting ? `Apply: ${posting.title}` : 'Apply'}>
+  {posting && (
+    <>
+      <div class="panel">
+        <p class="small muted">{posting.department}{posting.team && ` · ${posting.team}`} · {posting.type} · {posting.location}{posting.closing_date && ` · Closes ${formatDate(posting.closing_date)}`}</p>
+        <p>{posting.summary}</p>
+        <div class="grid grid--2">
+          {lines(posting.responsibilities).length > 0 && <div><h2 class="h4">Responsibilities</h2><ul>{lines(posting.responsibilities).map((l) => <li>{l}</li>)}</ul></div>}
+          {lines(posting.requirements).length > 0 && <div><h2 class="h4">What we're looking for</h2><ul>{lines(posting.requirements).map((l) => <li>{l}</li>)}</ul></div>}
+        </div>
+      </div>
+
+      {existing ? (
+        <div class="panel"><p>You’ve already applied for this role. <a href={`/account/requests/${existing.id}`}>View your application</a>.</p></div>
+      ) : !open ? (
+        <div class="panel"><p>This role is no longer accepting applications. <a href="/careers">See current opportunities</a>.</p></div>
+      ) : (
+        <form method="post" class="panel form-stack" aria-labelledby="apply-h">
+          <h2 id="apply-h" class="h3">Your application</h2>
+          {Object.keys(errors).length > 0 && <Alert><p>Please correct the highlighted fields.</p></Alert>}
+          <div class="field" {...invalid('statement')}>
+            <label for="statement">Why are you interested, and what experience do you bring?</label>
+            <textarea class="textarea" id="statement" name="statement" rows="10" required>{statement}</textarea>
+            <p class="error">{errors.statement}</p>
+          </div>
+          <div class="field" {...invalid('link')}>
+            <label for="link">Link to your CV or portfolio <span class="hint">(optional)</span></label>
+            <input class="input" id="link" name="link" type="url" inputmode="url" placeholder="https://" value={link} />
+            <p class="hint">For example a shared document, LinkedIn or GitHub profile. We don’t accept file uploads.</p>
+            <p class="error">{errors.link}</p>
+          </div>
+          <p class="small muted">We use your application only to assess it. See our <a href="/legal/privacy#recruitment">privacy policy</a>.</p>
+          <div><button class="btn" type="submit">Submit application</button></div>
+        </form>
+      )}
+    </>
+  )}
+</AccountLayout>
+
+<style>
+  .h4 { font-size: var(--fs-base); margin: var(--s-3) 0 var(--s-2); }
+  .h3 { font-size: var(--fs-md); margin: 0; }
+  .panel ul { font-size: var(--fs-sm); color: var(--ink-700); }
+</style>

@@ -1,0 +1,9 @@
+---
+import Icon from '../Icon.astro';
+interface Props { tone?: 'error' | 'ok' }
+const { tone = 'error' } = Astro.props;
+---
+<div class={`alert alert--${tone}`} role={tone === 'error' ? 'alert' : 'status'}>
+  <Icon name={tone === 'error' ? 'alert' : 'check'} size={18} />
+  <div><slot /></div>
+</div>

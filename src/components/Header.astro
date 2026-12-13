@@ -53,6 +53,9 @@ const groupActive = (g: (typeof primaryNav)[number]) =>
     </nav>
 
     <div class="site-header__actions">
+      <a href="/account/sign-in" class="nav__link site-header__account" data-account-link hidden>
+        <Icon name="user" size={18} /> <span data-account-label>Sign in</span>
+      </a>
       <a href="/contact" class="btn btn--secondary site-header__cta">Contact us</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" data-menu-toggle>
         <span class="menu-toggle__open"><Icon name="menu" size={22} /></span>
@@ -82,6 +85,7 @@ const groupActive = (g: (typeof primaryNav)[number]) =>
         )}
       </div>
     ))}
+    <a href="/account/sign-in" class="btn btn--secondary mobile-nav__cta" data-account-link hidden><span data-account-label>Sign in</span></a>
     <a href="/contact" class="btn mobile-nav__cta">Contact us</a>
   </nav>
 </div>
@@ -190,9 +194,10 @@ const groupActive = (g: (typeof primaryNav)[number]) =>
   .mobile-nav ul a, .mobile-nav__top { display: block; padding: 0.6rem 0; color: var(--ink-900); text-decoration: none; font-weight: 500; font-size: var(--fs-md); }
   .mobile-nav a[aria-current='page'] { color: var(--brand); }
   .mobile-nav__cta { width: 100%; margin-top: var(--s-6); }
+  .mobile-nav__cta + .mobile-nav__cta { margin-top: var(--s-3); }
 
   @media (max-width: 1020px) {
-    .nav, .site-header__cta { display: none; }
+    .nav, .site-header__cta, .site-header__account { display: none !important; }
     .menu-toggle { display: inline-grid; }
   }
   @media (min-width: 1021px) {
@@ -201,6 +206,19 @@ const groupActive = (g: (typeof primaryNav)[number]) =>
 </style>
 
 <script>
+  import { getSession } from '../scripts/api';
+
+  // Show "Sign in" / "Account" only when the server reports that accounts are enabled.
+  getSession().then((res) => {
+    if (res.status !== 'ok' || !res.data.enabled) return;
+    const user = res.data.user;
+    document.querySelectorAll<HTMLAnchorElement>('[data-account-link]').forEach((a) => {
+      a.href = user ? '/account' : '/account/sign-in';
+      a.querySelector('[data-account-label]')!.textContent = user ? 'Account' : 'Sign in';
+      a.hidden = false;
+    });
+  });
+
   const header = document.querySelector<HTMLElement>('[data-header]');
   if (header) {
     const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 4);

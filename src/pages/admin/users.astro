@@ -1,0 +1,84 @@
+---
+import AccountLayout from '../../layouts/AccountLayout.astro';
+import Alert from '../../components/account/Alert.astro';
+import { requireAdmin } from '../../server/guard';
+import { getDb } from '../../server/db';
+import { ROLES, isRole } from '../../server/roles';
+import { field } from '../../server/forms';
+import { formatDateTime } from '../../lib/datetime';
+export const prerender = false;
+
+const deny = requireAdmin(Astro);
+if (deny) return deny;
+const { accountsEnabled, user } = Astro.locals;
+
+let error = '';
+if (accountsEnabled && user && Astro.request.method === 'POST') {
+  const db = getDb()!;
+  const form = await Astro.request.formData();
+  const id = Number(field(form, 'id', 20));
+  const role = field(form, 'role', 30);
+  const target = db.prepare('SELECT id, role FROM users WHERE id = ?').get(id) as { id: number; role: string } | undefined;
+  const admins = (db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'").get() as { n: number }).n;
+  if (!target || !isRole(role)) error = 'That change could not be made.';
+  else if (target.role === 'admin' && role !== 'admin' && admins <= 1) error = 'There must always be at least one administrator.';
+  else {
+    db.prepare('UPDATE users SET role = ? WHERE id = ?').run(role, id);
+    return Astro.redirect('/admin/users?notice=saved', 303);
+  }
+  Astro.response.status = 400;
+}
+
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
+const users = accountsEnabled
+  ? (getDb()!
+      .prepare(
+        `SELECT u.id, u.name, u.email, u.role, u.created_at, (SELECT COUNT(*) FROM requests r WHERE r.user_id = u.id) AS requests
+         FROM users u ${q ? 'WHERE u.name LIKE ? OR u.email LIKE ?' : ''} ORDER BY u.role = 'user', u.created_at DESC LIMIT 500`
+      )
+      .all(...(q ? [`%${q}%`, `%${q}%`] : [])) as { id: number; name: string; email: string; role: string; created_at: string; requests: number }[])
+  : [];
+---
+<AccountLayout title="Users & roles" lead="Assign account tiers. Staff roles route requests to that team's inbox; administrators see everything.">
+  {Astro.url.searchParams.get('notice') === 'saved' && <Alert tone="ok"><p>Role updated.</p></Alert>}
+  {error && <Alert><p>{error}</p></Alert>}
+  <div class="panel">
+    <form method="get" class="search" role="search">
+      <label for="q" class="visually-hidden">Search users</label>
+      <input class="input" id="q" name="q" type="search" placeholder="Search by name or email" value={q} />
+      <button class="btn btn--secondary" type="submit">Search</button>
+    </form>
+    <div class="table-scroll">
+      <table class="data">
+        <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Joined</th><th scope="col">Requests</th><th scope="col">Role</th></tr></thead>
+        <tbody>
+          {users.map((u) => (
+            <tr>
+              <td>{u.name}{u.id === user?.id && <span class="muted small"> (you)</span>}</td>
+              <td>{u.email}</td>
+              <td class="nowrap muted">{formatDateTime(u.created_at)}</td>
+              <td>{u.requests}</td>
+              <td>
+                <form method="post" class="role-form">
+                  <input type="hidden" name="id" value={u.id} />
+                  <label class="visually-hidden" for={`role-${u.id}`}>Role for {u.name}</label>
+                  <select class="select" id={`role-${u.id}`} name="role">
+                    {Object.entries(ROLES).map(([k, v]) => <option value={k} selected={k === u.role}>{v}</option>)}
+                  </select>
+                  <button class="btn btn--secondary" type="submit">Save</button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    {users.length === 0 && <p class="muted">No users found.</p>}
+  </div>
+</AccountLayout>
+<style>
+  .search { display: flex; gap: var(--s-3); margin-bottom: var(--s-5); max-width: 32rem; }
+  .role-form { display: flex; gap: var(--s-2); align-items: center; }
+  .role-form .select { width: auto; min-height: 38px; padding-block: 0.3rem; }
+  .role-form .btn { min-height: 38px; padding-block: 0.3rem; }
+</style>

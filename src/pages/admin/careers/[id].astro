@@ -1,0 +1,69 @@
+---
+import AccountLayout from '../../../layouts/AccountLayout.astro';
+import Alert from '../../../components/account/Alert.astro';
+import PostingForm from '../../../components/account/PostingForm.astro';
+import { requireAdmin } from '../../../server/guard';
+import { getPosting, updatePosting, setPostingStatus, deletePosting, type PostingInput } from '../../../server/content';
+import { readPosting } from '../../../server/postInput';
+import { field, type Errors } from '../../../server/forms';
+export const prerender = false;
+
+const deny = requireAdmin(Astro);
+if (deny) return deny;
+const { accountsEnabled } = Astro.locals;
+const posting = accountsEnabled ? getPosting(Number(Astro.params.id)) : undefined;
+if (accountsEnabled && !posting) return new Response(null, { status: 404 });
+
+let values: PostingInput | undefined = posting;
+let errors: Errors = {};
+if (posting && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = field(form, 'action', 10);
+  if (action === 'close' || action === 'reopen') {
+    setPostingStatus(posting.id, action === 'close' ? 'closed' : 'open');
+    return Astro.redirect('/admin/careers?notice=updated', 303);
+  }
+  if (action === 'delete') {
+    deletePosting(posting.id); // applications stay with applicants; their link to the posting is cleared
+    return Astro.redirect('/admin/careers?notice=deleted', 303);
+  }
+  const r = readPosting(form);
+  values = r.input;
+  errors = r.errors;
+  if (!Object.keys(errors).length) {
+    updatePosting(posting.id, r.input);
+    return Astro.redirect('/admin/careers?notice=updated', 303);
+  }
+  Astro.response.status = 400;
+}
+---
+<AccountLayout title="Edit posting">
+  {posting && values && (
+    <>
+      <p class="small"><a href="/admin/careers">← All postings</a> · <a href={`/staff?status=all`}>Applications in team inbox</a></p>
+      <section class="panel">
+        {Object.keys(errors).length > 0 && <Alert><p>Please correct the highlighted fields.</p></Alert>}
+        <PostingForm values={values} errors={errors} submit="Save changes" />
+      </section>
+      <section class="panel">
+        <h2>Status</h2>
+        <p class="muted small">Closing a posting removes it from the careers page and stops new applications.</p>
+        <div class="btn-row">
+          <form method="post">
+            <input type="hidden" name="action" value={posting.status === 'open' ? 'close' : 'reopen'} />
+            <button class="btn btn--secondary" type="submit">{posting.status === 'open' ? 'Close posting' : 'Reopen posting'}</button>
+          </form>
+          <form method="post" data-confirm="Delete this posting permanently? Existing applications are kept.">
+            <input type="hidden" name="action" value="delete" />
+            <button class="btn btn--danger" type="submit">Delete posting</button>
+          </form>
+        </div>
+      </section>
+    </>
+  )}
+</AccountLayout>
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-confirm]').forEach((f) =>
+    f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm!)) e.preventDefault(); })
+  );
+</script>

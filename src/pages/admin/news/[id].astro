@@ -1,0 +1,60 @@
+---
+import AccountLayout from '../../../layouts/AccountLayout.astro';
+import Alert from '../../../components/account/Alert.astro';
+import PostForm from '../../../components/account/PostForm.astro';
+import { requireAdmin } from '../../../server/guard';
+import { getPost, updatePost, deletePost } from '../../../server/content';
+import { readPost } from '../../../server/postInput';
+import { field, type Errors } from '../../../server/forms';
+export const prerender = false;
+
+const deny = requireAdmin(Astro);
+if (deny) return deny;
+const { accountsEnabled } = Astro.locals;
+const post = accountsEnabled ? getPost(Number(Astro.params.id)) : undefined;
+if (accountsEnabled && !post) return new Response(null, { status: 404 });
+
+type Values = { title: string; summary: string; body: string; category: string; product: string | null; published: boolean };
+let values: Values = post
+  ? { title: post.title, summary: post.summary, body: post.body, category: post.category, product: post.product, published: !!post.published }
+  : { title: '', summary: '', body: '', category: 'Company', product: null, published: false };
+let errors: Errors = {};
+if (post && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (field(form, 'action', 10) === 'delete') {
+    deletePost(post.id);
+    return Astro.redirect('/admin/news?notice=deleted', 303);
+  }
+  const r = readPost(form);
+  values = { ...values, ...r.input };
+  errors = r.errors;
+  if (!Object.keys(errors).length) {
+    updatePost(post.id, r.input);
+    return Astro.redirect('/admin/news?notice=updated', 303);
+  }
+  Astro.response.status = 400;
+}
+---
+<AccountLayout title="Edit post">
+  {post && (
+    <>
+      <p class="small"><a href="/admin/news">← All posts</a> · <a href={`/news/post/${post.slug}`}>View post</a></p>
+      <section class="panel">
+        {Object.keys(errors).length > 0 && <Alert><p>Please correct the highlighted fields.</p></Alert>}
+        <PostForm values={values} errors={errors} submit="Save changes" />
+      </section>
+      <section class="panel">
+        <h2>Delete post</h2>
+        <form method="post" data-confirm="Delete this post permanently?">
+          <input type="hidden" name="action" value="delete" />
+          <button class="btn btn--danger" type="submit">Delete post</button>
+        </form>
+      </section>
+    </>
+  )}
+</AccountLayout>
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-confirm]').forEach((f) =>
+    f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm!)) e.preventDefault(); })
+  );
+</script>

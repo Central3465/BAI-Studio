@@ -1,0 +1,13 @@
+---
+import EmptyState from '../EmptyState.astro';
+---
+<div class="au">
+  <EmptyState icon="lock" title="Accounts are not available" headingLevel="h1" text="Online accounts aren't enabled on this website at the moment. You can still contact us directly and browse our careers page.">
+    <a href="/contact" class="btn">Contact us</a>
+    <a href="/careers" class="btn btn--secondary">Careers</a>
+  </EmptyState>
+</div>
+<style>
+  .au { max-width: 40rem; margin-inline: auto; }
+  .au :global(h1) { font-size: var(--fs-md); }
+</style>

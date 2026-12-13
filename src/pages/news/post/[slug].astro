@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Icon from '../../../components/Icon.astro';
+import { getPostBySlug } from '../../../server/content';
+import { renderMarkdown } from '../../../lib/markdown';
+import { formatDate } from '../../../lib/format';
+import { products } from '../../../data/products';
+export const prerender = false;
+
+const { accountsEnabled, user } = Astro.locals;
+const post = accountsEnabled ? getPostBySlug(String(Astro.params.slug)) : undefined;
+// Drafts are visible to administrators only (as a preview).
+if (!post || (!post.published && user?.role !== 'admin')) return Astro.rewrite('/404');
+const product = post.product ? products.find((p) => p.slug === post.product) : undefined;
+const date = post.published_at ?? post.created_at;
+---
+<BaseLayout title={post.title} description={post.summary} noindex={!post.published}>
+  <article>
+    <header class="article-head">
+      <div class="container container--narrow">
+        <Breadcrumbs items={[{ label: 'News', href: '/news' }, { label: post.title }]} />
+        {!post.published && <p class="draft">Draft preview — not visible to the public</p>}
+        <div class="article-meta">
+          <span class="badge badge--plain">{post.category}</span>
+          <time datetime={date}>{formatDate(date)}</time>
+          {product && <a href={`/products/${product.slug}`}>{product.name}</a>}
+        </div>
+        <h1>{post.title}</h1>
+        <p class="lead">{post.summary}</p>
+      </div>
+    </header>
+    <div class="section section--tight">
+      <div class="container container--narrow prose" set:html={renderMarkdown(post.body)} />
+      <div class="container container--narrow">
+        <hr />
+        <a href="/news" class="link-arrow"><Icon name="arrow-left" size={16} /> All news</a>
+        {user?.role === 'admin' && <> · <a href={`/admin/news/${post.id}`}>Edit post</a></>}
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-head { padding-block: var(--s-8) var(--s-6); background: var(--paper-2); border-bottom: 1px solid var(--line); }
+  .article-head h1 { font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem); }
+  .article-meta { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin-bottom: var(--s-4); font: 400 var(--fs-xs) var(--font-mono); color: var(--text-faint); }
+  .draft { display: inline-block; padding: 0.2rem 0.6rem; border-radius: var(--radius-sm); background: var(--warn-tint); color: var(--warn); font: 500 var(--fs-xs) var(--font-mono); }
+</style>

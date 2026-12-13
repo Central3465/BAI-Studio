@@ -1,0 +1,81 @@
+---
+import AccountLayout from '../../layouts/AccountLayout.astro';
+import Alert from '../../components/account/Alert.astro';
+import { registerUser, createSession, rateLimited, safeNext } from '../../server/auth';
+import { field, clientIp, EMAIL_RE, type Errors } from '../../server/forms';
+export const prerender = false;
+
+const { accountsEnabled, user } = Astro.locals;
+const next = safeNext(Astro.url.searchParams.get('next'));
+if (accountsEnabled && user) return Astro.redirect(next, 303);
+
+const errors: Errors = {};
+let name = '';
+let email = '';
+if (accountsEnabled && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  name = field(form, 'name', 100);
+  email = field(form, 'email', 254).toLowerCase();
+  const password = field(form, 'password', 200);
+  const confirm = field(form, 'confirm', 200);
+  if (!name) errors.name = 'Enter your name.';
+  if (!EMAIL_RE.test(email)) errors.email = 'Enter a valid email address.';
+  if (password.length < 10) errors.password = 'Use at least 10 characters.';
+  else if (password !== confirm) errors.confirm = 'The passwords don’t match.';
+  if (!form.get('privacy')) errors.privacy = 'Please confirm you have read the privacy policy.';
+  if (rateLimited(`register:${clientIp(Astro.request, Astro.clientAddress)}`, 10, 60 * 60_000)) errors.form = 'Too many accounts created from this connection. Please try again later.';
+
+  if (!Object.keys(errors).length) {
+    const res = registerUser(name, email, password);
+    if ('error' in res) errors.email = res.error;
+    else {
+      createSession(res.id, Astro.cookies, Astro.url.protocol === 'https:');
+      return Astro.redirect(safeNext(field(form, 'next', 300)) + (next.includes('?') ? '&' : '?') + 'notice=welcome', 303);
+    }
+  }
+  Astro.response.status = 400;
+}
+const invalid = (k: string) => (errors[k] ? { 'data-invalid': '' } : {});
+---
+<AccountLayout title="Create an account" bare>
+  <div class="auth panel">
+    <h1>Create an account</h1>
+    <p class="muted">An account lets you submit requests to our teams, follow their replies, and apply for roles.</p>
+    {Object.keys(errors).length > 0 && <Alert><p>{errors.form ?? 'Please correct the highlighted fields.'}</p></Alert>}
+    <form method="post" class="form-stack" novalidate>
+      <input type="hidden" name="next" value={next} />
+      <div class="field" {...invalid('name')}>
+        <label for="name">Full name</label>
+        <input class="input" id="name" name="name" autocomplete="name" required value={name} aria-describedby="name-err" />
+        <p class="error" id="name-err">{errors.name}</p>
+      </div>
+      <div class="field" {...invalid('email')}>
+        <label for="email">Email address</label>
+        <input class="input" id="email" name="email" type="email" autocomplete="email" required value={email} aria-describedby="email-err" />
+        <p class="error" id="email-err">{errors.email}</p>
+      </div>
+      <div class="field" {...invalid('password')}>
+        <label for="password">Password</label>
+        <input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="10" required aria-describedby="pw-hint pw-err" />
+        <p class="hint" id="pw-hint">At least 10 characters.</p>
+        <p class="error" id="pw-err">{errors.password}</p>
+      </div>
+      <div class="field" {...invalid('confirm')}>
+        <label for="confirm">Confirm password</label>
+        <input class="input" id="confirm" name="confirm" type="password" autocomplete="new-password" required aria-describedby="cf-err" />
+        <p class="error" id="cf-err">{errors.confirm}</p>
+      </div>
+      <div class="field" {...invalid('privacy')}>
+        <label class="check"><input type="checkbox" name="privacy" value="1" /> I have read the <a href="/legal/privacy#accounts" target="_blank" rel="noopener">privacy policy</a>.</label>
+        <p class="error">{errors.privacy}</p>
+      </div>
+      <button class="btn" type="submit">Create account</button>
+    </form>
+    <p class="auth__alt small">Already have an account? <a href={`/account/sign-in${next !== '/account' ? `?next=${encodeURIComponent(next)}` : ''}`}>Sign in</a></p>
+  </div>
+</AccountLayout>
+
+<style>
+  .auth h1 { font-size: var(--fs-xl); margin-bottom: var(--s-2); }
+  .auth__alt { margin: var(--s-5) 0 0; color: var(--text-muted); }
+</style>

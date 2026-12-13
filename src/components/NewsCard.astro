@@ -12,7 +12,7 @@ const { post, compact = false } = Astro.props;
   <h3><a class="card__link" href={`/news/${post.id}`}>{post.data.title}</a></h3>
   {!compact && <p>{post.data.summary}</p>}
 </article>
-<style>
+<style is:global>
   .news-card__meta { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); font-size: var(--fs-xs); color: var(--text-faint); font-family: var(--font-mono); }
   .news-card h3 { font-size: var(--fs-md); }
   .news-card h3 a:hover { color: var(--brand); }

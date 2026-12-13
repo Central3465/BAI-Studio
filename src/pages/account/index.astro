@@ -1,0 +1,188 @@
+---
+import AccountLayout from '../../layouts/AccountLayout.astro';
+import Alert from '../../components/account/Alert.astro';
+import StatusPill from '../../components/account/StatusPill.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { listOwnRequests } from '../../server/requests';
+import { CATEGORIES, PRODUCTS, TEAM_LABELS } from '../../server/roles';
+import { getDb } from '../../server/db';
+import { hashPassword, verifyPassword, destroySession } from '../../server/auth';
+import { field, type Errors } from '../../server/forms';
+import { formatDateTime } from '../../lib/datetime';
+export const prerender = false;
+
+const { accountsEnabled, user } = Astro.locals;
+if (accountsEnabled && !user) return Astro.redirect('/account/sign-in?next=/account', 303);
+
+const NOTICES: Record<string, string> = {
+  welcome: 'Your account has been created. Welcome!',
+  'request-created': 'Your request has been submitted. The team will reply here.',
+  'application-sent': 'Your application has been submitted. You can follow its progress below.',
+  profile: 'Your details have been updated.',
+  password: 'Your password has been changed.',
+};
+const notice = NOTICES[Astro.url.searchParams.get('notice') ?? ''];
+const errors: Errors = {};
+
+if (accountsEnabled && user && Astro.request.method === 'POST') {
+  const db = getDb()!;
+  const form = await Astro.request.formData();
+  const action = field(form, 'action', 20);
+  const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(user.id) as { password_hash: string };
+
+  if (action === 'profile') {
+    const name = field(form, 'name', 100);
+    if (!name) errors.name = 'Enter your name.';
+    else {
+      db.prepare('UPDATE users SET name = ? WHERE id = ?').run(name, user.id);
+      return Astro.redirect('/account?notice=profile', 303);
+    }
+  } else if (action === 'password') {
+    const current = field(form, 'current', 200);
+    const next = field(form, 'new', 200);
+    if (!verifyPassword(current, row.password_hash)) errors.current = 'Your current password is incorrect.';
+    else if (next.length < 10) errors.new = 'Use at least 10 characters.';
+    else {
+      db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(next), user.id);
+      // Sign out other devices.
+      db.prepare('DELETE FROM sessions WHERE user_id = ?').run(user.id);
+      destroySession(Astro.cookies);
+      return Astro.redirect('/account/sign-in?next=/account%3Fnotice%3Dpassword', 303);
+    }
+  } else if (action === 'delete') {
+    const admins = (db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'").get() as { n: number }).n;
+    if (!verifyPassword(field(form, 'confirm', 200), row.password_hash)) errors.delete = 'Your password is incorrect.';
+    else if (user.role === 'admin' && admins <= 1) errors.delete = 'You are the only administrator. Make someone else an administrator before deleting your account.';
+    else {
+      destroySession(Astro.cookies);
+      db.prepare('DELETE FROM users WHERE id = ?').run(user.id); // cascades to sessions, requests and their messages
+      return Astro.redirect('/?account=deleted', 303);
+    }
+  }
+  Astro.response.status = 400;
+}
+
+const requests = user && accountsEnabled ? listOwnRequests(user.id) : [];
+const applications = requests.filter((r) => r.category === 'careers');
+const others = requests.filter((r) => r.category !== 'careers');
+const needsReply = requests.filter((r) => r.status === 'awaiting_user').length;
+const invalid = (k: string) => (errors[k] ? { 'data-invalid': '' } : {});
+---
+<AccountLayout title={user ? `Hello, ${user.name.split(' ')[0]}` : 'Account'} lead="Your requests, applications and account settings.">
+  {notice && <Alert tone="ok"><p>{notice}</p></Alert>}
+  {needsReply > 0 && <Alert tone="ok"><p>{needsReply} {needsReply === 1 ? 'request is' : 'requests are'} waiting for your reply.</p></Alert>}
+
+  <section class="panel" aria-labelledby="req-h">
+    <div class="panel__head">
+      <h2 id="req-h">My requests</h2>
+      <a href="/account/requests/new" class="btn">New request</a>
+    </div>
+    {others.length === 0 ? (
+      <EmptyState icon="message" title="No requests yet" text="Questions, support issues, privacy or legal requests you submit will appear here with each team's replies." />
+    ) : (
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th scope="col">Subject</th><th scope="col">Type</th><th scope="col">Team</th><th scope="col">Status</th><th scope="col">Updated</th></tr></thead>
+          <tbody>
+            {others.map((r) => (
+              <tr>
+                <td><a href={`/account/requests/${r.id}`}>{r.subject}</a></td>
+                <td>{CATEGORIES[r.category]}{r.product && ` · ${PRODUCTS[r.product as keyof typeof PRODUCTS]}`}</td>
+                <td>{TEAM_LABELS[r.team]}</td>
+                <td><StatusPill status={r.status} /></td>
+                <td class="nowrap muted">{formatDateTime(r.updated_at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
+
+  <section class="panel" aria-labelledby="app-h">
+    <div class="panel__head">
+      <h2 id="app-h">Careers dashboard</h2>
+      <a href="/careers" class="btn btn--secondary">Browse open roles</a>
+    </div>
+    {applications.length === 0 ? (
+      <EmptyState icon="briefcase" title="No applications yet" text="Apply for an open role from the careers page, or send a speculative application.">
+        <a href="/account/requests/new?category=careers" class="btn btn--secondary">Speculative application</a>
+      </EmptyState>
+    ) : (
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Submitted</th><th scope="col">Updated</th></tr></thead>
+          <tbody>
+            {applications.map((r) => (
+              <tr>
+                <td><a href={`/account/requests/${r.id}`}>{r.posting_title ?? r.subject}</a></td>
+                <td><StatusPill status={r.status} /></td>
+                <td class="nowrap muted">{formatDateTime(r.created_at)}</td>
+                <td class="nowrap muted">{formatDateTime(r.updated_at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
+
+  {user && (
+    <section class="panel" aria-labelledby="set-h">
+      <h2 id="set-h">Account settings</h2>
+      <div class="settings">
+        <form method="post" class="form-stack">
+          <input type="hidden" name="action" value="profile" />
+          <div class="field" {...invalid('name')}>
+            <label for="name">Name</label>
+            <input class="input" id="name" name="name" value={user.name} required autocomplete="name" />
+            <p class="error">{errors.name}</p>
+          </div>
+          <div class="field">
+            <label for="email-ro">Email address</label>
+            <input class="input" id="email-ro" value={user.email} readonly aria-describedby="email-hint" />
+            <p class="hint" id="email-hint">Contact the privacy team via a request to change your email address.</p>
+          </div>
+          <div><button class="btn btn--secondary" type="submit">Save details</button></div>
+        </form>
+
+        <form method="post" class="form-stack">
+          <input type="hidden" name="action" value="password" />
+          <div class="field" {...invalid('current')}>
+            <label for="current">Current password</label>
+            <input class="input" id="current" name="current" type="password" autocomplete="current-password" required />
+            <p class="error">{errors.current}</p>
+          </div>
+          <div class="field" {...invalid('new')}>
+            <label for="new">New password</label>
+            <input class="input" id="new" name="new" type="password" autocomplete="new-password" minlength="10" required />
+            <p class="error">{errors.new}</p>
+          </div>
+          <div><button class="btn btn--secondary" type="submit">Change password</button></div>
+        </form>
+      </div>
+
+      <details class="danger" open={!!errors.delete}>
+        <summary>Delete account</summary>
+        <p class="small muted">Deleting your account permanently erases it, together with your requests, applications and their messages. This can’t be undone.</p>
+        <form method="post" class="form-stack danger__form">
+          <input type="hidden" name="action" value="delete" />
+          <div class="field" {...invalid('delete')}>
+            <label for="confirm-del">Enter your password to confirm</label>
+            <input class="input" id="confirm-del" name="confirm" type="password" autocomplete="current-password" required />
+            <p class="error">{errors.delete}</p>
+          </div>
+          <div><button class="btn btn--danger" type="submit">Permanently delete my account</button></div>
+        </form>
+      </details>
+    </section>
+  )}
+</AccountLayout>
+
+<style>
+  .settings { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-7); }
+  @media (max-width: 760px) { .settings { grid-template-columns: 1fr; } }
+  .danger { margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid var(--line); }
+  .danger summary { cursor: pointer; font-weight: 600; color: var(--danger); }
+  .danger__form { max-width: 26rem; margin-top: var(--s-4); }
+</style>

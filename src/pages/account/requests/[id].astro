@@ -1,0 +1,138 @@
+---
+import AccountLayout from '../../../layouts/AccountLayout.astro';
+import Alert from '../../../components/account/Alert.astro';
+import StatusPill from '../../../components/account/StatusPill.astro';
+import { getRequest, getMessages, canView, canHandle, isRequester, addReply, setStatus } from '../../../server/requests';
+import { CATEGORIES, PRODUCTS, TEAM_LABELS, STAFF_STATUS, isStatus } from '../../../server/roles';
+import { field, type Errors } from '../../../server/forms';
+import { formatDateTime } from '../../../lib/datetime';
+export const prerender = false;
+
+const { accountsEnabled, user } = Astro.locals;
+if (accountsEnabled && !user) return Astro.redirect(`/account/sign-in?next=${encodeURIComponent(Astro.url.pathname)}`, 303);
+
+const id = Number(Astro.params.id);
+const req = accountsEnabled && Number.isInteger(id) ? getRequest(id) : undefined;
+// Not found and not permitted look the same, so request IDs can't be probed.
+if (accountsEnabled && (!req || !user || !canView(user, req))) {
+  return new Response(null, { status: 404 });
+}
+
+const handler = req && user ? canHandle(user, req) : false;
+const requester = req && user ? isRequester(user, req) : false;
+const errors: Errors = {};
+let draft = '';
+
+if (req && user && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = field(form, 'action', 20);
+  if (action === 'status' && handler) {
+    const s = field(form, 'status', 20);
+    if (isStatus(s)) setStatus(req.id, s);
+    return Astro.redirect(`/account/requests/${req.id}?notice=status`, 303);
+  }
+  if (action === 'reply') {
+    draft = field(form, 'body', 10000);
+    const s = field(form, 'status', 20);
+    if (req.status === 'closed' && !handler) errors.body = 'This request is closed. Please open a new request.';
+    else if (draft.length < 2) errors.body = 'Write a reply before sending.';
+    else {
+      // Staff who are also the requester reply as the requester on their own request.
+      const asStaff = handler && !requester;
+      addReply(user, req, draft, asStaff, asStaff && isStatus(s) ? s : undefined);
+      return Astro.redirect(`/account/requests/${req.id}?notice=replied#latest`, 303);
+    }
+  }
+  Astro.response.status = 400;
+}
+
+const messages = req ? getMessages(req.id) : [];
+const notice = { created: 'Your request has been submitted.', replied: 'Your reply has been added.', status: 'Status updated.' }[Astro.url.searchParams.get('notice') ?? ''];
+const back = handler && !requester ? { href: '/staff', label: 'Team inbox' } : { href: '/account', label: 'Dashboard' };
+---
+<AccountLayout title={req?.subject ?? 'Request'}>
+  {req && (
+    <>
+      <p class="back"><a href={back.href}>← {back.label}</a></p>
+      {notice && <Alert tone="ok"><p>{notice}</p></Alert>}
+      <dl class="meta panel">
+        <div><dt>Reference</dt><dd class="mono">#{req.id}</dd></div>
+        <div><dt>Status</dt><dd><StatusPill status={req.status} staff={handler && !requester} /></dd></div>
+        <div><dt>Type</dt><dd>{CATEGORIES[req.category]}{req.product && ` · ${PRODUCTS[req.product as keyof typeof PRODUCTS]}`}</dd></div>
+        <div><dt>Team</dt><dd>{TEAM_LABELS[req.team]}</dd></div>
+        {req.posting_title && <div><dt>Role</dt><dd>{req.posting_title}</dd></div>}
+        {handler && !requester && <div><dt>Requester</dt><dd>{req.requester_name} <span class="muted">({req.requester_email})</span></dd></div>}
+        <div><dt>Opened</dt><dd>{formatDateTime(req.created_at)}</dd></div>
+      </dl>
+
+      {handler && !requester && (
+        <form method="post" class="status-form panel">
+          <input type="hidden" name="action" value="status" />
+          <label for="status-set">Change status</label>
+          <select class="select" id="status-set" name="status">
+            {Object.entries(STAFF_STATUS).map(([k, v]) => <option value={k} selected={k === req.status}>{v}</option>)}
+          </select>
+          <button class="btn btn--secondary" type="submit">Update</button>
+        </form>
+      )}
+
+      <ol class="thread" role="list" aria-label="Conversation">
+        {messages.map((m, i) => (
+          <li class:list={['msg', { 'msg--staff': m.from_staff }]} id={i === messages.length - 1 ? 'latest' : undefined}>
+            <div class="msg__head">
+              <strong>{m.from_staff ? `${m.author_name ?? 'Former staff member'} · ${TEAM_LABELS[req.team]}` : m.author_name ?? 'Requester'}</strong>
+              <time class="muted small" datetime={m.created_at}>{formatDateTime(m.created_at)}</time>
+            </div>
+            <div class="msg__body">{m.body}</div>
+          </li>
+        ))}
+      </ol>
+
+      {req.status === 'closed' && !handler ? (
+        <p class="muted">This request is closed. If you need more help, <a href="/account/requests/new">open a new request</a>.</p>
+      ) : (
+        <form method="post" class="panel form-stack" aria-labelledby="reply-h">
+          <h2 id="reply-h" class="reply-h">{handler && !requester ? 'Respond to requester' : 'Add a reply'}</h2>
+          <input type="hidden" name="action" value="reply" />
+          <div class="field" {...(errors.body ? { 'data-invalid': '' } : {})}>
+            <label for="body" class="visually-hidden">Message</label>
+            <textarea class="textarea" id="body" name="body" rows="6" required>{draft}</textarea>
+            <p class="error">{errors.body}</p>
+          </div>
+          <div class="reply-actions">
+            {handler && !requester && (
+              <div class="field">
+                <label for="reply-status">Set status to</label>
+                <select class="select" id="reply-status" name="status">
+                  <option value="awaiting_user">Awaiting requester</option>
+                  <option value="in_progress">In progress</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="closed">Closed</option>
+                </select>
+              </div>
+            )}
+            <button class="btn" type="submit">Send reply</button>
+          </div>
+          <p class="hint">{handler && !requester ? 'The requester sees your reply in their account. No email is sent.' : 'The team sees your reply in their inbox.'}</p>
+        </form>
+      )}
+    </>
+  )}
+</AccountLayout>
+
+<style>
+  .back { margin: calc(-1 * var(--s-4)) 0 var(--s-5); font-size: var(--fs-sm); }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-7); margin: 0 0 var(--s-5); padding: var(--s-5) var(--s-6); }
+  .meta dt { font: 500 var(--fs-xs) var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); }
+  .meta dd { margin: 2px 0 0; font-size: var(--fs-sm); }
+  .status-form { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; padding: var(--s-4) var(--s-5); margin-bottom: var(--s-5); font-size: var(--fs-sm); font-weight: 500; }
+  .status-form .select { width: auto; }
+  .thread { list-style: none; margin: 0 0 var(--s-5); padding: 0; display: grid; gap: var(--s-4); }
+  .msg { margin: 0; padding: var(--s-5); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .msg--staff { border-left: 3px solid var(--brand); background: color-mix(in srgb, var(--brand) 4%, var(--paper)); }
+  .msg__head { display: flex; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-3); font-size: var(--fs-sm); }
+  .msg__body { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-800); }
+  .reply-h { font-size: var(--fs-md); margin: 0; }
+  .reply-actions { display: flex; align-items: end; gap: var(--s-4); flex-wrap: wrap; }
+  .reply-actions .select { width: auto; }
+</style>

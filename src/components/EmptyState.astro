@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-interface Props { icon?: string; title: string; text?: string; headingLevel?: 'h2' | 'h3' }
+interface Props { icon?: string; title: string; text?: string; headingLevel?: 'h1' | 'h2' | 'h3' }
 const { icon = 'info', title, text, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
 ---

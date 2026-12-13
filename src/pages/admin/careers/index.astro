@@ -1,0 +1,68 @@
+---
+import AccountLayout from '../../../layouts/AccountLayout.astro';
+import Alert from '../../../components/account/Alert.astro';
+import PostingForm from '../../../components/account/PostingForm.astro';
+import EmptyState from '../../../components/EmptyState.astro';
+import { requireAdmin } from '../../../server/guard';
+import { listPostings, createPosting, isPostingOpen, type PostingInput } from '../../../server/content';
+import { readPosting } from '../../../server/postInput';
+import { getDb } from '../../../server/db';
+import { departments } from '../../../data/careers';
+import type { Errors } from '../../../server/forms';
+import { formatDate } from '../../../lib/format';
+export const prerender = false;
+
+const deny = requireAdmin(Astro);
+if (deny) return deny;
+const { accountsEnabled, user } = Astro.locals;
+
+let values: PostingInput = { title: '', department: departments[0].name, team: null, type: 'Full-time', location: 'Remote (UK)', summary: '', responsibilities: '', requirements: '', closing_date: null };
+let errors: Errors = {};
+if (accountsEnabled && user && Astro.request.method === 'POST') {
+  const r = readPosting(await Astro.request.formData());
+  values = r.input;
+  errors = r.errors;
+  if (!Object.keys(errors).length) {
+    createPosting(r.input, user.id);
+    return Astro.redirect('/admin/careers?notice=created', 303);
+  }
+  Astro.response.status = 400;
+}
+const postings = accountsEnabled ? listPostings(false) : [];
+const applicants = accountsEnabled
+  ? Object.fromEntries((getDb()!.prepare("SELECT posting_id, COUNT(*) AS n FROM requests WHERE posting_id IS NOT NULL GROUP BY posting_id").all() as { posting_id: number; n: number }[]).map((r) => [r.posting_id, r.n]))
+  : {};
+const notice = { created: 'Posting published.', updated: 'Posting updated.', deleted: 'Posting deleted.' }[Astro.url.searchParams.get('notice') ?? ''];
+---
+<AccountLayout title="Manage careers" lead="Open postings appear on the careers page. Applications arrive in the People & careers inbox.">
+  {notice && <Alert tone="ok"><p>{notice}</p></Alert>}
+  <section class="panel" aria-labelledby="list-h">
+    <h2 id="list-h">Postings</h2>
+    {postings.length === 0 ? (
+      <EmptyState icon="briefcase" title="No postings yet" text="While there are no open postings, the careers page shows “no current vacancies”." />
+    ) : (
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th scope="col">Title</th><th scope="col">Department</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Closes</th><th scope="col">Applicants</th></tr></thead>
+          <tbody>
+            {postings.map((p) => (
+              <tr>
+                <td><a href={`/admin/careers/${p.id}`}>{p.title}</a></td>
+                <td>{p.department}</td>
+                <td>{p.type}</td>
+                <td><span class={`pill pill--${isPostingOpen(p) ? 'published' : 'closed'}`}>{isPostingOpen(p) ? 'Open' : 'Closed'}</span></td>
+                <td class="nowrap muted">{p.closing_date ? formatDate(p.closing_date) : '—'}</td>
+                <td>{applicants[p.id] ?? 0}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
+  <section class="panel" aria-labelledby="new-h">
+    <h2 id="new-h">New posting</h2>
+    {Object.keys(errors).length > 0 && <Alert><p>Please correct the highlighted fields.</p></Alert>}
+    <PostingForm values={values} errors={errors} submit="Publish posting" />
+  </section>
+</AccountLayout>

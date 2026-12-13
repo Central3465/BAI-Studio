@@ -1,0 +1,62 @@
+---
+import AccountLayout from '../../../layouts/AccountLayout.astro';
+import Alert from '../../../components/account/Alert.astro';
+import PostForm from '../../../components/account/PostForm.astro';
+import EmptyState from '../../../components/EmptyState.astro';
+import { requireAdmin } from '../../../server/guard';
+import { listPosts, createPost } from '../../../server/content';
+import { readPost } from '../../../server/postInput';
+import type { Errors } from '../../../server/forms';
+import { formatDateTime } from '../../../lib/datetime';
+export const prerender = false;
+
+const deny = requireAdmin(Astro);
+if (deny) return deny;
+const { accountsEnabled, user } = Astro.locals;
+
+let values = { title: '', summary: '', body: '', category: 'Company', product: null as string | null, published: true };
+let errors: Errors = {};
+if (accountsEnabled && user && Astro.request.method === 'POST') {
+  const r = readPost(await Astro.request.formData());
+  values = r.input;
+  errors = r.errors;
+  if (!Object.keys(errors).length) {
+    createPost(r.input, user.id);
+    return Astro.redirect('/admin/news?notice=created', 303);
+  }
+  Astro.response.status = 400;
+}
+const posts = accountsEnabled ? listPosts(true) : [];
+const notice = { created: 'Post saved.', updated: 'Post updated.', deleted: 'Post deleted.' }[Astro.url.searchParams.get('notice') ?? ''];
+---
+<AccountLayout title="Manage news" lead="Posts written here appear in the newsroom alongside our published articles.">
+  {notice && <Alert tone="ok"><p>{notice}</p></Alert>}
+  <section class="panel" aria-labelledby="posts-h">
+    <h2 id="posts-h">Posts</h2>
+    {posts.length === 0 ? (
+      <EmptyState icon="megaphone" title="No posts yet" text="Posts you create below will be listed here." />
+    ) : (
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th scope="col">Title</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Updated</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+          <tbody>
+            {posts.map((p) => (
+              <tr>
+                <td><a href={`/admin/news/${p.id}`}>{p.title}</a></td>
+                <td>{p.category}</td>
+                <td><span class={`pill pill--${p.published ? 'published' : 'draft'}`}>{p.published ? 'Published' : 'Draft'}</span></td>
+                <td class="nowrap muted">{formatDateTime(p.updated_at)}</td>
+                <td class="nowrap"><a href={`/news/post/${p.slug}`}>View</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
+  <section class="panel" aria-labelledby="new-h" id="new">
+    <h2 id="new-h">New post</h2>
+    {Object.keys(errors).length > 0 && <Alert><p>Please correct the highlighted fields.</p></Alert>}
+    <PostForm values={values} errors={errors} submit="Save post" />
+  </section>
+</AccountLayout>

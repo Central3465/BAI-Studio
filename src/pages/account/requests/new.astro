@@ -1,0 +1,98 @@
+---
+import AccountLayout from '../../../layouts/AccountLayout.astro';
+import Alert from '../../../components/account/Alert.astro';
+import Notice from '../../../components/Notice.astro';
+import { createRequest } from '../../../server/requests';
+import { CATEGORIES, PRODUCTS, TEAM_LABELS, isCategory, isProduct, teamFor } from '../../../server/roles';
+import { field, type Errors } from '../../../server/forms';
+export const prerender = false;
+
+const { accountsEnabled, user } = Astro.locals;
+if (accountsEnabled && !user) return Astro.redirect(`/account/sign-in?next=${encodeURIComponent(Astro.url.pathname + Astro.url.search)}`, 303);
+
+const q = Astro.url.searchParams;
+let category = isCategory(q.get('category')) ? q.get('category')! : 'general';
+let product = isProduct(q.get('product')) ? q.get('product')! : '';
+let subject = '';
+let body = '';
+const errors: Errors = {};
+
+if (accountsEnabled && user && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  category = field(form, 'category', 20);
+  product = field(form, 'product', 30);
+  subject = field(form, 'subject', 150);
+  body = field(form, 'body', 10000);
+  if (!isCategory(category)) errors.category = 'Choose a request type.';
+  if (category === 'support' && !isProduct(product)) errors.product = 'Choose the product you need help with.';
+  if (!subject) errors.subject = 'Add a short subject.';
+  if (body.length < 10) errors.body = 'Please describe your request (at least 10 characters).';
+  if (!Object.keys(errors).length && isCategory(category)) {
+    const id = createRequest(user, { category, product: category === 'support' ? product : null, subject, body });
+    return Astro.redirect(`/account/requests/${id}?notice=created`, 303);
+  }
+  Astro.response.status = 400;
+}
+const invalid = (k: string) => (errors[k] ? { 'data-invalid': '' } : {});
+const routing = Object.fromEntries(
+  Object.keys(CATEGORIES).map((c) => [c, TEAM_LABELS[teamFor(c as keyof typeof CATEGORIES, null)]])
+);
+---
+<AccountLayout title="New request" lead="Your request goes straight to the right team. Replies appear in your account — we don't send emails.">
+  {Object.keys(errors).length > 0 && <Alert><p>Please correct the highlighted fields.</p></Alert>}
+  <div class="panel">
+    <form method="post" class="form-stack" data-request-form data-routing={JSON.stringify(routing)} data-teams={JSON.stringify(Object.fromEntries(Object.keys(PRODUCTS).map((k) => [k, TEAM_LABELS[k]])))}>
+      <div class="form-row">
+        <div class="field" {...invalid('category')}>
+          <label for="category">Type of request</label>
+          <select class="select" id="category" name="category" required>
+            {Object.entries(CATEGORIES).map(([k, v]) => <option value={k} selected={k === category}>{v}</option>)}
+          </select>
+          <p class="hint" data-routing>Handled by: {category === 'support' && isProduct(product) ? TEAM_LABELS[product] : routing[category]}</p>
+          <p class="error">{errors.category}</p>
+        </div>
+        <div class="field" {...invalid('product')} data-product hidden={category !== 'support'}>
+          <label for="product">Product</label>
+          <select class="select" id="product" name="product">
+            <option value="">Select a product</option>
+            {Object.entries(PRODUCTS).map(([k, v]) => <option value={k} selected={k === product}>{v}</option>)}
+          </select>
+          <p class="error">{errors.product}</p>
+        </div>
+      </div>
+      <div class="field" {...invalid('subject')}>
+        <label for="subject">Subject</label>
+        <input class="input" id="subject" name="subject" required maxlength="150" value={subject} />
+        <p class="error">{errors.subject}</p>
+      </div>
+      <div class="field" {...invalid('body')}>
+        <label for="body">Details</label>
+        <textarea class="textarea" id="body" name="body" required rows="8" aria-describedby="body-hint">{body}</textarea>
+        <p class="hint" id="body-hint">Don’t include passwords or payment card details.</p>
+        <p class="error">{errors.body}</p>
+      </div>
+      <div><button class="btn" type="submit">Submit request</button></div>
+    </form>
+  </div>
+  <div style="margin-top: var(--s-5)">
+    <Notice><p>For a privacy request (for example, access to or deletion of your data), choose <strong>Privacy & data protection</strong>. We’ll respond within one month.</p></Notice>
+  </div>
+</AccountLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-request-form]');
+  if (form) {
+    const routing = JSON.parse(form.dataset.routing!) as Record<string, string>;
+    const teams = JSON.parse(form.dataset.teams!) as Record<string, string>;
+    const cat = form.querySelector<HTMLSelectElement>('#category')!;
+    const prod = form.querySelector<HTMLSelectElement>('#product')!;
+    const wrap = form.querySelector<HTMLElement>('[data-product]')!;
+    const hint = form.querySelector<HTMLElement>('[data-routing]')!;
+    const sync = () => {
+      wrap.hidden = cat.value !== 'support';
+      hint.textContent = 'Handled by: ' + (cat.value === 'support' && prod.value ? teams[prod.value] : routing[cat.value]);
+    };
+    cat.addEventListener('change', sync);
+    prod.addEventListener('change', sync);
+  }
+</script>

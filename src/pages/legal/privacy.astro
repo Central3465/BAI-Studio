@@ -25,9 +25,14 @@ const privacy = site.contact.privacy;
     <tbody>
       <tr><td>Your name, email address and the content of messages you send us</td><td>To respond to enquiries, support requests and business communications</td><td>Legitimate interests (responding to you); contract, where the enquiry relates to one</td></tr>
       <tr id="recruitment"><td>CVs, cover letters and information you send when applying for a role</td><td>To assess applications and communicate with candidates</td><td>Steps prior to entering a contract; legitimate interests in recruiting</td></tr>
+      <tr id="accounts"><td>If you create an account: your name, email address, a securely hashed password, and the requests, applications and messages you submit</td><td>To provide your account, route your requests to the right team and let you follow their replies</td><td>Contract (providing the account service you asked for); legitimate interests in handling your request</td></tr>
       <tr><td>Technical information such as IP address, browser type and the pages requested, recorded in server logs</td><td>To deliver the website securely and diagnose faults or abuse</td><td>Legitimate interests (security and operation of the site)</td></tr>
     </tbody>
   </table>
+  <p>
+    Account passwords are never stored in readable form — only a one-way scrypt hash. Messages from our teams are
+    shown in your account; we don’t send emails about them.
+  </p>
   <p>
     The contact form on this website does not send or store anything itself — it prepares an email in your own email
     app. We only receive the information once you send that email.
@@ -38,7 +43,7 @@ const privacy = site.contact.privacy;
   </p>
 
   <h2 id="cookies">4. Cookies and analytics</h2>
-  <p>This website does not use advertising, tracking or analytics cookies. See our <a href="/legal/cookies">cookie policy</a>.</p>
+  <p>This website does not use advertising, tracking or analytics cookies. If you sign in, one strictly necessary session cookie keeps you signed in. See our <a href="/legal/cookies">cookie policy</a>.</p>
 
   <h2 id="sharing">5. Who we share information with</h2>
   <p>We do not sell personal information. We share it only with:</p>
@@ -57,6 +62,7 @@ const privacy = site.contact.privacy;
 
   <h2 id="retention">7. How long we keep information</h2>
   <ul>
+    <li><strong>Accounts:</strong> until you delete your account. Deleting it from your account settings permanently erases the account and its requests, applications and messages. Sign-in sessions expire after 30 days.</li>
     <li><strong>Enquiries:</strong> for as long as needed to deal with your enquiry and any follow-up, then deleted or anonymised.</li>
     <li><strong>Recruitment:</strong> for unsuccessful applicants, up to six months after the recruitment process ends, unless you agree to us keeping it longer for future opportunities.</li>
     <li><strong>Server logs:</strong> for a short period needed for security and troubleshooting.</li>
@@ -75,6 +81,7 @@ const privacy = site.contact.privacy;
     <li>data portability, where processing is based on consent or contract and carried out by automated means;</li>
     <li>withdraw consent at any time, where we rely on consent.</li>
   </ul>
+  <p>If you have an account, you can update your name or delete your account yourself in your account settings, or submit a privacy request from your account.</p>
   <p>To exercise these rights, email <a href={`mailto:${privacy}`}>{privacy}</a>. We will respond within one month, as required by law. See <a href="/legal/data-protection">Data protection</a> for more detail.</p>
 
   <h2 id="complaints">10. Complaints</h2>

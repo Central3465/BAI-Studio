@@ -31,9 +31,11 @@ const count = (c: string) => posts.filter((p) => p.data.category === c).length;
             ))}
           </div>
           <p class="visually-hidden" aria-live="polite" data-status></p>
-          <div class="grid grid--3 news-grid">
+          <p class="small muted news-loading" data-loading hidden role="status">Checking for the latest posts…</p>
+          <p class="small news-error" data-error hidden role="status">Some recent posts couldn’t be loaded. Showing published articles.</p>
+          <div class="grid grid--3 news-grid" data-grid>
             {posts.map((post) => (
-              <div data-item data-category={post.data.category}><NewsCard post={post} /></div>
+              <div data-item data-category={post.data.category} data-date={post.data.date.toISOString()}><NewsCard post={post} /></div>
             ))}
           </div>
           <div hidden data-empty>
@@ -53,23 +55,60 @@ const count = (c: string) => posts.filter((p) => p.data.category === c).length;
   .chip[aria-pressed='true'] { background: var(--ink-900); border-color: var(--ink-900); color: var(--paper); }
   .chip[aria-pressed='true'] span { color: var(--ink-300); }
   .news-grid > div { display: flex; }
+  .news-loading, .news-error { margin: 0 0 var(--s-4); }
+  .news-error { color: var(--warn); }
   .news-grid > div > :global(*) { flex: 1; }
 </style>
 
 <script>
+  import { getJson, newsCardHtml, type ApiPost } from '../../scripts/api';
+
   const root = document.querySelector<HTMLElement>('[data-news]');
   if (root) {
+    const grid = root.querySelector<HTMLElement>('[data-grid]')!;
     const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-cat]')];
-    const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
     const empty = root.querySelector<HTMLElement>('[data-empty]')!;
     const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const loading = root.querySelector<HTMLElement>('[data-loading]')!;
+    const errorMsg = root.querySelector<HTMLElement>('[data-error]')!;
+    let current = '';
+    const items = () => [...grid.querySelectorAll<HTMLElement>('[data-item]')];
+
     const select = (cat: string) => {
+      current = cat;
       chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.cat === cat)));
       let n = 0;
-      items.forEach((i) => { const ok = !cat || i.dataset.category === cat; i.hidden = !ok; if (ok) n++; });
+      items().forEach((i) => { const ok = !cat || i.dataset.category === cat; i.hidden = !ok; if (ok) n++; });
       empty.hidden = n > 0;
       status.textContent = `${n} ${n === 1 ? 'post' : 'posts'} shown`;
     };
+    const recount = () => {
+      const all = items();
+      chips.forEach((c) => {
+        const n = c.dataset.cat ? all.filter((i) => i.dataset.category === c.dataset.cat).length : all.length;
+        c.querySelector('span')!.textContent = String(n);
+      });
+    };
     chips.forEach((c) => c.addEventListener('click', () => select(c.dataset.cat ?? '')));
+
+    // Merge posts written by administrators (only when the server is available).
+    const slow = setTimeout(() => (loading.hidden = false), 300);
+    getJson<{ posts: ApiPost[] }>('/api/news').then((res) => {
+      clearTimeout(slow);
+      loading.hidden = true;
+      if (res.status === 'error') { errorMsg.hidden = false; return; }
+      if (res.status !== 'ok' || !res.data.posts.length) return;
+      for (const p of res.data.posts) {
+        const el = document.createElement('div');
+        el.dataset.item = '';
+        el.dataset.category = p.category;
+        el.dataset.date = p.date;
+        el.innerHTML = newsCardHtml(p);
+        grid.append(el);
+      }
+      items().sort((a, b) => b.dataset.date!.localeCompare(a.dataset.date!)).forEach((el) => grid.append(el));
+      recount();
+      select(current);
+    });
   }
 </script>
