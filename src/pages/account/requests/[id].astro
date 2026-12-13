@@ -5,6 +5,8 @@ import StatusPill from '../../../components/account/StatusPill.astro';
 import { getRequest, getMessages, canView, canHandle, isRequester, addReply, setStatus } from '../../../server/requests';
 import { CATEGORIES, PRODUCTS, TEAM_LABELS, STAFF_STATUS, isStatus } from '../../../server/roles';
 import { field, type Errors } from '../../../server/forms';
+import { listAttachments, formatSize } from '../../../server/attachments';
+import Icon from '../../../components/Icon.astro';
 import { formatDateTime } from '../../../lib/datetime';
 export const prerender = false;
 
@@ -34,7 +36,8 @@ if (req && user && Astro.request.method === 'POST') {
   if (action === 'reply') {
     draft = field(form, 'body', 10000);
     const s = field(form, 'status', 20);
-    if (req.status === 'closed' && !handler) errors.body = 'This request is closed. Please open a new request.';
+    if (user.banned && !(handler && !requester)) errors.body = 'Your account has been restricted, so you can’t send replies.';
+    else if (req.status === 'closed' && !handler) errors.body = 'This request is closed. Please open a new request.';
     else if (draft.length < 2) errors.body = 'Write a reply before sending.';
     else {
       // Staff who are also the requester reply as the requester on their own request.
@@ -47,6 +50,8 @@ if (req && user && Astro.request.method === 'POST') {
 }
 
 const messages = req ? getMessages(req.id) : [];
+const files = req ? listAttachments(req.id) : [];
+const blocked = !!user?.banned && !(handler && !requester);
 const notice = { created: 'Your request has been submitted.', replied: 'Your reply has been added.', status: 'Status updated.' }[Astro.url.searchParams.get('notice') ?? ''];
 const back = handler && !requester ? { href: '/staff', label: 'Team inbox' } : { href: '/account', label: 'Dashboard' };
 ---
@@ -63,6 +68,9 @@ const back = handler && !requester ? { href: '/staff', label: 'Team inbox' } : {
         {req.posting_title && <div><dt>Role</dt><dd>{req.posting_title}</dd></div>}
         {handler && !requester && <div><dt>Requester</dt><dd>{req.requester_name} <span class="muted">({req.requester_email})</span></dd></div>}
         <div><dt>Opened</dt><dd>{formatDateTime(req.created_at)}</dd></div>
+        {files.map((f) => (
+          <div><dt>{f.kind === 'cv' ? 'CV' : 'Attachment'}</dt><dd><a href={`/account/attachments/${f.id}`} download class="file-link"><Icon name="file" size={14} /> {f.filename}</a> <span class="muted">({formatSize(f.size)})</span></dd></div>
+        ))}
       </dl>
 
       {handler && !requester && (
@@ -88,7 +96,9 @@ const back = handler && !requester ? { href: '/staff', label: 'Team inbox' } : {
         ))}
       </ol>
 
-      {req.status === 'closed' && !handler ? (
+      {blocked ? (
+        <p class="muted">Your account has been restricted, so you can’t reply to this request.</p>
+      ) : req.status === 'closed' && !handler ? (
         <p class="muted">This request is closed. If you need more help, <a href="/account/requests/new">open a new request</a>.</p>
       ) : (
         <form method="post" class="panel form-stack" aria-labelledby="reply-h">
@@ -132,6 +142,7 @@ const back = handler && !requester ? { href: '/staff', label: 'Team inbox' } : {
   .msg--staff { border-left: 3px solid var(--brand); background: color-mix(in srgb, var(--brand) 4%, var(--paper)); }
   .msg__head { display: flex; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-3); font-size: var(--fs-sm); }
   .msg__body { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-800); }
+  .file-link { display: inline-flex; align-items: center; gap: 0.3rem; }
   .reply-h { font-size: var(--fs-md); margin: 0; }
   .reply-actions { display: flex; align-items: end; gap: var(--s-4); flex-wrap: wrap; }
   .reply-actions .select { width: auto; }

@@ -15,18 +15,6 @@ export const site = {
   founded: null as string | null,
 
 
-  /**
-   * Contact channels. These addresses must be confirmed as live mailboxes
-   * before launch. Change them here and every page updates.
-   */
-  contact: {
-    general: 'hello@bai.studio',
-    business: 'business@bai.studio',
-    support: 'support@bai.studio',
-    careers: 'careers@bai.studio',
-    privacy: 'privacy@bai.studio',
-    legal: 'legal@bai.studio',
-  },
 
   social: {
     github: 'https://github.com/Central3465',
@@ -127,3 +115,11 @@ export const values = [
   { title: 'Open where it matters', text: 'We publish source code where openness serves users and communities, and we honour licence obligations.' },
   { title: 'Community-minded', text: 'Our products are shaped by the people who use them — enthusiasts, musicians, players and contributors.' },
 ];
+
+/**
+ * We don't take enquiries by email: every channel is a request submitted through
+ * an account, routed to the right team (see src/server/roles.ts).
+ */
+export type RequestCategory = 'general' | 'business' | 'support' | 'privacy' | 'legal' | 'careers';
+export const requestLink = (category: RequestCategory, product?: string) =>
+  `/account/requests/new?category=${category}${product ? `&product=${product}` : ''}`;

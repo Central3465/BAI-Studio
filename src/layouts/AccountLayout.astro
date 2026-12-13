@@ -86,7 +86,7 @@ const isActive = (href: string) => (href === '/account' ? path === '/account' : 
   .acct__head p { margin: 0; }
   .acct__bare { max-width: 30rem; margin-inline: auto; }
   @media (max-width: 900px) {
-    .acct__grid { grid-template-columns: 1fr; gap: var(--s-5); }
+    .acct__grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
     .acct__side { position: static; }
     .acct__side ul { display: flex; flex-wrap: wrap; gap: var(--s-1); }
   }
@@ -113,7 +113,7 @@ const isActive = (href: string) => (href === '/account' ? path === '/account' : 
   .alert--ok { background: var(--ok-tint); color: var(--ok-text); border-color: var(--ok-line); }
   .alert svg { flex: none; margin-top: 2px; }
 
-  .table-scroll { overflow-x: auto; }
+  .table-scroll { overflow-x: auto; position: relative; }
   .data { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
   .data th, .data td { text-align: left; padding: var(--s-3) var(--s-3); border-bottom: 1px solid var(--line); vertical-align: middle; }
   .data thead th { font: 500 var(--fs-xs) var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); white-space: nowrap; }
@@ -129,6 +129,7 @@ const isActive = (href: string) => (href === '/account' ? path === '/account' : 
   .pill--closed { color: var(--ink-500); }
   .pill--draft { color: var(--warn); background: var(--warn-tint); border-color: var(--warn-line); }
   .pill--published { color: var(--ok); background: var(--ok-tint); border-color: var(--ok-line); }
+  .pill--danger { color: var(--danger); background: var(--danger-tint); border-color: var(--danger-line); }
 
   .inline-form { display: inline; }
   .link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--brand); cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }

@@ -5,7 +5,7 @@ import { requireAdmin } from '../../server/guard';
 import { getDb } from '../../server/db';
 import { ROLES, isRole } from '../../server/roles';
 import { field } from '../../server/forms';
-import { formatDateTime } from '../../lib/datetime';
+import { formatDateTime, formatDay } from '../../lib/datetime';
 export const prerender = false;
 
 const deny = requireAdmin(Astro);
@@ -13,34 +13,46 @@ if (deny) return deny;
 const { accountsEnabled, user } = Astro.locals;
 
 let error = '';
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
 if (accountsEnabled && user && Astro.request.method === 'POST') {
   const db = getDb()!;
   const form = await Astro.request.formData();
   const id = Number(field(form, 'id', 20));
+  const action = field(form, 'action', 20) || 'role';
   const role = field(form, 'role', 30);
   const target = db.prepare('SELECT id, role FROM users WHERE id = ?').get(id) as { id: number; role: string } | undefined;
   const admins = (db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'").get() as { n: number }).n;
-  if (!target || !isRole(role)) error = 'That change could not be made.';
+  if (action === 'ban' || action === 'unban') {
+    if (!target) error = 'That change could not be made.';
+    else if (action === 'ban' && target.id === user.id) error = 'You can’t ban your own account.';
+    else if (action === 'ban' && target.role === 'admin') error = 'Administrators can’t be banned. Change their role first.';
+    else {
+      if (action === 'ban') db.prepare("UPDATE users SET banned_at = datetime('now'), ban_reason = ? WHERE id = ?").run(field(form, 'reason', 300) || null, id);
+      else db.prepare('UPDATE users SET banned_at = NULL, ban_reason = NULL WHERE id = ?').run(id);
+      return Astro.redirect(`/admin/users?notice=${action}ned${q ? `&q=${encodeURIComponent(q)}` : ''}`, 303);
+    }
+  } else if (!target || !isRole(role)) error = 'That change could not be made.';
   else if (target.role === 'admin' && role !== 'admin' && admins <= 1) error = 'There must always be at least one administrator.';
   else {
     db.prepare('UPDATE users SET role = ? WHERE id = ?').run(role, id);
+    if (role === 'admin') db.prepare('UPDATE users SET banned_at = NULL, ban_reason = NULL WHERE id = ?').run(id); // admins can't be banned
     return Astro.redirect('/admin/users?notice=saved', 303);
   }
   Astro.response.status = 400;
 }
 
-const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
+const notice = { saved: 'Role updated.', banned: 'Account banned. It can still sign in but can’t submit requests.', unbanned: 'Ban lifted.' }[Astro.url.searchParams.get('notice') ?? ''];
 const users = accountsEnabled
   ? (getDb()!
       .prepare(
-        `SELECT u.id, u.name, u.email, u.role, u.created_at, (SELECT COUNT(*) FROM requests r WHERE r.user_id = u.id) AS requests
+        `SELECT u.id, u.name, u.email, u.role, u.created_at, u.banned_at, u.ban_reason, (SELECT COUNT(*) FROM requests r WHERE r.user_id = u.id) AS requests
          FROM users u ${q ? 'WHERE u.name LIKE ? OR u.email LIKE ?' : ''} ORDER BY u.role = 'user', u.created_at DESC LIMIT 500`
       )
-      .all(...(q ? [`%${q}%`, `%${q}%`] : [])) as { id: number; name: string; email: string; role: string; created_at: string; requests: number }[])
+      .all(...(q ? [`%${q}%`, `%${q}%`] : [])) as { id: number; name: string; email: string; role: string; created_at: string; banned_at: string | null; ban_reason: string | null; requests: number }[])
   : [];
 ---
-<AccountLayout title="Users & roles" lead="Assign account tiers. Staff roles route requests to that team's inbox; administrators see everything.">
-  {Astro.url.searchParams.get('notice') === 'saved' && <Alert tone="ok"><p>Role updated.</p></Alert>}
+<AccountLayout title="Users & roles" lead="Assign account tiers and manage bans. Staff roles route requests to that team's inbox; administrators see everything. Banned accounts can still sign in but can't submit requests, applications or replies.">
+  {notice && <Alert tone="ok"><p>{notice}</p></Alert>}
   {error && <Alert><p>{error}</p></Alert>}
   <div class="panel">
     <form method="get" class="search" role="search">
@@ -50,13 +62,15 @@ const users = accountsEnabled
     </form>
     <div class="table-scroll">
       <table class="data">
-        <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Joined</th><th scope="col">Requests</th><th scope="col">Role</th></tr></thead>
+        <thead><tr><th scope="col">User</th><th scope="col">Joined</th><th scope="col">Requests</th><th scope="col">Role</th><th scope="col">Access</th></tr></thead>
         <tbody>
           {users.map((u) => (
             <tr>
-              <td>{u.name}{u.id === user?.id && <span class="muted small"> (you)</span>}</td>
-              <td>{u.email}</td>
-              <td class="nowrap muted">{formatDateTime(u.created_at)}</td>
+              <td class="who">
+                <span class="who__name">{u.name}{u.id === user?.id && <span class="muted small"> (you)</span>}{u.banned_at && <> <span class="pill pill--danger">Banned</span></>}</span>
+                <span class="muted small">{u.email}</span>
+              </td>
+              <td class="nowrap muted">{formatDay(u.created_at)}</td>
               <td>{u.requests}</td>
               <td>
                 <form method="post" class="role-form">
@@ -67,6 +81,24 @@ const users = accountsEnabled
                   </select>
                   <button class="btn btn--secondary" type="submit">Save</button>
                 </form>
+              </td>
+              <td>
+                {u.banned_at ? (
+                  <form method="post" class="ban-form">
+                    <input type="hidden" name="id" value={u.id} />
+                    <input type="hidden" name="action" value="unban" />
+                    <span class="small muted ban-info">Since {formatDateTime(u.banned_at)}{u.ban_reason && <>: {u.ban_reason}</>}</span>
+                    <button class="btn btn--secondary" type="submit">Unban<span class="visually-hidden"> {u.name}</span></button>
+                  </form>
+                ) : u.role !== 'admin' && u.id !== user?.id ? (
+                  <form method="post" class="ban-form">
+                    <input type="hidden" name="id" value={u.id} />
+                    <input type="hidden" name="action" value="ban" />
+                    <label class="visually-hidden" for={`reason-${u.id}`}>Reason for banning {u.name} (optional)</label>
+                    <input class="input" id={`reason-${u.id}`} name="reason" maxlength="300" placeholder="Reason" />
+                    <button class="btn btn--danger" type="submit">Ban<span class="visually-hidden"> {u.name}</span></button>
+                  </form>
+                ) : <span class="muted small">—</span>}
               </td>
             </tr>
           ))}
@@ -79,6 +111,13 @@ const users = accountsEnabled
 <style>
   .search { display: flex; gap: var(--s-3); margin-bottom: var(--s-5); max-width: 32rem; }
   .role-form { display: flex; gap: var(--s-2); align-items: center; }
-  .role-form .select { width: auto; min-height: 38px; padding-block: 0.3rem; }
+  .role-form .select { width: 10rem; min-height: 38px; padding-block: 0.3rem; }
   .role-form .btn { min-height: 38px; padding-block: 0.3rem; }
+  .who { min-width: 12rem; }
+  .who > span { display: block; }
+  .who__name { font-weight: 500; }
+  .ban-form { display: grid; gap: var(--s-2); width: 8rem; }
+  .ban-form .input { width: 100%; }
+  .ban-form .input, .ban-form .btn { min-height: 34px; padding-block: 0.25rem; font-size: var(--fs-sm); }
+  .ban-form .btn { justify-self: start; }
 </style>

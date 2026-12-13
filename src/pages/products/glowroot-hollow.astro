@@ -2,6 +2,7 @@
 import ProductLayout from '../../layouts/ProductLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { glowrootRobloxUrl } from '../../data/products';
+import { requestLink } from '../../data/site';
 import { patchNotes, devAnnouncements } from '../../data/glowroot';
 import { formatDate } from '../../lib/format';
 
@@ -153,7 +154,7 @@ const mechanics = [
       <div class="card card--flat">
         <span class="icon-tile"><Icon name="users" /></span>
         <h2 class="gr-h3">Community</h2>
-        <p>Player feedback is central to the beta. Share bug reports and ideas with the team through our <a href="/contact?topic=support&product=glowroot-hollow">product support form</a>.</p>
+        <p>Player feedback is central to the beta. Share bug reports and ideas with the team through our <a href={requestLink('support', 'glowroot-hollow')}>product support form</a>.</p>
         <p class="small muted">Glowroot Hollow is played on Roblox and is subject to Roblox's own Terms of Use and community standards, including its rules for younger players.</p>
       </div>
     </div>

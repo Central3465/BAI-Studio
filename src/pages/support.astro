@@ -5,13 +5,13 @@ import Icon from '../components/Icon.astro';
 import Notice from '../components/Notice.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { products } from '../data/products';
-import { site } from '../data/site';
+import { site, requestLink } from '../data/site';
 
 const ways = [
   { icon: 'code', title: 'Contribute code', text: 'Fix a bug or build a feature in one of our open-source projects. Fork the repository, make your change and open a pull request.', href: '#open-source', cta: 'Open-source projects' },
   { icon: 'bug', title: 'Report bugs', text: 'Clear, reproducible bug reports are one of the most valuable contributions you can make. Tell us what happened and what you expected.', href: '#feedback', cta: 'How to report' },
   { icon: 'book', title: 'Improve documentation', text: 'Better setup guides, clearer explanations and corrected examples help everyone who comes after you.', href: '#open-source', cta: 'Find the docs' },
-  { icon: 'message', title: 'Share feedback', text: 'Ideas, feature requests and honest feedback about what isn’t working help us decide what to build next.', href: '/contact?topic=support', cta: 'Send feedback' },
+  { icon: 'message', title: 'Share feedback', text: 'Ideas, feature requests and honest feedback about what isn’t working help us decide what to build next.', href: requestLink('support'), cta: 'Send feedback' },
   { icon: 'star', title: 'Spread the word', text: 'Star our repositories, recommend our products and share them with communities who would find them useful.', href: site.social.github, cta: 'BAI Studio on GitHub' },
   { icon: 'users', title: 'Help the community', text: 'Answer questions, welcome new contributors and help keep our communities friendly and constructive.', href: '#products', cta: 'Our communities' },
 ];
@@ -105,7 +105,7 @@ const productSupport: Record<string, { how: string; link?: { label: string; href
       <div>
         <p class="eyebrow">Bug reports & feedback</p>
         <h2>Writing a useful bug report</h2>
-        <p class="muted">For open-source projects, use GitHub issues. For Travelut and Glowroot Hollow, use our <a href="/contact?topic=support">product support form</a>.</p>
+        <p class="muted">For open-source projects, use GitHub issues. For Travelut and Glowroot Hollow, use our <a href={requestLink('support')}>product support form</a>.</p>
       </div>
       <ol class="report" role="list">
         <li><strong>What happened.</strong> Describe the problem in a sentence or two.</li>

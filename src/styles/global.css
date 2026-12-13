@@ -472,7 +472,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: var(--s-7) 0; }
   border-radius: var(--radius-lg);
   background: var(--paper);
 }
-.empty-state svg { width: 28px; height: 28px; color: var(--ink-500); margin-bottom: var(--s-2); }
+.empty-state > svg { width: 28px; height: 28px; color: var(--ink-500); margin-bottom: var(--s-2); }
 .empty-state h3 { margin: 0; font-size: var(--fs-base); }
 .empty-state p { margin: 0; max-width: 36rem; color: var(--text-muted); font-size: var(--fs-sm); }
 .empty-state .btn-row { margin-top: var(--s-4); justify-content: center; }

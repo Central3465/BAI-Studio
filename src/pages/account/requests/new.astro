@@ -5,6 +5,7 @@ import Notice from '../../../components/Notice.astro';
 import { createRequest } from '../../../server/requests';
 import { CATEGORIES, PRODUCTS, TEAM_LABELS, isCategory, isProduct, teamFor } from '../../../server/roles';
 import { field, type Errors } from '../../../server/forms';
+import { readCv, CV_ACCEPT, type Attachment } from '../../../server/attachments';
 export const prerender = false;
 
 const { accountsEnabled, user } = Astro.locals;
@@ -17,7 +18,7 @@ let subject = '';
 let body = '';
 const errors: Errors = {};
 
-if (accountsEnabled && user && Astro.request.method === 'POST') {
+if (accountsEnabled && user && !user.banned && Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   category = field(form, 'category', 20);
   product = field(form, 'product', 30);
@@ -27,8 +28,14 @@ if (accountsEnabled && user && Astro.request.method === 'POST') {
   if (category === 'support' && !isProduct(product)) errors.product = 'Choose the product you need help with.';
   if (!subject) errors.subject = 'Add a short subject.';
   if (body.length < 10) errors.body = 'Please describe your request (at least 10 characters).';
+  let cv: Attachment | undefined;
+  if (category === 'careers') {
+    const res = await readCv(form);
+    if ('error' in res) errors.cv = res.error;
+    else cv = res;
+  }
   if (!Object.keys(errors).length && isCategory(category)) {
-    const id = createRequest(user, { category, product: category === 'support' ? product : null, subject, body });
+    const id = createRequest(user, { category, product: category === 'support' ? product : null, subject, body }, cv);
     return Astro.redirect(`/account/requests/${id}?notice=created`, 303);
   }
   Astro.response.status = 400;
@@ -39,9 +46,13 @@ const routing = Object.fromEntries(
 );
 ---
 <AccountLayout title="New request" lead="Your request goes straight to the right team. Replies appear in your account — we don't send emails.">
+  {user?.banned ? (
+    <div class="panel"><p>Your account has been restricted, so you can’t submit new requests. You can still view your existing requests from your <a href="/account">dashboard</a>.</p></div>
+  ) : (
+  <>
   {Object.keys(errors).length > 0 && <Alert><p>Please correct the highlighted fields.</p></Alert>}
   <div class="panel">
-    <form method="post" class="form-stack" data-request-form data-routing={JSON.stringify(routing)} data-teams={JSON.stringify(Object.fromEntries(Object.keys(PRODUCTS).map((k) => [k, TEAM_LABELS[k]])))}>
+    <form method="post" enctype="multipart/form-data" class="form-stack" data-request-form data-routing={JSON.stringify(routing)} data-teams={JSON.stringify(Object.fromEntries(Object.keys(PRODUCTS).map((k) => [k, TEAM_LABELS[k]])))}>
       <div class="form-row">
         <div class="field" {...invalid('category')}>
           <label for="category">Type of request</label>
@@ -71,12 +82,20 @@ const routing = Object.fromEntries(
         <p class="hint" id="body-hint">Don’t include passwords or payment card details.</p>
         <p class="error">{errors.body}</p>
       </div>
+      <div class="field" {...invalid('cv')} data-cv hidden={category !== 'careers'}>
+        <label for="cv">Your CV</label>
+        <input class="input file" id="cv" name="cv" type="file" accept={CV_ACCEPT} required={category === 'careers'} aria-describedby="cv-hint" />
+        <p class="hint" id="cv-hint">Required for careers requests and speculative applications. PDF or Word document, up to 5 MB.</p>
+        <p class="error">{errors.cv}</p>
+      </div>
       <div><button class="btn" type="submit">Submit request</button></div>
     </form>
   </div>
   <div style="margin-top: var(--s-5)">
     <Notice><p>For a privacy request (for example, access to or deletion of your data), choose <strong>Privacy & data protection</strong>. We’ll respond within one month.</p></Notice>
   </div>
+  </>
+  )}
 </AccountLayout>
 
 <script>
@@ -88,8 +107,12 @@ const routing = Object.fromEntries(
     const prod = form.querySelector<HTMLSelectElement>('#product')!;
     const wrap = form.querySelector<HTMLElement>('[data-product]')!;
     const hint = form.querySelector<HTMLElement>('[data-routing]')!;
+    const cvWrap = form.querySelector<HTMLElement>('[data-cv]')!;
+    const cv = form.querySelector<HTMLInputElement>('#cv')!;
     const sync = () => {
       wrap.hidden = cat.value !== 'support';
+      cvWrap.hidden = cat.value !== 'careers';
+      cv.required = cat.value === 'careers';
       hint.textContent = 'Handled by: ' + (cat.value === 'support' && prod.value ? teams[prod.value] : routing[cat.value]);
     };
     cat.addEventListener('change', sync);

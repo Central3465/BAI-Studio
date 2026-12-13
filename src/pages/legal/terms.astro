@@ -1,6 +1,6 @@
 ---
 import LegalLayout from '../../layouts/LegalLayout.astro';
-import { site } from '../../data/site';
+import { site, requestLink } from '../../data/site';
 ---
 <LegalLayout title="Terms and conditions" lead="The terms that apply to your use of the bai.studio website.">
   <h2>1. About these terms</h2>
@@ -37,5 +37,5 @@ import { site } from '../../data/site';
   <p>These terms are governed by the laws of England and Wales. The courts of England and Wales have jurisdiction, although if you live elsewhere in the UK you may also bring proceedings in your local courts.</p>
 
   <h2>10. Contact</h2>
-  <p>Questions about these terms can be sent to <a href={`mailto:${site.contact.legal}`}>{site.contact.legal}</a>.</p>
+  <p>Questions about these terms can be sent through a <a href={requestLink('legal')}>legal request</a>.</p>
 </LegalLayout>

@@ -5,6 +5,7 @@ import { getPosting, isPostingOpen, lines } from '../../../server/content';
 import { createRequest } from '../../../server/requests';
 import { getDb } from '../../../server/db';
 import { field, type Errors } from '../../../server/forms';
+import { readCv, CV_ACCEPT } from '../../../server/attachments';
 import { formatDate } from '../../../lib/format';
 export const prerender = false;
 
@@ -23,15 +24,17 @@ const existing = posting && user
 const errors: Errors = {};
 let statement = '';
 let link = '';
-if (posting && user && open && !existing && Astro.request.method === 'POST') {
+if (posting && user && open && !existing && !user.banned && Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   statement = field(form, 'statement', 10000);
   link = field(form, 'link', 500);
   if (statement.length < 50) errors.statement = 'Tell us a little more (at least 50 characters).';
   if (link && !/^https:\/\/\S+$/.test(link)) errors.link = 'Enter a full https:// link, or leave this blank.';
-  if (!Object.keys(errors).length) {
-    const body = link ? `${statement}\n\nCV / portfolio: ${link}` : statement;
-    createRequest(user, { category: 'careers', subject: `Application: ${posting.title}`, body, postingId: posting.id });
+  const cv = await readCv(form);
+  if ('error' in cv) errors.cv = cv.error;
+  if (!Object.keys(errors).length && !('error' in cv)) {
+    const body = link ? `${statement}\n\nPortfolio: ${link}` : statement;
+    createRequest(user, { category: 'careers', subject: `Application: ${posting.title}`, body, postingId: posting.id }, cv);
     return Astro.redirect('/account?notice=application-sent', 303);
   }
   Astro.response.status = 400;
@@ -50,12 +53,14 @@ const invalid = (k: string) => (errors[k] ? { 'data-invalid': '' } : {});
         </div>
       </div>
 
-      {existing ? (
+      {user?.banned ? (
+        <div class="panel"><p>Your account has been restricted, so you can’t submit applications.</p></div>
+      ) : existing ? (
         <div class="panel"><p>You’ve already applied for this role. <a href={`/account/requests/${existing.id}`}>View your application</a>.</p></div>
       ) : !open ? (
         <div class="panel"><p>This role is no longer accepting applications. <a href="/careers">See current opportunities</a>.</p></div>
       ) : (
-        <form method="post" class="panel form-stack" aria-labelledby="apply-h">
+        <form method="post" enctype="multipart/form-data" class="panel form-stack" aria-labelledby="apply-h">
           <h2 id="apply-h" class="h3">Your application</h2>
           {Object.keys(errors).length > 0 && <Alert><p>Please correct the highlighted fields.</p></Alert>}
           <div class="field" {...invalid('statement')}>
@@ -63,10 +68,16 @@ const invalid = (k: string) => (errors[k] ? { 'data-invalid': '' } : {});
             <textarea class="textarea" id="statement" name="statement" rows="10" required>{statement}</textarea>
             <p class="error">{errors.statement}</p>
           </div>
+          <div class="field" {...invalid('cv')}>
+            <label for="cv">Your CV</label>
+            <input class="input file" id="cv" name="cv" type="file" accept={CV_ACCEPT} required aria-describedby="cv-hint" />
+            <p class="hint" id="cv-hint">PDF or Word document, up to 5 MB.</p>
+            <p class="error">{errors.cv}</p>
+          </div>
           <div class="field" {...invalid('link')}>
-            <label for="link">Link to your CV or portfolio <span class="hint">(optional)</span></label>
+            <label for="link">Portfolio or profile link <span class="hint">(optional)</span></label>
             <input class="input" id="link" name="link" type="url" inputmode="url" placeholder="https://" value={link} />
-            <p class="hint">For example a shared document, LinkedIn or GitHub profile. We don’t accept file uploads.</p>
+            <p class="hint">For example a LinkedIn or GitHub profile.</p>
             <p class="error">{errors.link}</p>
           </div>
           <p class="small muted">We use your application only to assess it. See our <a href="/legal/privacy#recruitment">privacy policy</a>.</p>

@@ -1,7 +1,7 @@
 ---
 import LegalLayout from '../../layouts/LegalLayout.astro';
 import Notice from '../../components/Notice.astro';
-import { site } from '../../data/site';
+import { requestLink } from '../../data/site';
 ---
 <LegalLayout title="Open-source licensing" lead="How BAI Studio publishes open-source software, what our licences require, and how we use third-party open-source components.">
   <h2>Our approach</h2>
@@ -26,7 +26,7 @@ import { site } from '../../data/site';
     <li><strong>File-level scope.</strong> Copyleft obligations apply to files derived from Headway. They are not intended to extend unnecessarily to separate, unrelated software that is combined or distributed with it.</li>
   </ul>
   <Notice>
-    <p>If you’re unsure whether your use of Headway triggers these obligations, open a discussion in the repository or email <a href={`mailto:${site.contact.legal}`}>{site.contact.legal}</a> before you deploy.</p>
+    <p>If you’re unsure whether your use of Headway triggers these obligations, open a discussion in the repository or <a href={requestLink('legal')}>submit a legal request</a> before you deploy.</p>
   </Notice>
 
   <h2>Contributions</h2>
@@ -41,5 +41,5 @@ import { site } from '../../data/site';
   <p>Each product maintains its own notices for the third-party components it uses.</p>
 
   <h2>Reporting a licence concern</h2>
-  <p>If you believe we are not meeting the terms of an open-source licence, please tell us at <a href={`mailto:${site.contact.legal}`}>{site.contact.legal}</a> and we will look into it promptly.</p>
+  <p>If you believe we are not meeting the terms of an open-source licence, please <a href={requestLink('legal')}>submit a legal request</a> and we will look into it promptly.</p>
 </LegalLayout>

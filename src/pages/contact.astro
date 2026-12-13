@@ -3,21 +3,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Icon from '../components/Icon.astro';
 import Notice from '../components/Notice.astro';
-import { site } from '../data/site';
-import { products } from '../data/products';
+import { site, requestLink, type RequestCategory } from '../data/site';
 
-const channels = [
-  { id: 'general', icon: 'message', title: 'General enquiries', text: 'Questions about BAI Studio, press and anything else.', email: site.contact.general },
-  { id: 'business', icon: 'handshake', title: 'Business enquiries', text: 'Partnerships, data collaborations and commercial opportunities.', email: site.contact.business },
-  { id: 'support', icon: 'bug', title: 'Product support', text: 'Help with Travelut, Headway, JamTime or Glowroot Hollow.', email: site.contact.support },
-  { id: 'careers', icon: 'briefcase', title: 'Careers', text: 'Applications, internships, volunteering and recruitment questions.', email: site.contact.careers },
+const channels: { id: RequestCategory; icon: string; title: string; text: string; cta: string }[] = [
+  { id: 'general', icon: 'message', title: 'General enquiries', text: 'Questions about BAI Studio, press and anything else.', cta: 'Ask a question' },
+  { id: 'business', icon: 'handshake', title: 'Business enquiries', text: 'Partnerships, data collaborations and commercial opportunities.', cta: 'Start a conversation' },
+  { id: 'support', icon: 'bug', title: 'Product support', text: 'Help with Travelut, Headway, JamTime or Glowroot Hollow.', cta: 'Get support' },
+  { id: 'careers', icon: 'briefcase', title: 'Careers', text: 'Applications, internships, volunteering and recruitment questions.', cta: 'Contact careers' },
 ];
 ---
 <BaseLayout title="Contact" description="Contact BAI Studio for general enquiries, business enquiries, product support and careers.">
   <PageHeader
     eyebrow="Contact"
     title="Get in touch"
-    lead="Choose the topic that best fits your message and we'll make sure it reaches the right team."
+    lead="Submit a request online and it goes straight to the right team. You can follow every reply in your account."
     crumbs={[{ label: 'Contact' }]}
   />
 
@@ -29,7 +28,7 @@ const channels = [
             <span class="icon-tile"><Icon name={c.icon} /></span>
             <h2 class="channel__title">{c.title}</h2>
             <p>{c.text}</p>
-            <div class="card__foot"><a href={`mailto:${c.email}`} class="channel__mail">{c.email}</a></div>
+            <div class="card__foot"><a href={requestLink(c.id)} class="link-arrow">{c.cta} <Icon name="arrow-right" size={16} /></a></div>
           </div>
         ))}
       </div>
@@ -39,19 +38,15 @@ const channels = [
   <section class="section section--subtle" aria-labelledby="form-title">
     <div class="container split">
       <div>
-        <p class="eyebrow">Send a message</p>
-        <h2 id="form-title">Write to us</h2>
-        <p class="muted">This form prepares an email in your own email app, addressed to the right team. Nothing is sent or stored by this website.</p>
-        <div class="online" data-online hidden>
-          <p><strong>Prefer to track your request online?</strong> Submit it through your account and follow each team’s replies there.</p>
-          <a href="/account/requests/new" class="btn">Submit a request online</a>
-        </div>
+        <p class="eyebrow">Online requests</p>
+        <h2 id="form-title">How it works</h2>
+        <p class="muted">We handle every enquiry through our online request form rather than by email, so it reaches the right team and the whole conversation stays in one place.</p>
         <div class="stack side">
           <Notice>
             <p><strong>Open-source projects:</strong> for Headway and JamTime bugs and feature requests, GitHub issues are the fastest route — see <a href="/support#open-source">Support us</a>.</p>
           </Notice>
           <Notice>
-            <p><strong>Privacy requests:</strong> to exercise your data protection rights, email <a href={`mailto:${site.contact.privacy}`}>{site.contact.privacy}</a>. See <a href="/legal/data-protection">Data protection</a>.</p>
+            <p><strong>Privacy requests:</strong> to exercise your data protection rights, <a href={requestLink('privacy')}>submit a privacy request</a>. See <a href="/legal/data-protection">Data protection</a>.</p>
           </Notice>
           <Notice>
             <p><strong>Magic Interactive</strong> is a separate company. We can’t respond to enquiries on its behalf.</p>
@@ -60,61 +55,15 @@ const channels = [
       </div>
 
       <div class="card form-card">
-        <form class="form" novalidate data-contact-form>
-          <div class="field" data-field="topic">
-            <label for="c-topic">Topic</label>
-            <select class="select" id="c-topic" name="topic" required>
-              {channels.map((c) => <option value={c.id} data-email={c.email}>{c.title}</option>)}
-            </select>
-          </div>
-          <div class="field" data-field="product" data-product-field hidden>
-            <label for="c-product">Product <span class="hint">(optional)</span></label>
-            <select class="select" id="c-product" name="product">
-              <option value="">Select a product</option>
-              {products.map((p) => <option value={p.slug}>{p.name}</option>)}
-            </select>
-          </div>
-          <div class="form__row">
-            <div class="field" data-field="name">
-              <label for="c-name">Your name</label>
-              <input class="input" id="c-name" name="name" type="text" autocomplete="name" required aria-describedby="c-name-error" />
-              <p class="error" id="c-name-error">Please enter your name.</p>
-            </div>
-            <div class="field" data-field="org">
-              <label for="c-org">Organisation <span class="hint">(optional)</span></label>
-              <input class="input" id="c-org" name="org" type="text" autocomplete="organization" />
-            </div>
-          </div>
-          <div class="field" data-field="subject">
-            <label for="c-subject">Subject</label>
-            <input class="input" id="c-subject" name="subject" type="text" required aria-describedby="c-subject-error" />
-            <p class="error" id="c-subject-error">Please add a short subject.</p>
-          </div>
-          <div class="field" data-field="message">
-            <label for="c-message">Message</label>
-            <textarea class="textarea" id="c-message" name="message" required minlength="10" aria-describedby="c-message-hint c-message-error"></textarea>
-            <p class="hint" id="c-message-hint">Please don’t include passwords, payment details or other sensitive information.</p>
-            <p class="error" id="c-message-error">Please write a message of at least 10 characters.</p>
-          </div>
-
-          <div class="form__error" role="alert" hidden data-form-error>
-            <Icon name="alert" size={18} />
-            <p>Please correct the highlighted fields and try again.</p>
-          </div>
-
-          <div class="form__actions">
-            <button class="btn" type="submit"><Icon name="mail" size={16} /> Open in email app</button>
-            <span class="small muted">Sends to <strong data-recipient>{channels[0].email}</strong></span>
-          </div>
-
-          <div class="form__success" role="status" hidden data-form-success>
-            <Icon name="check" size={18} />
-            <div>
-              <p><strong>Your email is ready.</strong> Your email app should have opened with your message. Review it and press send.</p>
-              <p class="small">Nothing happened? Copy your message and send it to <a data-recipient-link href={`mailto:${channels[0].email}`}>{channels[0].email}</a>.</p>
-            </div>
-          </div>
-        </form>
+        <ol class="how" role="list">
+          <li><span class="mono">01</span><div><h3>Sign in or create an account</h3><p>It takes a minute and lets you follow your request.</p></div></li>
+          <li><span class="mono">02</span><div><h3>Choose the type of request</h3><p>Support requests go to the product’s own team; privacy and legal requests to those teams.</p></div></li>
+          <li><span class="mono">03</span><div><h3>Follow the replies</h3><p>Replies appear in your account dashboard, where you can respond. We don’t send emails.</p></div></li>
+        </ol>
+        <div class="btn-row">
+          <a href="/account/requests/new" class="btn">Submit a request</a>
+          <a href="/account" class="btn btn--secondary">View my requests</a>
+        </div>
       </div>
     </div>
   </section>
@@ -136,89 +85,12 @@ const channels = [
 
 <style>
   .channel__title { font-size: var(--fs-md); margin-bottom: var(--s-2); }
-  .channel__mail { font-size: var(--fs-sm); font-weight: 500; word-break: break-all; }
   .side { margin-top: var(--s-6); }
-  .online { margin-top: var(--s-6); padding: var(--s-5); border: 1px solid var(--brand-line); background: var(--brand-tint); border-radius: var(--radius-lg); }
-  .online p { font-size: var(--fs-sm); margin-bottom: var(--s-4); }
   .form-card { padding: var(--s-7); box-shadow: var(--shadow-sm); }
   @media (max-width: 600px) { .form-card { padding: var(--s-5); } }
-  .form { display: grid; gap: var(--s-5); }
-  .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); }
-  @media (max-width: 600px) { .form__row { grid-template-columns: 1fr; } }
-  .form__actions { display: flex; align-items: center; gap: var(--s-4); flex-wrap: wrap; }
-  .form__error, .form__success { display: flex; gap: var(--s-3); padding: var(--s-4); border-radius: var(--radius); font-size: var(--fs-sm); }
-  .form__error[hidden], .form__success[hidden] { display: none; }
-  .form__error { background: var(--danger-tint); color: var(--danger); border: 1px solid var(--danger-line); }
-  .form__success { background: var(--ok-tint); color: var(--ok-text); border: 1px solid var(--ok-line); }
-  .form__error p, .form__success p { margin: 0; }
-  .form__success p + p { margin-top: var(--s-1); }
-  .form__error :global(svg), .form__success :global(svg) { flex: none; margin-top: 2px; }
-  .field[hidden] { display: none; }
+  .how { list-style: none; margin: 0 0 var(--s-6); padding: 0; display: grid; gap: var(--s-5); }
+  .how li { display: flex; gap: var(--s-4); margin: 0; }
+  .how .mono { color: var(--brand); font-size: var(--fs-sm); padding-top: 0.15rem; }
+  .how h3 { font-size: var(--fs-base); margin: 0 0 var(--s-1); }
+  .how p { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
 </style>
-
-<script>
-  import { getSession } from '../scripts/api';
-  getSession().then((res) => {
-    if (res.status === 'ok' && res.data.enabled) document.querySelector<HTMLElement>('[data-online]')!.hidden = false;
-  });
-
-  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
-  if (form) {
-    const topic = form.querySelector<HTMLSelectElement>('#c-topic')!;
-    const product = form.querySelector<HTMLSelectElement>('#c-product')!;
-    const productField = form.querySelector<HTMLElement>('[data-product-field]')!;
-    const recipient = form.querySelector<HTMLElement>('[data-recipient]')!;
-    const recipientLink = form.querySelector<HTMLAnchorElement>('[data-recipient-link]')!;
-    const errorBox = form.querySelector<HTMLElement>('[data-form-error]')!;
-    const successBox = form.querySelector<HTMLElement>('[data-form-success]')!;
-
-    const email = () => topic.selectedOptions[0]?.dataset.email ?? '';
-    const sync = () => {
-      recipient.textContent = email();
-      recipientLink.textContent = email();
-      recipientLink.href = `mailto:${email()}`;
-      productField.hidden = topic.value !== 'support';
-    };
-
-    // Pre-select from query string, e.g. /contact?topic=support&product=headway
-    const params = new URLSearchParams(location.search);
-    const qTopic = params.get('topic');
-    const qProduct = params.get('product');
-    if (qTopic && [...topic.options].some((o) => o.value === qTopic)) topic.value = qTopic;
-    if (qProduct && [...product.options].some((o) => o.value === qProduct)) product.value = qProduct;
-    sync();
-    topic.addEventListener('change', sync);
-
-    const validate = (el: HTMLInputElement | HTMLTextAreaElement) => {
-      const field = el.closest<HTMLElement>('.field')!;
-      const ok = el.value.trim().length >= (el.minLength > 0 ? el.minLength : 1);
-      field.toggleAttribute('data-invalid', !ok);
-      el.setAttribute('aria-invalid', String(!ok));
-      return ok;
-    };
-    const required = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[required], textarea[required]')];
-    required.forEach((el) => el.addEventListener('blur', () => el.value && validate(el)));
-    required.forEach((el) => el.addEventListener('input', () => el.closest('.field')!.hasAttribute('data-invalid') && validate(el)));
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      successBox.hidden = true;
-      const results = required.map(validate);
-      if (results.includes(false)) {
-        errorBox.hidden = false;
-        required[results.indexOf(false)].focus();
-        return;
-      }
-      errorBox.hidden = true;
-      const fd = new FormData(form);
-      const productName = product.value ? product.selectedOptions[0].text : '';
-      const subject = `${productName ? `[${productName}] ` : ''}${fd.get('subject')}`;
-      const lines = [String(fd.get('message')), '', '—', `Name: ${fd.get('name')}`];
-      if (fd.get('org')) lines.push(`Organisation: ${fd.get('org')}`);
-      lines.push(`Topic: ${topic.selectedOptions[0].text}`);
-      const body = lines.join('\n');
-      window.location.href = `mailto:${email()}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      successBox.hidden = false;
-    });
-  }
-</script>

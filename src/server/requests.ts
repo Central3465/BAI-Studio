@@ -1,6 +1,7 @@
 import { getDb, tx } from './db';
 import type { SessionUser } from './auth';
 import { teamFor, type Category, type Status } from './roles';
+import type { Attachment } from './attachments';
 
 export type RequestRow = {
   id: number;
@@ -32,8 +33,10 @@ const now = () => new Date().toISOString();
 
 export function createRequest(
   user: SessionUser,
-  input: { category: Category; product?: string | null; subject: string; body: string; postingId?: number | null }
+  input: { category: Category; product?: string | null; subject: string; body: string; postingId?: number | null },
+  attachment?: Attachment
 ): number {
+  if (user.banned) throw new Error('Banned accounts cannot submit requests.');
   const db = getDb()!;
   return tx(db, () => {
     const t = now();
@@ -44,6 +47,10 @@ export function createRequest(
       .run(user.id, input.category, input.product ?? null, teamFor(input.category, input.product), input.subject, input.postingId ?? null, t, t);
     const id = Number(res.lastInsertRowid);
     db.prepare('INSERT INTO messages (request_id, author_id, from_staff, body, created_at) VALUES (?, ?, 0, ?, ?)').run(id, user.id, input.body, t);
+    if (attachment) {
+      db.prepare('INSERT INTO attachments (request_id, kind, filename, mime, size, data, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .run(id, 'cv', attachment.filename, attachment.mime, attachment.data.length, attachment.data, t);
+    }
     return id;
   });
 }
@@ -95,6 +102,7 @@ export function getMessages(requestId: number): MessageRow[] {
 
 /** Add a reply. Staff replies may set a status; requester replies reopen the request. */
 export function addReply(user: SessionUser, r: RequestRow, body: string, asStaff: boolean, status?: Status) {
+  if (user.banned && !asStaff) throw new Error('Banned accounts cannot reply to requests.');
   const db = getDb()!;
   tx(db, () => {
     const t = now();

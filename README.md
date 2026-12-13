@@ -36,7 +36,13 @@ Roles: `user`, `admin`, `legal`, `privacy`, `careers`, and one team per product
 general/business → admin, support → the chosen product's team, privacy → privacy,
 legal → legal, careers (applications) → careers. Staff see and reply to their team's
 inbox at `/staff`; admins see everything and can manage news posts and career postings
-under `/admin`. No emails are sent — replies appear only in the account dashboard.
+under `/admin`. No emails are sent — replies appear only in the account dashboard, and the
+site's contact routes all point to the online request form.
+
+Applications (and speculative careers requests) require a CV upload: PDF, DOC or DOCX up to
+5 MB, checked by file signature and stored in the database. Admins can ban accounts from
+**Users & roles**; banned accounts can still sign in and read their requests but can't submit
+requests, applications or replies. Administrators can't be banned.
 
 ## Structure
 

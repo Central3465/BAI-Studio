@@ -1,6 +1,6 @@
 ---
 import LegalLayout from '../../layouts/LegalLayout.astro';
-import { site, legalPages } from '../../data/site';
+import { site, legalPages, requestLink } from '../../data/site';
 ---
 <LegalLayout title="Legal information" lead="Corporate and regulatory information about BAI Studio, and links to the policies that apply to this website and our products.">
   <h2>Company details</h2>
@@ -8,8 +8,8 @@ import { site, legalPages } from '../../data/site';
     <tbody>
       <tr><th scope="row">Company name</th><td>{site.name}</td></tr>
       <tr><th scope="row">Country</th><td>{site.country}</td></tr>
-      <tr><th scope="row">General enquiries</th><td><a href={`mailto:${site.contact.general}`}>{site.contact.general}</a></td></tr>
-      <tr><th scope="row">Legal contact</th><td><a href={`mailto:${site.contact.legal}`}>{site.contact.legal}</a></td></tr>
+      <tr><th scope="row">General enquiries</th><td><a href={requestLink('general')}>Submit a general enquiry</a></td></tr>
+      <tr><th scope="row">Legal contact</th><td><a href={requestLink('legal')}>Submit a legal request</a></td></tr>
     </tbody>
   </table>
 

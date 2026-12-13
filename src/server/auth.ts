@@ -6,7 +6,7 @@ import { isStaff, type Role } from './roles';
 export const SESSION_COOKIE = 'bai_session';
 const SESSION_DAYS = 30;
 
-export type SessionUser = { id: number; email: string; name: string; role: Role; staff: boolean };
+export type SessionUser = { id: number; email: string; name: string; role: Role; staff: boolean; banned: boolean };
 
 // ---------- Passwords (scrypt, from node:crypto) ----------
 const N = 16384, R = 8, P = 1, KEYLEN = 64;
@@ -45,15 +45,15 @@ export function getSessionUser(token: string): SessionUser | null {
   if (!db) return null;
   const row = db
     .prepare(
-      `SELECT u.id, u.email, u.name, u.role, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ?`
+      `SELECT u.id, u.email, u.name, u.role, u.banned_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ?`
     )
-    .get(sha256(token)) as { id: number; email: string; name: string; role: Role; expires_at: string } | undefined;
+    .get(sha256(token)) as { id: number; email: string; name: string; role: Role; banned_at: string | null; expires_at: string } | undefined;
   if (!row) return null;
   if (new Date(row.expires_at) < new Date()) {
     db.prepare('DELETE FROM sessions WHERE id = ?').run(sha256(token));
     return null;
   }
-  return { id: row.id, email: row.email, name: row.name, role: row.role, staff: isStaff(row.role) };
+  return { id: row.id, email: row.email, name: row.name, role: row.role, staff: isStaff(row.role), banned: row.banned_at !== null };
 }
 
 export function destroySession(cookies: AstroCookies) {

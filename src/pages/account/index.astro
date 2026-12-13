@@ -70,12 +70,13 @@ const invalid = (k: string) => (errors[k] ? { 'data-invalid': '' } : {});
 ---
 <AccountLayout title={user ? `Hello, ${user.name.split(' ')[0]}` : 'Account'} lead="Your requests, applications and account settings.">
   {notice && <Alert tone="ok"><p>{notice}</p></Alert>}
+  {user?.banned && <Alert><p>Your account has been restricted by an administrator. You can still sign in and read your requests, but you can’t submit new requests, applications or replies.</p></Alert>}
   {needsReply > 0 && <Alert tone="ok"><p>{needsReply} {needsReply === 1 ? 'request is' : 'requests are'} waiting for your reply.</p></Alert>}
 
   <section class="panel" aria-labelledby="req-h">
     <div class="panel__head">
       <h2 id="req-h">My requests</h2>
-      <a href="/account/requests/new" class="btn">New request</a>
+      {!user?.banned && <a href="/account/requests/new" class="btn">New request</a>}
     </div>
     {others.length === 0 ? (
       <EmptyState icon="message" title="No requests yet" text="Questions, support issues, privacy or legal requests you submit will appear here with each team's replies." />
@@ -106,7 +107,7 @@ const invalid = (k: string) => (errors[k] ? { 'data-invalid': '' } : {});
     </div>
     {applications.length === 0 ? (
       <EmptyState icon="briefcase" title="No applications yet" text="Apply for an open role from the careers page, or send a speculative application.">
-        <a href="/account/requests/new?category=careers" class="btn btn--secondary">Speculative application</a>
+        {!user?.banned && <a href="/account/requests/new?category=careers" class="btn btn--secondary">Speculative application</a>}
       </EmptyState>
     ) : (
       <div class="table-scroll">

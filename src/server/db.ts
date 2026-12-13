@@ -94,6 +94,23 @@ const MIGRATIONS: string[] = [
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   `,
+  // v2 — account bans and file attachments (CVs)
+  `
+  ALTER TABLE users ADD COLUMN banned_at TEXT;
+  ALTER TABLE users ADD COLUMN ban_reason TEXT;
+
+  CREATE TABLE attachments (
+    id INTEGER PRIMARY KEY,
+    request_id INTEGER NOT NULL REFERENCES requests(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL DEFAULT 'cv',
+    filename TEXT NOT NULL,
+    mime TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    data BLOB NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX attachments_request ON attachments(request_id);
+  `,
 ];
 
 function migrate(d: DatabaseSync) {

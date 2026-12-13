@@ -4,14 +4,13 @@ import PageHeader from '../components/PageHeader.astro';
 import Icon from '../components/Icon.astro';
 import EmptyState from '../components/EmptyState.astro';
 import { vacancies, departments, employmentTypes } from '../data/careers';
-import { site } from '../data/site';
+import { requestLink } from '../data/site';
 import { formatDate } from '../lib/format';
 
 const open = vacancies.filter((v) => !v.closingDate || new Date(v.closingDate) >= new Date(new Date().toDateString()));
 const countBy = (key: 'department' | 'type', value: string) => open.filter((v) => v[key] === value).length;
 const usedDepartments = [...new Set(open.map((v) => v.department))];
 const early = open.filter((v) => v.type === 'Internship' || v.type === 'Volunteer');
-const careersMail = `mailto:${site.contact.careers}`;
 ---
 <BaseLayout title="Careers" description="Current opportunities at BAI Studio, including internships and volunteer roles, and how to apply.">
   <PageHeader
@@ -60,7 +59,7 @@ const careersMail = `mailto:${site.contact.careers}`;
 
       <div data-empty-state hidden={open.length > 0}>
         <EmptyState icon="briefcase" title="There are no current vacancies" text="We don't have any open roles right now. New opportunities — including internships and volunteer roles — will be listed here as soon as they're available. You're welcome to send a speculative application.">
-          <a class="btn" data-speculative href={`${careersMail}?subject=${encodeURIComponent('Speculative application')}`}><Icon name="mail" size={16} /> Send a speculative application</a>
+          <a class="btn" href={requestLink('careers')}>Send a speculative application</a>
           <a class="btn btn--secondary" href="#how-to-apply">How to apply</a>
         </EmptyState>
       </div>
@@ -110,7 +109,7 @@ const careersMail = `mailto:${site.contact.careers}`;
                     <div><h4>Responsibilities</h4><ul>{v.responsibilities.map((r) => <li>{r}</li>)}</ul></div>
                     <div><h4>What we're looking for</h4><ul>{v.requirements.map((r) => <li>{r}</li>)}</ul></div>
                   </div>
-                  <a class="btn" href={`${careersMail}?subject=${encodeURIComponent(`Application: ${v.title} (${v.id})`)}`}>Apply for this role</a>
+                  <a class="btn" href={requestLink('careers')}>Apply for this role</a>
                 </div>
               </details>
             </li>
@@ -154,9 +153,7 @@ const careersMail = `mailto:${site.contact.careers}`;
           opportunity will state clearly whether it is paid, its expected time commitment, and what support is provided.
         </p>
         <p>
-          You don't need to wait for a listing to get involved with our open-source projects: contributions to
-          <a href="/products/headway">Headway</a> and <a href="/products/jamtime">JamTime</a> are welcome at any time.
-          See <a href="/support">Support us</a> for how to start.
+          You don't need to wait for a listing to get involved with our open-source projects: contributions to <a href="/products/headway">Headway</a> and <a href="/products/jamtime">JamTime</a> are welcome at any time. See <a href="/support">Support us</a> for how to start.
         </p>
         {early.length === 0 && <p class="small muted"><Icon name="info" size={14} class="inline-icon" /> There are currently no internship or volunteer openings.</p>}
       </div>
@@ -169,12 +166,12 @@ const careersMail = `mailto:${site.contact.careers}`;
       <div class="section-head"><div><p class="eyebrow">Application process</p><h2>How to apply</h2></div></div>
       <ol class="steps" role="list">
         <li><span class="mono">01</span><h3>Choose a role</h3><p>Read the role description and check the closing date. If nothing fits, you can send a speculative application.</p></li>
-        <li><span class="mono">02</span><h3>Email your application</h3><p>Send your CV and a short note about why you're interested to <a href={careersMail}>{site.contact.careers}</a>, with the role title in the subject line.</p></li>
+        <li><span class="mono">02</span><h3>Apply online</h3><p>Sign in, choose <strong>Apply</strong> on the role and upload your CV with a short note about why you're interested. Speculative applications go through <a href={requestLink('careers')}>a careers request</a>.</p></li>
         <li><span class="mono">03</span><h3>Initial conversation</h3><p>If your experience is a good match, we'll invite you to an informal conversation with the hiring team.</p></li>
         <li><span class="mono">04</span><h3>Decision</h3><p>We aim to let every applicant know the outcome, whether or not they are successful.</p></li>
       </ol>
-      <p class="notice-online" data-accounts-note hidden>
-        <strong>Apply online:</strong> with an account you can apply directly from a job listing and follow your application’s progress in your <a href="/account">careers dashboard</a>.
+      <p class="notice-online">
+        <strong>Track your application:</strong> with an account you can apply directly from a job listing and follow your application’s progress in your <a href="/account">careers dashboard</a>.
       </p>
       <div class="apply-notes grid grid--2">
         <div class="card card--flat">
@@ -240,7 +237,7 @@ const careersMail = `mailto:${site.contact.careers}`;
 </style>
 
 <script>
-  import { getJson, getSession, esc, formatDate } from '../scripts/api';
+  import { getJson, esc, formatDate } from '../scripts/api';
 
   type Job = {
     id: string; title: string; department: string; team?: string; type: string; location: string;
@@ -352,12 +349,5 @@ const careersMail = `mailto:${site.contact.careers}`;
       refresh();
     });
 
-    // With accounts available, speculative applications go through the account area.
-    getSession().then((res) => {
-      if (res.status !== 'ok' || !res.data.enabled) return;
-      const spec = document.querySelector<HTMLAnchorElement>('[data-speculative]');
-      if (spec) spec.href = '/account/requests/new?category=careers';
-      document.querySelector<HTMLElement>('[data-accounts-note]')!.hidden = false;
-    });
   }
 </script>
