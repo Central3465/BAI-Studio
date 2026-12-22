@@ -10,11 +10,11 @@ import Icon from '../components/Icon.astro';
 import { games } from '../data/products';
 import { requestLink } from '../data/site';
 import { getNews } from '../lib/news';
-import glowArt from '../assets/games/glow/heroes.webp';
+import glowArt from '../assets/games/glow/key-art.png';
 import wantedArt from '../assets/games/wanted/surrounded.png';
 
 const art: Record<string, { src: ImageMetadata; alt: string }> = {
-  glow: { src: glowArt, alt: 'Three Glow characters in front of a glowing blue tree at night' },
+  glow: { src: glowArt, alt: 'Glow: Survive the Hollow. A dying tree with one last light stands over a dark forest full of watching eyes.' },
   wanted: { src: wantedArt, alt: 'A wanted player surrounded by police cars in a city at night' },
 };
 const news = (await getNews()).filter((p) => games.some((g) => g.slug === p.data.product)).slice(0, 3);
@@ -23,7 +23,7 @@ const news = (await getNews()).filter((p) => games.some((g) => g.slug === p.data
   <PageHeader
     eyebrow="Games"
     title="Our Roblox games"
-    lead="Save a dying forest or outrun the police. Pick a game and play on Roblox."
+    lead="Survive the dark or outrun the police. Pick a game and play on Roblox."
     crumbs={[{ label: 'Products', href: '/products' }, { label: 'Games' }]}
   />
 

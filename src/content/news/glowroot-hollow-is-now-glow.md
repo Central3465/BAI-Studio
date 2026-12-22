@@ -1,6 +1,6 @@
 ---
 title: "Glowroot Hollow is now Glow"
-summary: Our Roblox adventure has a new, shorter name. The world, the tree and the Glooms are all still here.
+summary: Our Roblox horror game has a new, shorter name. The world, the tree and the Glooms are all still here.
 date: 2026-12-22
 category: Product update
 product: glow

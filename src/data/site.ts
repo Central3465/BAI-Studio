@@ -45,7 +45,7 @@ export const primaryNav: NavGroup[] = [
       { label: 'Travelut', href: '/products/travelut', description: 'Public transport, made easier' },
       { label: 'Headway', href: '/products/headway', description: 'Open-source transport information' },
       { label: 'JamTime', href: '/products/jamtime', description: 'Local-first music practice tracking' },
-      { label: 'Glow', href: '/products/glow', description: 'Roblox adventure — in beta' },
+      { label: 'Glow', href: '/products/glow', description: 'Roblox survival horror — in beta' },
       { label: 'WANTED', href: '/products/wanted', description: 'Open-city police chases on Roblox' },
       { label: 'Games', href: '/games', description: 'All our Roblox games in one place' },
       { label: 'All products', href: '/products', description: 'The full portfolio' },

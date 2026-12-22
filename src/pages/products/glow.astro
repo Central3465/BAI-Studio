@@ -6,6 +6,7 @@ import { requestLink } from '../../data/site';
 import PatchNotes from '../../components/PatchNotes.astro';
 import Screenshots from '../../components/Screenshots.astro';
 import { Image } from 'astro:assets';
+import keyArt from '../../assets/games/glow/key-art.png';
 import heroes from '../../assets/games/glow/heroes.webp';
 import ability from '../../assets/games/glow/ability.webp';
 import giantGloom from '../../assets/games/glow/giant-gloom.webp';
@@ -14,30 +15,30 @@ import { devAnnouncements } from '../../data/glow';
 import { formatDate } from '../../lib/format';
 
 const steps = [
-  { icon: 'compass', title: 'Explore the Hollow', text: 'Venture through a glowing, overgrown world full of hidden paths and secrets.' },
+  { icon: 'compass', title: 'Explore the Hollow', text: 'Leave the light behind and search a dark forest full of hidden paths.' },
   { icon: 'orb', title: 'Collect magical orbs', text: 'Gather the orbs scattered across the Hollow — they hold the power to heal the tree.' },
-  { icon: 'ghost', title: 'Avoid the Glooms', text: 'Dangerous Glooms lurk in the shadows. Stay alert, keep moving and don’t get caught.' },
-  { icon: 'bolt', title: 'Use special abilities', text: 'Unlock and use abilities to outmanoeuvre Glooms and reach places others can’t.' },
-  { icon: 'sprout', title: 'Save the central tree', text: 'Return orbs to the dying tree at the heart of the Hollow and bring it back to life.' },
+  { icon: 'ghost', title: 'Survive the Glooms', text: 'The Glooms hunt beyond the light. Stay alert, keep moving and don’t get caught.' },
+  { icon: 'bolt', title: 'Use special abilities', text: 'Use your abilities to fight back, or to escape when the dark closes in.' },
+  { icon: 'sprout', title: 'Save the central tree', text: 'Return orbs to the dying tree at the heart of the Hollow and bring the forest back to life before it’s too late.' },
 ];
 
 const mechanics = [
-  { title: 'Exploration', text: 'A handcrafted world that rewards curiosity, with areas to discover and routes to learn.' },
+  { title: 'Exploration', text: 'A handcrafted forest at night, with areas to discover and escape routes to learn.' },
   { title: 'Collecting', text: 'Orbs are the core resource — finding and safely returning them drives your progress.' },
-  { title: 'Survival-inspired play', text: 'Glooms create tension: every trip out is a balance of risk and reward.' },
+  { title: 'Survival horror', text: 'Something is always hunting you. Every trip into the dark is a balance of risk and reward.' },
   { title: 'Abilities', text: 'Special abilities add options for movement, escape and strategy.' },
 ];
 ---
 <ProductLayout
   slug="glow"
   tone="dark"
-  title="The heart of the Hollow is fading. Only you can save it."
-  lead="Glow is an exploration and collecting adventure on Roblox. Gather magical orbs, evade the Glooms and use special abilities to restore the dying tree at the centre of the world."
+  title="The light is fading. You aren’t alone in the dark."
+  lead="Glow is a survival horror game on Roblox. Deep in Glowroot Hollow, the last tree is dying and something is hunting in the shadows. Collect magical orbs, survive the Glooms and bring back the light."
 >
   <div slot="hero-bg" class="gr-glow" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span><span></span>
   </div>
-  <Image slot="hero-media" class="p-hero__art" src={heroes} widths={[480, 800, 1200]} sizes="(max-width: 960px) 100vw, 580px" alt="Three Glow characters holding glowing weapons in front of the blue tree at night" loading="eager" />
+  <Image slot="hero-media" class="p-hero__art" src={keyArt} widths={[480, 768]} sizes="(max-width: 960px) 100vw, 580px" alt="Glow: Survive the Hollow. A dying tree with one last light stands over a dark forest full of watching eyes." loading="eager" />
   <Fragment slot="actions">
     <a href={glowRobloxUrl} class="btn gr-btn" target="_blank" rel="noopener">Play on Roblox <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
     <a href="#updates" class="btn btn--outline-light">Patch notes</a>
@@ -55,7 +56,7 @@ const mechanics = [
       <div class="section-head">
         <div>
           <p class="eyebrow">How to play</p>
-          <h2 class="gr-title">Your journey through the Hollow</h2>
+          <h2 class="gr-title">Survive the Hollow</h2>
           <p>Every run follows the same goal: bring light back to the tree. How you get there is up to you.</p>
         </div>
       </div>
@@ -78,6 +79,7 @@ const mechanics = [
       { src: gloomsChase, alt: 'Two characters running from a pack of Glooms while beams of light fall from the sky', caption: 'Outrun the Glooms' },
       { src: giantGloom, alt: 'Three characters fighting a giant Gloom among purple crystals', caption: 'Face a giant Gloom together' },
       { src: ability, alt: 'A character using an ability against five Glooms with bolts of golden energy', caption: 'Fight back with abilities' },
+      { src: heroes, alt: 'Three characters holding glowing weapons in front of the blue tree at night', caption: 'Stand together at the tree' },
     ]}
   />
 

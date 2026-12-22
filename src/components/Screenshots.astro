@@ -8,12 +8,12 @@ const { title, shots } = Astro.props;
   <div class="container">
     <p class="eyebrow">Screenshots</p>
     <h2>{title}</h2>
-    <ul class="grid grid--3 shots__list" role="list">
+    <ul class:list={['grid', shots.length === 4 ? 'grid--2' : 'grid--3', 'shots__list']} role="list">
       {shots.map((s) => (
         <li>
           <figure>
             <a href={s.src.src} target="_blank" rel="noopener">
-              <Image src={s.src} alt={s.alt} widths={[400, 768]} sizes="(max-width: 720px) 100vw, 400px" />
+              <Image src={s.src} alt={s.alt} widths={[400, 768, 1200]} sizes={`(max-width: 720px) 100vw, ${shots.length === 4 ? 590 : 400}px`} />
               <span class="visually-hidden"> (view full size, opens in a new tab)</span>
             </a>
             <figcaption>{s.caption}</figcaption>

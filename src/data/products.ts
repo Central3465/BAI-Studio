@@ -73,14 +73,14 @@ export const products: Product[] = [
     name: 'Glow',
     category: 'Roblox game',
     summary:
-      'An exploration and collecting adventure on Roblox. Gather magical orbs, evade the Glooms and help save the dying tree at the heart of the Hollow.',
+      'A survival horror game on Roblox. The light is fading and something is hunting in the shadows. Collect magical orbs, survive the Glooms and save the last tree.',
     status: 'Beta',
     theme: { accent: '#8A5A0F', accentInk: '#ffffff', tint: '#FBF6EA' },
     icon: 'sprout',
-    highlights: ['Exploration and collecting', 'Survival-inspired gameplay', 'Special abilities', 'Beta updates'],
+    highlights: ['Survival horror', 'Hunted by the Glooms', 'Special abilities', 'Beta updates'],
     links: [{ label: 'Play on Roblox', href: glowRobloxUrl }],
     playUrl: glowRobloxUrl,
-    ogImage: { src: '/og/glow.jpg', width: 1200, height: 630, alt: 'Three Glow characters standing in front of a glowing blue tree at night' },
+    ogImage: { src: '/og/glow.jpg', width: 768, height: 400, alt: 'Glow: Survive the Hollow. A dying tree with one last light stands over a dark forest full of watching eyes.' },
   },
   {
     slug: 'wanted',
