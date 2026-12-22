@@ -32,7 +32,7 @@ DATABASE_URL=file:./data/bai.db ADMIN_EMAILS=you@example.com npm start
   Admins can then change anyone's role under **Users & roles**.
 
 Roles: `user`, `admin`, `legal`, `privacy`, `careers`, and one team per product
-(`travelut`, `headway`, `jamtime`, `glowroot-hollow`). Requests are routed by category:
+(`travelut`, `headway`, `jamtime`, `glow`, `wanted`). Requests are routed by category:
 general/business → admin, support → the chosen product's team, privacy → privacy,
 legal → legal, careers (applications) → careers. Staff see and reply to their team's
 inbox at `/staff`; admins see everything and can manage news posts and career postings
@@ -53,7 +53,7 @@ src/
     products.ts    Product portfolio, themes, external links
     people.ts      Leadership, board and team definitions
     careers.ts     Vacancies (empty list → "no current vacancies" state)
-    glowroot.ts    Glowroot Hollow patch notes & dev announcements
+    glow.ts        Glow patch notes & dev announcements
   content/news/    News posts (Markdown, validated by src/content.config.ts)
   components/      Reusable UI (Header, Footer, cards, Icon, EmptyState…)
   layouts/         BaseLayout, ProductLayout, LegalLayout
@@ -65,8 +65,8 @@ src/
 
 ## Optional links
 
-`glowrootRobloxUrl` and `magicInteractiveUrl` in `src/data/products.ts` are `null`
-until real URLs exist; the related buttons are hidden while they are unset.
+`magicInteractiveUrl` in `src/data/products.ts` is `null` until a real URL exists; the
+related button is hidden while it is unset.
 Confirm the contact addresses in `src/data/site.ts` are live mailboxes.
 
 ## Adding content
@@ -74,4 +74,4 @@ Confirm the contact addresses in `src/data/site.ts` are live mailboxes.
 - **News:** add a Markdown file to `src/content/news/` with `title`, `summary`, `date`, `category`.
 - **News / vacancies (with accounts):** admins can publish from `/admin/news` and `/admin/careers`.
 - **Vacancy:** add an object to `vacancies` in `src/data/careers.ts`; filters update automatically.
-- **Patch notes:** add to `patchNotes` in `src/data/glowroot.ts` (newest first).
+- **Patch notes:** add to `patchNotes` in `src/data/glow.ts` (newest first).

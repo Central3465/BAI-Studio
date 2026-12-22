@@ -111,6 +111,14 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX attachments_request ON attachments(request_id);
   `,
+  // v3 — Glowroot Hollow renamed to Glow
+  `
+  UPDATE users SET role = 'glow' WHERE role = 'glowroot-hollow';
+  UPDATE requests SET product = 'glow' WHERE product = 'glowroot-hollow';
+  UPDATE requests SET team = 'glow' WHERE team = 'glowroot-hollow';
+  UPDATE postings SET team = REPLACE(team, 'Glowroot Hollow', 'Glow') WHERE team LIKE '%Glowroot Hollow%';
+  UPDATE posts SET product = 'glow' WHERE product = 'glowroot-hollow';
+  `,
 ];
 
 function migrate(d: DatabaseSync) {

@@ -1,0 +1,136 @@
+---
+import ProductLayout from '../../layouts/ProductLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { wantedRobloxUrl } from '../../data/products';
+import { requestLink } from '../../data/site';
+
+const loop = [
+  { icon: 'car', title: 'Steal a car', text: 'Take a hatchback, taxi, van, sports car or even a police car, and learn to drift it.' },
+  { icon: 'alert', title: 'Raise your heat', text: 'The more crime you commit, the more police you attract, up to a five-star pursuit.' },
+  { icon: 'target', title: 'Build a bounty', text: 'Your bounty grows while you are wanted, and so does the reward for taking you down.' },
+  { icon: 'route', title: 'Escape to bank it', text: 'Lose the police to keep your cash. Get busted or taken down and you lose the lot.' },
+];
+
+const features = [
+  { title: 'Hunt other players', text: 'Take down a wanted player and claim their bounty for yourself.' },
+  { title: 'Gunfights', text: 'Switch between over-the-shoulder and first-person aiming.' },
+  { title: 'Contracts', text: 'Complete contracts for extra cash and XP as you rise from Nobody to Legend.' },
+  { title: 'Make it yours', text: 'Car paint, weapon finishes, trails, nameplates and emotes.' },
+];
+
+const controls = [
+  ['B', 'Shop'],
+  ['M', 'Menu'],
+  ['T', 'Emote'],
+  ['Hold Tab', 'Scoreboard'],
+];
+---
+<ProductLayout
+  slug="wanted"
+  tone="dark"
+  title="How long can you stay WANTED?"
+  lead="Steal a car, cause chaos and outrun the police in an open city on Roblox. Every round is an eight-minute free-for-all: no teams, most cash wins."
+>
+  <div slot="hero-bg" class="wt-lights" aria-hidden="true"></div>
+  <Fragment slot="actions">
+    <a href={wantedRobloxUrl} class="btn wt-btn" target="_blank" rel="noopener">Play on Roblox <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
+    <a href="#how-to-play" class="btn btn--outline-light">How to play</a>
+  </Fragment>
+
+  <section class="section" id="how-to-play">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">How to play</p>
+          <h2>Eight minutes. Most cash wins.</h2>
+          <p>Pick Easy, Normal or Hard and play with people who chose the same.</p>
+        </div>
+      </div>
+      <ol class="grid grid--4 wt-steps" role="list">
+        {loop.map((s, i) => (
+          <li class="card reveal">
+            <span class="icon-tile"><Icon name={s.icon} /></span>
+            <span class="mono small muted">Step {i + 1}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--subtle">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Features</p>
+        <h2>More ways to make a name</h2>
+        <p class="muted">Every item in the shop is cosmetic only, so nothing you can buy gives an advantage.</p>
+      </div>
+      <div class="grid grid--2">
+        {features.map((f) => (
+          <div class="card">
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container grid grid--2">
+      <div class="card card--flat">
+        <span class="icon-tile"><Icon name="device" /></span>
+        <h2 class="wt-h3">Platforms & controls</h2>
+        <p>Play on PC, mobile or gamepad. Progress saves automatically.</p>
+        <dl class="wt-controls">
+          {controls.map(([key, action]) => <div><dt><kbd>{key}</kbd></dt><dd>{action}</dd></div>)}
+        </dl>
+      </div>
+      <div class="card card--flat">
+        <span class="icon-tile"><Icon name="users" /></span>
+        <h2 class="wt-h3">Feedback & support</h2>
+        <p>Found a bug or have an idea? Tell the team through our <a href={requestLink('support', 'wanted')}>product support form</a>.</p>
+        <p class="small muted">WANTED is played on Roblox and is subject to Roblox's own Terms of Use and community standards, including its rules for younger players.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight wt-play">
+    <div class="container wt-play__inner">
+      <div>
+        <h2>Ready to run?</h2>
+        <p>Jump into a round on Roblox.</p>
+      </div>
+      <a href={wantedRobloxUrl} class="btn wt-btn" target="_blank" rel="noopener">Play on Roblox <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
+    </div>
+  </section>
+</ProductLayout>
+
+<style>
+  /* WANTED complementary identity — scoped to this page. */
+  :global(.product.product--wanted .p-hero) { background: #0d1018; border-bottom-color: #0d1018; }
+  :global(.product.product--wanted .p-hero .lead) { color: #b9c0ce; }
+  :global(.product.product--wanted .p-hero .p-hero__by), :global(.product.product--wanted .p-hero .p-hero__by a) { color: #9aa3b5; }
+
+  .wt-btn { --btn-bg: #ffc53d; --btn-fg: #1a1300; --btn-border: #ffc53d; }
+  .wt-btn:hover { --btn-bg: #ffd572; --btn-border: #ffd572; color: #1a1300; }
+
+  .wt-lights { position: absolute; inset: 0; pointer-events: none; background:
+      radial-gradient(ellipse at 68% 110%, rgb(220 38 38 / 0.42), transparent 45%),
+      radial-gradient(ellipse at 98% 100%, rgb(37 99 235 / 0.45), transparent 45%); }
+
+  .wt-steps { list-style: none; margin: 0; padding: 0; }
+  .wt-steps > li { margin: 0; }
+  .wt-h3 { font-size: var(--fs-md); }
+
+  .wt-controls { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); margin: 0; font-size: var(--fs-sm); }
+  .wt-controls div { display: flex; align-items: center; gap: var(--s-2); }
+  .wt-controls dd { margin: 0; }
+  .wt-controls kbd { padding: 0.15rem 0.5rem; font: 500 var(--fs-xs) var(--font-mono); background: var(--paper-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+
+  .wt-play { background: #0d1018; color: #b9c0ce; }
+  .wt-play h2 { color: #fff; font-size: var(--fs-lg); margin-bottom: var(--s-2); }
+  .wt-play p { margin: 0; }
+  .wt-play__inner { display: flex; justify-content: space-between; align-items: center; gap: var(--s-5); flex-wrap: wrap; }
+</style>

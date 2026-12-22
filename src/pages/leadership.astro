@@ -110,7 +110,7 @@ const responsibilities = [
   <section class="section section--subtle">
     <div class="container">
       <div class="section-head"><div><p class="eyebrow">Organisational structure</p><h2>How the company fits together</h2></div></div>
-      <div class="orgchart" role="img" aria-label="Organisational chart: the Board of directors, chaired by Hanlin Bai, oversees the Chief Executive Officer, Oliver Wang. The CEO leads corporate services and four product teams: Travelut, Headway, JamTime and Glowroot Hollow. Magic Interactive is a separate, independent sister company.">
+      <div class="orgchart" role="img" aria-label="Organisational chart: the Board of directors, chaired by Hanlin Bai, oversees the Chief Executive Officer, Oliver Wang. The CEO leads corporate services and five product teams: Travelut, Headway, JamTime, Glow and WANTED. Magic Interactive is a separate, independent sister company.">
         <div class="orgchart__row"><div class="oc oc--dark"><span>Board of directors</span><strong>Chair: Hanlin Bai</strong></div></div>
         <div class="orgchart__line"></div>
         <div class="orgchart__row"><div class="oc"><span>Executive</span><strong>CEO: Oliver Wang</strong></div></div>
@@ -123,7 +123,8 @@ const responsibilities = [
           <div class="oc"><span>Product</span><strong>Travelut</strong></div>
           <div class="oc"><span>Product</span><strong>Headway</strong></div>
           <div class="oc"><span>Product</span><strong>JamTime</strong></div>
-          <div class="oc"><span>Product</span><strong>Glowroot Hollow</strong></div>
+          <div class="oc"><span>Product</span><strong>Glow</strong></div>
+          <div class="oc"><span>Product</span><strong>WANTED</strong></div>
         </div>
         <div class="orgchart__sister">
           <div class="oc oc--dashed"><span>Independent sister company</span><strong>Magic Interactive — Director: Matthew Bai</strong><em>Separate management — not part of this structure</em></div>
@@ -143,10 +144,11 @@ const responsibilities = [
 
   .orgchart { display: grid; justify-items: center; }
   .orgchart__row { display: flex; justify-content: center; gap: var(--s-4); width: 100%; }
-  .orgchart__row--products { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 900px; }
+  .orgchart__row--products { display: grid; grid-template-columns: repeat(5, 1fr); max-width: 1100px; }
   .orgchart__row--wide .oc { max-width: 640px; width: 100%; }
   .orgchart__line { width: 1px; height: 28px; background: var(--line-strong); }
   .oc { display: grid; gap: 2px; padding: var(--s-4) var(--s-5); min-width: 220px; text-align: center; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .orgchart__row--products .oc { min-width: 0; padding-inline: var(--s-3); }
   .oc span { font: 500 var(--fs-xs) var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); }
   .oc strong { font-weight: 500; font-size: var(--fs-sm); }
   .oc em { font-style: normal; font-size: var(--fs-xs); color: var(--text-faint); }

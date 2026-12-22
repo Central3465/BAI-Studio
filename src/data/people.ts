@@ -72,10 +72,16 @@ export const teams = [
     roles: ['Lead developer', 'Audio analysis', 'Desktop & mobile builds'],
   },
   {
-    name: 'Glowroot Hollow team',
-    product: 'glowroot-hollow',
-    remit: 'Designs, builds and runs Glowroot Hollow on Roblox, from gameplay systems to community events.',
+    name: 'Glow team',
+    product: 'glow',
+    remit: 'Designs, builds and runs Glow on Roblox, from gameplay systems to community events.',
     roles: ['Game director', 'Gameplay scripting (Luau)', 'World & level design', 'Community management'],
+  },
+  {
+    name: 'WANTED team',
+    product: 'wanted',
+    remit: 'Designs, builds and runs WANTED on Roblox, from driving and police pursuits to game balance and updates.',
+    roles: ['Game director', 'Gameplay scripting (Luau)', 'World & vehicle design', 'Community management'],
   },
   {
     name: 'Corporate services',

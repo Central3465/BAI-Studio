@@ -1,5 +1,5 @@
 /**
- * Glowroot Hollow developer announcements and patch notes.
+ * Glow developer announcements and patch notes.
  * Add entries as updates ship; the product page renders an empty state
  * while these lists are empty. Newest first.
  */

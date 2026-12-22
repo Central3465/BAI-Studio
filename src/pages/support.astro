@@ -20,7 +20,8 @@ const productSupport: Record<string, { how: string; link?: { label: string; href
   travelut: { how: 'Subscribe to Travelut Plus — an optional subscription that directly funds Travelut’s development — or contribute community photography.', link: { label: 'travelut.app', href: 'https://www.travelut.app' } },
   headway: { how: 'Contribute code, report data issues and improve documentation on GitHub.', link: { label: 'Headway on GitHub', href: 'https://github.com/Central3465/Headway' } },
   jamtime: { how: 'Test JamTime on your platform and instrument, report issues and contribute improvements.', link: { label: 'JamTime on GitHub', href: 'https://github.com/Central3465/jamatime' } },
-  'glowroot-hollow': { how: 'Play the beta, report bugs and share feedback that helps shape the game.' },
+  glow: { how: 'Play the beta, report bugs and share feedback that helps shape the game.' },
+  wanted: { how: 'Play a few rounds, report bugs and tell us what would make the chase better.' },
 };
 ---
 <BaseLayout title="Support us" description="How to support BAI Studio and its projects: open-source contributions, bug reports, documentation, feedback and supporting individual products.">
@@ -105,7 +106,7 @@ const productSupport: Record<string, { how: string; link?: { label: string; href
       <div>
         <p class="eyebrow">Bug reports & feedback</p>
         <h2>Writing a useful bug report</h2>
-        <p class="muted">For open-source projects, use GitHub issues. For Travelut and Glowroot Hollow, use our <a href={requestLink('support')}>product support form</a>.</p>
+        <p class="muted">For open-source projects, use GitHub issues. For Travelut, Glow and WANTED, use our <a href={requestLink('support')}>product support form</a>.</p>
       </div>
       <ol class="report" role="list">
         <li><strong>What happened.</strong> Describe the problem in a sentence or two.</li>

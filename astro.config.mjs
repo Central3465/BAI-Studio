@@ -9,6 +9,7 @@ export default defineConfig({
   site: 'https://bai.studio',
   output: 'static',
   adapter: node({ mode: 'standalone' }),
+  redirects: { '/products/glowroot-hollow': '/products/glow' },
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   security: { checkOrigin: true },

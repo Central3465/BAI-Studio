@@ -8,7 +8,8 @@ export const ROLES = {
   travelut: 'Travelut team',
   headway: 'Headway team',
   jamtime: 'JamTime team',
-  'glowroot-hollow': 'Glowroot Hollow team',
+  glow: 'Glow team',
+  wanted: 'WANTED team',
 } as const;
 
 export type Role = keyof typeof ROLES;
@@ -24,7 +25,8 @@ export const TEAM_LABELS: Record<string, string> = {
   travelut: 'Travelut team',
   headway: 'Headway team',
   jamtime: 'JamTime team',
-  'glowroot-hollow': 'Glowroot Hollow team',
+  glow: 'Glow team',
+  wanted: 'WANTED team',
 };
 
 export const CATEGORIES = {
@@ -42,7 +44,8 @@ export const PRODUCTS = {
   travelut: 'Travelut',
   headway: 'Headway',
   jamtime: 'JamTime',
-  'glowroot-hollow': 'Glowroot Hollow',
+  glow: 'Glow',
+  wanted: 'WANTED',
 } as const;
 export const isProduct = (p: unknown): p is keyof typeof PRODUCTS => typeof p === 'string' && p in PRODUCTS;
 

@@ -1,9 +1,9 @@
 ---
 import ProductLayout from '../../layouts/ProductLayout.astro';
 import Icon from '../../components/Icon.astro';
-import { glowrootRobloxUrl } from '../../data/products';
+import { glowRobloxUrl } from '../../data/products';
 import { requestLink } from '../../data/site';
-import { patchNotes, devAnnouncements } from '../../data/glowroot';
+import { patchNotes, devAnnouncements } from '../../data/glow';
 import { formatDate } from '../../lib/format';
 
 const steps = [
@@ -22,25 +22,23 @@ const mechanics = [
 ];
 ---
 <ProductLayout
-  slug="glowroot-hollow"
+  slug="glow"
   tone="dark"
   title="The heart of the Hollow is fading. Only you can save it."
-  lead="Glowroot Hollow is an exploration and collecting adventure on Roblox. Gather magical orbs, evade the Glooms and use special abilities to restore the dying tree at the centre of the world."
+  lead="Glow is an exploration and collecting adventure on Roblox. Gather magical orbs, evade the Glooms and use special abilities to restore the dying tree at the centre of the world."
 >
   <div slot="hero-bg" class="gr-glow" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span><span></span>
   </div>
   <Fragment slot="actions">
-    {glowrootRobloxUrl && (
-      <a href={glowrootRobloxUrl} class="btn gr-btn" target="_blank" rel="noopener">Play on Roblox <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
-    )}
-    <a href="#updates" class:list={['btn', glowrootRobloxUrl ? 'btn--outline-light' : 'gr-btn']}>Patch notes</a>
+    <a href={glowRobloxUrl} class="btn gr-btn" target="_blank" rel="noopener">Play on Roblox <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
+    <a href="#updates" class="btn btn--outline-light">Patch notes</a>
   </Fragment>
 
   <div class="gr-beta" role="note">
     <div class="container gr-beta__inner">
       <span class="badge badge--beta">Beta</span>
-      <p>Glowroot Hollow is in <strong>beta</strong>. The game is playable but still in active development — expect changes, rebalancing and the occasional bug. <a href="/news/glowroot-hollow-beta">What beta means</a></p>
+      <p>Glow is in <strong>beta</strong>. The game is playable but still in active development — expect changes, rebalancing and the occasional bug. <a href="/news/glowroot-hollow-beta">What beta means</a></p>
     </div>
   </div>
 
@@ -70,7 +68,7 @@ const mechanics = [
     <div class="container split">
       <div>
         <p class="eyebrow">Features & mechanics</p>
-        <h2 class="gr-title">What makes Glowroot Hollow</h2>
+        <h2 class="gr-title">What makes Glow</h2>
         <p class="muted">A focused game built around a few strong ideas, refined through beta feedback.</p>
       </div>
       <div class="grid grid--2">
@@ -148,14 +146,14 @@ const mechanics = [
       <div class="card card--flat">
         <span class="icon-tile"><Icon name="code" /></span>
         <h2 class="gr-h3">Development</h2>
-        <p>Glowroot Hollow is developed by BAI Studio's game team on the Roblox platform using Luau. During beta, the team focuses on stability, game balance and expanding the world based on what players tell us.</p>
+        <p>Glow is developed by BAI Studio's game team on the Roblox platform using Luau. During beta, the team focuses on stability, game balance and expanding the world based on what players tell us.</p>
         <p>Every update is documented in the patch notes above.</p>
       </div>
       <div class="card card--flat">
         <span class="icon-tile"><Icon name="users" /></span>
         <h2 class="gr-h3">Community</h2>
-        <p>Player feedback is central to the beta. Share bug reports and ideas with the team through our <a href={requestLink('support', 'glowroot-hollow')}>product support form</a>.</p>
-        <p class="small muted">Glowroot Hollow is played on Roblox and is subject to Roblox's own Terms of Use and community standards, including its rules for younger players.</p>
+        <p>Player feedback is central to the beta. Share bug reports and ideas with the team through our <a href={requestLink('support', 'glow')}>product support form</a>.</p>
+        <p class="small muted">Glow is played on Roblox and is subject to Roblox's own Terms of Use and community standards, including its rules for younger players.</p>
       </div>
     </div>
   </section>
@@ -166,22 +164,18 @@ const mechanics = [
         <h2 class="gr-title">Ready to enter the Hollow?</h2>
         <p>Join the beta on Roblox and help shape the game.</p>
       </div>
-      {glowrootRobloxUrl ? (
-        <a href={glowrootRobloxUrl} class="btn gr-btn" target="_blank" rel="noopener">Play on Roblox <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
-      ) : (
-        <span class="gr-search">Search “Glowroot Hollow” on Roblox</span>
-      )}
+      <a href={glowRobloxUrl} class="btn gr-btn" target="_blank" rel="noopener">Play on Roblox <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
     </div>
   </section>
 </ProductLayout>
 
 <style>
-  /* Glowroot Hollow complementary identity — scoped to this page. */
+  /* Glow complementary identity — scoped to this page. */
   .gr-title, .gr-h3 { font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; font-weight: 600; letter-spacing: -0.01em; }
   .gr-h3 { font-size: var(--fs-md); }
-  :global(.product--glowroot-hollow .p-hero h1) { font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; letter-spacing: -0.015em; }
-  :global(.product--glowroot-hollow .p-hero) { background: radial-gradient(ellipse at 70% 110%, #1f3a26 0%, #0b1611 60%); }
-  :global(.product--glowroot-hollow .p-hero__icon) { background: #e8c468; color: #1a1405; }
+  :global(.product--glow .p-hero h1) { font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; letter-spacing: -0.015em; }
+  :global(.product--glow .p-hero) { background: radial-gradient(ellipse at 70% 110%, #1f3a26 0%, #0b1611 60%); }
+  :global(.product--glow .p-hero__icon) { background: #e8c468; color: #1a1405; }
 
   .gr-btn { --btn-bg: #e8c468; --btn-fg: #1a1405; --btn-border: #e8c468; }
   .gr-btn:hover { --btn-bg: #f1d488; --btn-border: #f1d488; color: #1a1405; }
@@ -235,7 +229,6 @@ const mechanics = [
   .gr-kind--balance { color: var(--warn); }
   .empty-state h4 { margin: 0; }
 
-  .gr-search { font: 500 var(--fs-sm) var(--font-mono); color: #e8c468; }
   .gr-play { background: #0b1611; color: #b6c8bc; }
   .gr-play h2 { color: #fff; font-size: var(--fs-lg); margin-bottom: var(--s-2); }
   .gr-play p { margin: 0; }

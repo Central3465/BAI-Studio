@@ -18,6 +18,10 @@ export type Product = {
   links: ProductLink[];
 };
 
+/** Roblox experience URLs. Glow was formerly called Glowroot Hollow. */
+export const glowRobloxUrl = 'https://www.roblox.com/games/85870653760592/Glow';
+export const wantedRobloxUrl = 'https://www.roblox.com/games/118180891967097/WANTED';
+
 export const products: Product[] = [
   {
     slug: 'travelut',
@@ -59,8 +63,8 @@ export const products: Product[] = [
     links: [{ label: 'Source on GitHub', href: 'https://github.com/Central3465/jamatime' }],
   },
   {
-    slug: 'glowroot-hollow',
-    name: 'Glowroot Hollow',
+    slug: 'glow',
+    name: 'Glow',
     category: 'Roblox game',
     summary:
       'An exploration and collecting adventure on Roblox. Gather magical orbs, evade the Glooms and help save the dying tree at the heart of the Hollow.',
@@ -68,7 +72,19 @@ export const products: Product[] = [
     theme: { accent: '#8A5A0F', accentInk: '#ffffff', tint: '#FBF6EA' },
     icon: 'sprout',
     highlights: ['Exploration and collecting', 'Survival-inspired gameplay', 'Special abilities', 'Beta updates'],
-    links: [],
+    links: [{ label: 'Play on Roblox', href: glowRobloxUrl }],
+  },
+  {
+    slug: 'wanted',
+    name: 'WANTED',
+    category: 'Roblox game',
+    summary:
+      'An open-city chase game on Roblox. Steal cars, build a bounty and outrun the police in eight-minute free-for-all rounds where the most cash wins.',
+    status: 'Live',
+    theme: { accent: '#B91C1C', accentInk: '#ffffff', tint: '#FEF2F2' },
+    icon: 'car',
+    highlights: ['Five-star police pursuits', 'Player bounties', 'PC, mobile and gamepad', 'Cosmetic-only shop'],
+    links: [{ label: 'Play on Roblox', href: wantedRobloxUrl }],
   },
 ];
 
@@ -77,9 +93,6 @@ export const getProduct = (slug: string) => {
   if (!p) throw new Error(`Unknown product: ${slug}`);
   return p;
 };
-
-/** Roblox experience URL for Glowroot Hollow. Null until confirmed. */
-export const glowrootRobloxUrl: string | null = null;
 
 /** Magic Interactive external website. Null until confirmed. */
 export const magicInteractiveUrl: string | null = null;
