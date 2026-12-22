@@ -1,0 +1,45 @@
+---
+import { games } from '../../data/products';
+import type { PatchNoteInput } from '../../server/patchNotes';
+import type { Errors } from '../../server/forms';
+interface Props { values: PatchNoteInput; errors: Errors; submit: string }
+const { values: v, errors, submit } = Astro.props;
+const invalid = (k: string) => (errors[k] ? { 'data-invalid': '' } : {});
+---
+<form method="post" class="form-stack">
+  <input type="hidden" name="action" value="save" />
+  <div class="form-row">
+    <div class="field" {...invalid('product')}>
+      <label for="product">Game</label>
+      <select class="select" id="product" name="product">
+        {games.map((g) => <option value={g.slug} selected={g.slug === v.product}>{g.name}</option>)}
+      </select>
+      <p class="error">{errors.product}</p>
+    </div>
+    <div class="field" {...invalid('version')}>
+      <label for="version">Version</label>
+      <input class="input" id="version" name="version" required maxlength="20" placeholder="1.2.0" value={v.version} />
+      <p class="error">{errors.version}</p>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="field" {...invalid('title')}>
+      <label for="title">Title</label>
+      <input class="input" id="title" name="title" required maxlength="150" value={v.title} />
+      <p class="error">{errors.title}</p>
+    </div>
+    <div class="field" {...invalid('released_on')}>
+      <label for="released_on">Release date</label>
+      <input class="input" id="released_on" name="released_on" type="date" required value={v.released_on} />
+      <p class="error">{errors.released_on}</p>
+    </div>
+  </div>
+  <div class="field" {...invalid('changes')}>
+    <label for="changes">Changes</label>
+    <textarea class="textarea" id="changes" name="changes" rows="10" required aria-describedby="changes-hint" placeholder={'New: Added a sports car\nFixed: Bounties now save correctly'}>{v.changes}</textarea>
+    <p class="hint" id="changes-hint">One change per line, starting with <code>New:</code>, <code>Improved:</code>, <code>Fixed:</code> or <code>Balance:</code>.</p>
+    <p class="error">{errors.changes}</p>
+  </div>
+  <label class="check"><input type="checkbox" name="published" value="1" checked={v.published} /> Published (visible on the game’s page)</label>
+  <div><button class="btn" type="submit">{submit}</button></div>
+</form>

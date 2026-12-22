@@ -3,7 +3,14 @@ import ProductLayout from '../../layouts/ProductLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { glowRobloxUrl } from '../../data/products';
 import { requestLink } from '../../data/site';
-import { patchNotes, devAnnouncements } from '../../data/glow';
+import PatchNotes from '../../components/PatchNotes.astro';
+import Screenshots from '../../components/Screenshots.astro';
+import { Image } from 'astro:assets';
+import heroes from '../../assets/games/glow/heroes.webp';
+import ability from '../../assets/games/glow/ability.webp';
+import giantGloom from '../../assets/games/glow/giant-gloom.webp';
+import gloomsChase from '../../assets/games/glow/glooms-chase.webp';
+import { devAnnouncements } from '../../data/glow';
 import { formatDate } from '../../lib/format';
 
 const steps = [
@@ -30,6 +37,7 @@ const mechanics = [
   <div slot="hero-bg" class="gr-glow" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span><span></span>
   </div>
+  <Image slot="hero-media" class="p-hero__art" src={heroes} widths={[480, 800, 1200]} sizes="(max-width: 960px) 100vw, 580px" alt="Three Glow characters holding glowing weapons in front of the blue tree at night" loading="eager" />
   <Fragment slot="actions">
     <a href={glowRobloxUrl} class="btn gr-btn" target="_blank" rel="noopener">Play on Roblox <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
     <a href="#updates" class="btn btn--outline-light">Patch notes</a>
@@ -63,6 +71,15 @@ const mechanics = [
       </ol>
     </div>
   </section>
+
+  <Screenshots
+    title="Into the dark"
+    shots={[
+      { src: gloomsChase, alt: 'Two characters running from a pack of Glooms while beams of light fall from the sky', caption: 'Outrun the Glooms' },
+      { src: giantGloom, alt: 'Three characters fighting a giant Gloom among purple crystals', caption: 'Face a giant Gloom together' },
+      { src: ability, alt: 'A character using an ability against five Glooms with bolts of golden energy', caption: 'Fight back with abilities' },
+    ]}
+  />
 
   <section class="section">
     <div class="container split">
@@ -114,28 +131,7 @@ const mechanics = [
         </div>
         <div>
           <h3 class="gr-sub">Patch notes</h3>
-          {patchNotes.length ? (
-            <ol class="gr-feed" role="list">
-              {patchNotes.map((n) => (
-                <li class="card">
-                  <div class="gr-patch__head">
-                    <span class="badge badge--plain mono">v{n.version}</span>
-                    <time class="mono small muted" datetime={n.date}>{formatDate(n.date)}</time>
-                  </div>
-                  <h4>{n.title}</h4>
-                  <ul class="gr-changes" role="list">
-                    {n.changes.map((c) => <li><span class={`gr-kind gr-kind--${c.kind.toLowerCase()}`}>{c.kind}</span> {c.text}</li>)}
-                  </ul>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <div class="empty-state" role="status">
-              <Icon name="file" />
-              <h4>No patch notes published yet</h4>
-              <p>Each beta update will be listed here with what's new, what's improved and what's fixed.</p>
-            </div>
-          )}
+          <PatchNotes product="glow" />
         </div>
       </div>
     </div>
@@ -221,12 +217,6 @@ const mechanics = [
   .gr-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
   .gr-feed > li { margin: 0; }
   .gr-feed h4 { margin: var(--s-2) 0; }
-  .gr-patch__head { display: flex; gap: var(--s-3); align-items: center; }
-  .gr-changes { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); font-size: var(--fs-sm); }
-  .gr-kind { display: inline-block; min-width: 5.5em; font: 500 var(--fs-xs) var(--font-mono); color: var(--ink-600); }
-  .gr-kind--new { color: var(--ok); }
-  .gr-kind--fixed { color: var(--brand); }
-  .gr-kind--balance { color: var(--warn); }
   .empty-state h4 { margin: 0; }
 
   .gr-play { background: #0b1611; color: #b6c8bc; }

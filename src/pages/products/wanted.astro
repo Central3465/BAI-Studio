@@ -1,6 +1,13 @@
 ---
 import ProductLayout from '../../layouts/ProductLayout.astro';
 import Icon from '../../components/Icon.astro';
+import PatchNotes from '../../components/PatchNotes.astro';
+import Screenshots from '../../components/Screenshots.astro';
+import { Image } from 'astro:assets';
+import getaway from '../../assets/games/wanted/getaway.png';
+import cityChase from '../../assets/games/wanted/city-chase.png';
+import shootout from '../../assets/games/wanted/shootout.png';
+import surrounded from '../../assets/games/wanted/surrounded.png';
 import { wantedRobloxUrl } from '../../data/products';
 import { requestLink } from '../../data/site';
 
@@ -32,6 +39,7 @@ const controls = [
   lead="Steal a car, cause chaos and outrun the police in an open city on Roblox. Every round is an eight-minute free-for-all: no teams, most cash wins."
 >
   <div slot="hero-bg" class="wt-lights" aria-hidden="true"></div>
+  <Image slot="hero-media" class="p-hero__art" src={getaway} widths={[480, 768]} sizes="(max-width: 960px) 100vw, 580px" alt="A red car speeding away from police cars through the city" loading="eager" />
   <Fragment slot="actions">
     <a href={wantedRobloxUrl} class="btn wt-btn" target="_blank" rel="noopener">Play on Roblox <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
     <a href="#how-to-play" class="btn btn--outline-light">How to play</a>
@@ -58,6 +66,15 @@ const controls = [
       </ol>
     </div>
   </section>
+
+  <Screenshots
+    title="On the streets"
+    shots={[
+      { src: cityChase, alt: 'Police cars with flashing lights chasing a car down a city avenue at night', caption: 'Lose them downtown' },
+      { src: shootout, alt: 'A player firing at police officers beside their patrol cars', caption: 'Hold them off' },
+      { src: surrounded, alt: 'A wanted player standing in the road, surrounded by police cars', caption: 'Five stars, nowhere to hide' },
+    ]}
+  />
 
   <section class="section section--subtle">
     <div class="container split">
@@ -93,6 +110,15 @@ const controls = [
         <p>Found a bug or have an idea? Tell the team through our <a href={requestLink('support', 'wanted')}>product support form</a>.</p>
         <p class="small muted">WANTED is played on Roblox and is subject to Roblox's own Terms of Use and community standards, including its rules for younger players.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="section section--subtle" id="updates" aria-labelledby="updates-title">
+    <div class="container container--narrow">
+      <p class="eyebrow">Updates</p>
+      <h2 id="updates-title">Patch notes</h2>
+      <h3 class="visually-hidden">All versions</h3>
+      <PatchNotes product="wanted" />
     </div>
   </section>
 

@@ -2,6 +2,7 @@
 import AccountLayout from '../../layouts/AccountLayout.astro';
 import Alert from '../../components/account/Alert.astro';
 import { authenticate, createSession, rateLimited, safeNext } from '../../server/auth';
+import { emailEnabled } from '../../server/mail';
 import { field, clientIp } from '../../server/forms';
 export const prerender = false;
 
@@ -9,6 +10,7 @@ const { accountsEnabled, user } = Astro.locals;
 const next = safeNext(Astro.url.searchParams.get('next'));
 if (accountsEnabled && user) return Astro.redirect(next, 303);
 
+const reset = Astro.url.searchParams.get('notice') === 'reset';
 let error = '';
 let email = '';
 if (accountsEnabled && Astro.request.method === 'POST') {
@@ -32,6 +34,7 @@ if (accountsEnabled && Astro.request.method === 'POST') {
   <div class="auth panel">
     <h1>Sign in</h1>
     <p class="muted">Sign in to submit and track requests, and to apply for roles.</p>
+    {reset && !error && <Alert tone="ok"><p>Your password has been changed. Sign in with your new password.</p></Alert>}
     {error && <Alert><p>{error}</p></Alert>}
     <form method="post" class="form-stack" novalidate>
       <input type="hidden" name="next" value={next} />
@@ -45,6 +48,7 @@ if (accountsEnabled && Astro.request.method === 'POST') {
       </div>
       <button class="btn" type="submit">Sign in</button>
     </form>
+    {emailEnabled() && <p class="auth__alt small"><a href="/account/forgot">Forgotten your password?</a></p>}
     <p class="auth__alt small">New here? <a href={`/account/register${next !== '/account' ? `?next=${encodeURIComponent(next)}` : ''}`}>Create an account</a></p>
   </div>
 </AccountLayout>

@@ -31,13 +31,18 @@ DATABASE_URL=file:./data/bai.db ADMIN_EMAILS=you@example.com npm start
 - `ADMIN_EMAILS` — comma-separated; these accounts become admins when they register or sign in.
   Admins can then change anyone's role under **Users & roles**.
 
+- `SMTP_URL`, `MAIL_FROM` — optional. When both are set, people can reset a forgotten
+  password by email, and are told when a team replies to or updates their request (they can
+  opt out in account settings; the message itself is never emailed). If unset, no email is
+  sent and the "forgotten password" link is hidden.
+- `SITE_URL` — base address for links in emails; defaults to `https://bai.studio`.
+
 Roles: `user`, `admin`, `legal`, `privacy`, `careers`, and one team per product
 (`travelut`, `headway`, `jamtime`, `glow`, `wanted`). Requests are routed by category:
 general/business → admin, support → the chosen product's team, privacy → privacy,
 legal → legal, careers (applications) → careers. Staff see and reply to their team's
-inbox at `/staff`; admins see everything and can manage news posts and career postings
-under `/admin`. No emails are sent — replies appear only in the account dashboard, and the
-site's contact routes all point to the online request form.
+inbox at `/staff`; admins see everything and can manage news posts, game patch notes and
+career postings under `/admin`. The site's contact routes all point to the online request form.
 
 Applications (and speculative careers requests) require a CV upload: PDF, DOC or DOCX up to
 5 MB, checked by file signature and stored in the database. Admins can ban accounts from
@@ -53,7 +58,8 @@ src/
     products.ts    Product portfolio, themes, external links
     people.ts      Leadership, board and team definitions
     careers.ts     Vacancies (empty list → "no current vacancies" state)
-    glow.ts        Glow patch notes & dev announcements
+    glow.ts        Glow dev announcements
+    patchNotes.ts  Patch notes for each game
   content/news/    News posts (Markdown, validated by src/content.config.ts)
   components/      Reusable UI (Header, Footer, cards, Icon, EmptyState…)
   layouts/         BaseLayout, ProductLayout, LegalLayout
@@ -74,4 +80,6 @@ Confirm the contact addresses in `src/data/site.ts` are live mailboxes.
 - **News:** add a Markdown file to `src/content/news/` with `title`, `summary`, `date`, `category`.
 - **News / vacancies (with accounts):** admins can publish from `/admin/news` and `/admin/careers`.
 - **Vacancy:** add an object to `vacancies` in `src/data/careers.ts`; filters update automatically.
-- **Patch notes:** add to `patchNotes` in `src/data/glow.ts` (newest first).
+- **Patch notes:** admins can publish from `/admin/patch-notes`; without accounts, add to `src/data/patchNotes.ts`.
+- **Game:** give a product a `playUrl` in `src/data/products.ts`, and artwork in `src/pages/games.astro`, to list it on `/games`.
+- **Link previews:** `public/og/` holds the social images; `ogImage` in `src/data/products.ts` sets one per product.

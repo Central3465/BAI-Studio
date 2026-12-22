@@ -21,7 +21,7 @@ export const site = {
   },
 
   /** Date the current policy documents were last reviewed (ISO). */
-  policiesUpdated: '2026-12-12',
+  policiesUpdated: '2026-12-22',
 };
 
 export type NavLink = { label: string; href: string; description?: string };
@@ -47,6 +47,7 @@ export const primaryNav: NavGroup[] = [
       { label: 'JamTime', href: '/products/jamtime', description: 'Local-first music practice tracking' },
       { label: 'Glow', href: '/products/glow', description: 'Roblox adventure — in beta' },
       { label: 'WANTED', href: '/products/wanted', description: 'Open-city police chases on Roblox' },
+      { label: 'Games', href: '/games', description: 'All our Roblox games in one place' },
       { label: 'All products', href: '/products', description: 'The full portfolio' },
     ],
   },
@@ -75,6 +76,7 @@ export const footerNav: { heading: string; links: NavLink[] }[] = [
       { label: 'JamTime', href: '/products/jamtime' },
       { label: 'Glow', href: '/products/glow' },
       { label: 'WANTED', href: '/products/wanted' },
+      { label: 'All games', href: '/games' },
       { label: 'Magic Interactive', href: '/magic-interactive' },
     ],
   },

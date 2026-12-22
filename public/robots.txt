@@ -1,2 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /account
+Disallow: /admin
+Disallow: /staff
+Disallow: /api
+
+Sitemap: https://bai.studio/sitemap-index.xml

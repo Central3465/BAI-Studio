@@ -4,6 +4,7 @@ import Alert from '../../../components/account/Alert.astro';
 import Notice from '../../../components/Notice.astro';
 import { createRequest } from '../../../server/requests';
 import { CATEGORIES, PRODUCTS, TEAM_LABELS, isCategory, isProduct, teamFor } from '../../../server/roles';
+import { emailEnabled } from '../../../server/mail';
 import { field, type Errors } from '../../../server/forms';
 import { readCv, CV_ACCEPT, type Attachment } from '../../../server/attachments';
 export const prerender = false;
@@ -45,7 +46,7 @@ const routing = Object.fromEntries(
   Object.keys(CATEGORIES).map((c) => [c, TEAM_LABELS[teamFor(c as keyof typeof CATEGORIES, null)]])
 );
 ---
-<AccountLayout title="New request" lead="Your request goes straight to the right team. Replies appear in your account — we don't send emails.">
+<AccountLayout title="New request" lead={`Your request goes straight to the right team. Replies appear in your account${emailEnabled() ? ', and we’ll email you when there’s one to read' : ''}.`}>
   {user?.banned ? (
     <div class="panel"><p>Your account has been restricted, so you can’t submit new requests. You can still view your existing requests from your <a href="/account">dashboard</a>.</p></div>
   ) : (

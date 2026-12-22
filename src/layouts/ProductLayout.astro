@@ -17,11 +17,12 @@ const p = getProduct(slug);
 const idx = products.findIndex((x) => x.slug === slug);
 const next = products[(idx + 1) % products.length];
 ---
-<BaseLayout title={p.name} description={p.summary} bodyClass={`product product--${p.slug}`}>
+<BaseLayout title={p.name} description={p.summary} image={p.ogImage} bodyClass={`product product--${p.slug}`}>
   <div class="product-scope" style={`--p-accent:${p.theme.accent};--p-accent-ink:${p.theme.accentInk};--p-tint:${p.theme.tint}`}>
     <section class:list={['p-hero', `p-hero--${tone}`]}>
       <slot name="hero-bg" />
-      <div class="container p-hero__inner">
+      <div class:list={['container', 'p-hero__inner', { 'p-hero__inner--media': Astro.slots.has('hero-media') }]}>
+        <div>
         <Breadcrumbs items={[{ label: 'Products', href: '/products' }, { label: p.name }]} inverse={tone === 'dark'} />
         <div class="p-hero__meta">
           <span class="p-hero__icon"><Icon name={p.icon} size={22} /></span>
@@ -40,6 +41,8 @@ const next = products[(idx + 1) % products.length];
           </slot>
         </div>
         <p class="p-hero__by">A product of <a href="/about">BAI Studio</a></p>
+        </div>
+        <slot name="hero-media" />
       </div>
     </section>
 
@@ -60,6 +63,9 @@ const next = products[(idx + 1) % products.length];
 <style>
   .p-hero { position: relative; overflow: hidden; padding-block: var(--s-8) var(--s-9); background: color-mix(in srgb, var(--p-accent) var(--tint-mix), var(--paper)); border-bottom: 1px solid var(--line); }
   .p-hero__inner { position: relative; z-index: 1; }
+  @media (max-width: 960px) { .p-hero__inner--media { display: grid; gap: var(--s-6); } }
+  @media (min-width: 961px) { .p-hero__inner--media { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-8); align-items: center; } }
+  .p-hero__inner :global(.p-hero__art) { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-lg); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 24px 60px rgb(0 0 0 / 0.45); }
   .p-hero h1 { max-width: 20ch; font-size: clamp(2.125rem, 1.6rem + 2.2vw, 3.25rem); }
   .p-hero .lead { margin-bottom: var(--s-6); }
   .p-hero__meta { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-5); }

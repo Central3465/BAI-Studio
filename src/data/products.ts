@@ -5,6 +5,8 @@
 
 export type ProductLink = { label: string; href: string };
 
+export type OgImage = { src: string; width: number; height: number; alt: string };
+
 export type Product = {
   slug: string;
   name: string;
@@ -16,6 +18,10 @@ export type Product = {
   icon: string;
   highlights: string[];
   links: ProductLink[];
+  /** Set for games: where to play. Also lists the product on /games. */
+  playUrl?: string;
+  /** Social preview image in /public, if the product has its own. */
+  ogImage?: OgImage;
 };
 
 /** Roblox experience URLs. Glow was formerly called Glowroot Hollow. */
@@ -73,6 +79,8 @@ export const products: Product[] = [
     icon: 'sprout',
     highlights: ['Exploration and collecting', 'Survival-inspired gameplay', 'Special abilities', 'Beta updates'],
     links: [{ label: 'Play on Roblox', href: glowRobloxUrl }],
+    playUrl: glowRobloxUrl,
+    ogImage: { src: '/og/glow.jpg', width: 1200, height: 630, alt: 'Three Glow characters standing in front of a glowing blue tree at night' },
   },
   {
     slug: 'wanted',
@@ -85,8 +93,12 @@ export const products: Product[] = [
     icon: 'car',
     highlights: ['Five-star police pursuits', 'Player bounties', 'PC, mobile and gamepad', 'Cosmetic-only shop'],
     links: [{ label: 'Play on Roblox', href: wantedRobloxUrl }],
+    playUrl: wantedRobloxUrl,
+    ogImage: { src: '/og/wanted.jpg', width: 768, height: 403, alt: 'A red car speeding away from police cars in WANTED' },
   },
 ];
+
+export const games = products.filter((p) => p.playUrl);
 
 export const getProduct = (slug: string) => {
   const p = products.find((x) => x.slug === slug);

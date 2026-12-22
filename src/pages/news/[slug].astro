@@ -18,7 +18,7 @@ const { Content } = await render(post);
 const product = post.data.product ? products.find((p) => p.slug === post.data.product) : undefined;
 const related = (await getNews()).filter((p) => p.id !== post.id).slice(0, 3);
 ---
-<BaseLayout title={post.data.title} description={post.data.summary}>
+<BaseLayout title={post.data.title} description={post.data.summary} image={product?.ogImage}>
   <article>
     <header class="article-head">
       <div class="container container--narrow">

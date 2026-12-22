@@ -1,0 +1,62 @@
+---
+import AccountLayout from '../../../layouts/AccountLayout.astro';
+import Alert from '../../../components/account/Alert.astro';
+import PatchNoteForm from '../../../components/account/PatchNoteForm.astro';
+import EmptyState from '../../../components/EmptyState.astro';
+import { requireAdmin } from '../../../server/guard';
+import { createPatchNote, emptyPatchNote, listPatchNotes, readPatchNote } from '../../../server/patchNotes';
+import { PRODUCTS } from '../../../server/roles';
+import type { Errors } from '../../../server/forms';
+import { formatDate } from '../../../lib/format';
+export const prerender = false;
+
+const deny = requireAdmin(Astro);
+if (deny) return deny;
+const { accountsEnabled, user } = Astro.locals;
+
+let values = emptyPatchNote();
+let errors: Errors = {};
+if (accountsEnabled && user && Astro.request.method === 'POST') {
+  const r = readPatchNote(await Astro.request.formData());
+  values = r.input;
+  errors = r.errors;
+  if (!Object.keys(errors).length) {
+    createPatchNote(r.input);
+    return Astro.redirect('/admin/patch-notes?notice=created', 303);
+  }
+  Astro.response.status = 400;
+}
+const notes = accountsEnabled ? listPatchNotes() : [];
+const notice = { created: 'Patch notes saved.', updated: 'Patch notes updated.', deleted: 'Patch notes deleted.' }[Astro.url.searchParams.get('notice') ?? ''];
+---
+<AccountLayout title="Patch notes" lead="Published patch notes appear on the game's page, newest first.">
+  {notice && <Alert tone="ok"><p>{notice}</p></Alert>}
+  <section class="panel" aria-labelledby="notes-h">
+    <h2 id="notes-h">All patch notes</h2>
+    {notes.length === 0 ? (
+      <EmptyState icon="file" title="No patch notes yet" text="Patch notes you create below will be listed here." />
+    ) : (
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th scope="col">Title</th><th scope="col">Game</th><th scope="col">Version</th><th scope="col">Released</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            {notes.map((n) => (
+              <tr>
+                <td><a href={`/admin/patch-notes/${n.id}`}>{n.title}</a></td>
+                <td>{PRODUCTS[n.product as keyof typeof PRODUCTS] ?? n.product}</td>
+                <td class="mono">{n.version}</td>
+                <td class="nowrap muted">{formatDate(n.released_on)}</td>
+                <td><span class={`pill pill--${n.published ? 'published' : 'draft'}`}>{n.published ? 'Published' : 'Draft'}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
+  <section class="panel" aria-labelledby="new-h">
+    <h2 id="new-h">New patch notes</h2>
+    {Object.keys(errors).length > 0 && <Alert><p>Please correct the highlighted fields.</p></Alert>}
+    <PatchNoteForm values={values} errors={errors} submit="Save patch notes" />
+  </section>
+</AccountLayout>

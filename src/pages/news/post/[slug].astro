@@ -15,7 +15,7 @@ if (!post || (!post.published && user?.role !== 'admin')) return Astro.rewrite('
 const product = post.product ? products.find((p) => p.slug === post.product) : undefined;
 const date = post.published_at ?? post.created_at;
 ---
-<BaseLayout title={post.title} description={post.summary} noindex={!post.published}>
+<BaseLayout title={post.title} description={post.summary} image={product?.ogImage} noindex={!post.published}>
   <article>
     <header class="article-head">
       <div class="container container--narrow">

@@ -1,0 +1,56 @@
+---
+import AccountLayout from '../../../layouts/AccountLayout.astro';
+import Alert from '../../../components/account/Alert.astro';
+import PatchNoteForm from '../../../components/account/PatchNoteForm.astro';
+import { requireAdmin } from '../../../server/guard';
+import { deletePatchNote, emptyPatchNote, getPatchNote, readPatchNote, updatePatchNote } from '../../../server/patchNotes';
+import { field, type Errors } from '../../../server/forms';
+export const prerender = false;
+
+const deny = requireAdmin(Astro);
+if (deny) return deny;
+const id = Number(Astro.params.id);
+const note = Astro.locals.accountsEnabled && Number.isInteger(id) ? getPatchNote(id) : undefined;
+if (Astro.locals.accountsEnabled && !note) return new Response(null, { status: 404 });
+
+let values = note ? { ...note, published: !!note.published } : emptyPatchNote();
+let errors: Errors = {};
+if (note && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (field(form, 'action', 10) === 'delete') {
+    deletePatchNote(note.id);
+    return Astro.redirect('/admin/patch-notes?notice=deleted', 303);
+  }
+  const r = readPatchNote(form);
+  values = { ...values, ...r.input };
+  errors = r.errors;
+  if (!Object.keys(errors).length) {
+    updatePatchNote(note.id, r.input);
+    return Astro.redirect('/admin/patch-notes?notice=updated', 303);
+  }
+  Astro.response.status = 400;
+}
+---
+<AccountLayout title="Edit patch notes">
+  {note && (
+    <>
+      <p class="small"><a href="/admin/patch-notes">← All patch notes</a> · <a href={`/products/${note.product}#updates`}>View game page</a></p>
+      <section class="panel">
+        {Object.keys(errors).length > 0 && <Alert><p>Please correct the highlighted fields.</p></Alert>}
+        <PatchNoteForm values={values} errors={errors} submit="Save changes" />
+      </section>
+      <section class="panel">
+        <h2>Delete patch notes</h2>
+        <form method="post" data-confirm="Delete these patch notes permanently?">
+          <input type="hidden" name="action" value="delete" />
+          <button class="btn btn--danger" type="submit">Delete patch notes</button>
+        </form>
+      </section>
+    </>
+  )}
+</AccountLayout>
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-confirm]').forEach((f) =>
+    f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm!)) e.preventDefault(); })
+  );
+</script>

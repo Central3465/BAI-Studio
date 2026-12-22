@@ -119,6 +119,29 @@ const MIGRATIONS: string[] = [
   UPDATE postings SET team = REPLACE(team, 'Glowroot Hollow', 'Glow') WHERE team LIKE '%Glowroot Hollow%';
   UPDATE posts SET product = 'glow' WHERE product = 'glowroot-hollow';
   `,
+  // v4 — email preferences, password resets and game patch notes
+  `
+  ALTER TABLE users ADD COLUMN notify_email INTEGER NOT NULL DEFAULT 1;
+
+  CREATE TABLE password_resets (
+    id TEXT PRIMARY KEY,                 -- SHA-256 of the emailed token
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TEXT NOT NULL
+  );
+  CREATE INDEX password_resets_user ON password_resets(user_id);
+
+  CREATE TABLE patch_notes (
+    id INTEGER PRIMARY KEY,
+    product TEXT NOT NULL,
+    version TEXT NOT NULL,
+    title TEXT NOT NULL,
+    released_on TEXT NOT NULL,
+    changes TEXT NOT NULL,               -- one "Kind: text" per line
+    published INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL
+  );
+  CREATE INDEX patch_notes_product ON patch_notes(product, published);
+  `,
 ];
 
 function migrate(d: DatabaseSync) {

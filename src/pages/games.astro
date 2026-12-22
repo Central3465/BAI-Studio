@@ -1,0 +1,71 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import NewsCard from '../components/NewsCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { games } from '../data/products';
+import { requestLink } from '../data/site';
+import { getNews } from '../lib/news';
+import glowArt from '../assets/games/glow/heroes.webp';
+import wantedArt from '../assets/games/wanted/surrounded.png';
+
+const art: Record<string, { src: ImageMetadata; alt: string }> = {
+  glow: { src: glowArt, alt: 'Three Glow characters in front of a glowing blue tree at night' },
+  wanted: { src: wantedArt, alt: 'A wanted player surrounded by police cars in a city at night' },
+};
+const news = (await getNews()).filter((p) => games.some((g) => g.slug === p.data.product)).slice(0, 3);
+---
+<BaseLayout title="Games" description={`Roblox games by BAI Studio: ${games.map((g) => g.name).join(' and ')}.`} image={games[0].ogImage}>
+  <PageHeader
+    eyebrow="Games"
+    title="Our Roblox games"
+    lead="Save a dying forest or outrun the police. Pick a game and play on Roblox."
+    crumbs={[{ label: 'Products', href: '/products' }, { label: 'Games' }]}
+  />
+
+  <section class="section">
+    <div class="container grid grid--2">
+      {games.map((g) => (
+        <article class="game">
+          {art[g.slug] && <Image src={art[g.slug].src} alt={art[g.slug].alt} widths={[480, 768, 1200]} sizes="(max-width: 720px) 100vw, 620px" loading="eager" />}
+          <div class="game__body">
+            <div class="game__head"><h2>{g.name}</h2><StatusBadge status={g.status} /></div>
+            <p>{g.summary}</p>
+            <div class="btn-row">
+              <a href={g.playUrl} class="btn" target="_blank" rel="noopener">Play {g.name} <Icon name="external" size={16} /><span class="visually-hidden"> on Roblox (opens in a new tab)</span></a>
+              <a href={`/products/${g.slug}`} class="btn btn--secondary">About {g.name}</a>
+              <a href={`/products/${g.slug}#updates`} class="btn btn--ghost">Patch notes</a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {news.length > 0 && (
+    <section class="section section--subtle">
+      <div class="container">
+        <div class="section-head"><h2>Game news</h2></div>
+        <div class="grid grid--3">{news.map((post) => <NewsCard post={post} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <CtaBand title="Found a bug or have an idea?" text="Tell the team behind the game. Player feedback shapes what we work on next.">
+    <a href={requestLink('support')} class="btn btn--light">Send feedback</a>
+  </CtaBand>
+</BaseLayout>
+
+<style>
+  .game { display: flex; flex-direction: column; overflow: hidden; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .game img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .game__body { display: flex; flex-direction: column; flex: 1; padding: var(--s-6); }
+  .game__head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); margin-bottom: var(--s-3); }
+  .game__head h2 { margin: 0; }
+  .game__body p { color: var(--text-muted); }
+  .game__body .btn-row { margin-top: auto; }
+</style>

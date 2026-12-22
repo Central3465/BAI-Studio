@@ -1,0 +1,53 @@
+---
+import AccountLayout from '../../layouts/AccountLayout.astro';
+import Alert from '../../components/account/Alert.astro';
+import { rateLimited, requestPasswordReset } from '../../server/auth';
+import { emailEnabled } from '../../server/mail';
+import { field, clientIp, EMAIL_RE } from '../../server/forms';
+export const prerender = false;
+
+const { accountsEnabled } = Astro.locals;
+const available = emailEnabled();
+let error = '';
+let email = '';
+let sent = false;
+if (accountsEnabled && available && Astro.request.method === 'POST') {
+  email = field(await Astro.request.formData(), 'email', 254).toLowerCase();
+  if (!EMAIL_RE.test(email)) error = 'Enter a valid email address.';
+  else if (rateLimited(`forgot:${clientIp(Astro.request, Astro.clientAddress)}`)) error = 'Too many attempts. Please wait 15 minutes and try again.';
+  else {
+    // Per-address limit too, so nobody can flood an inbox. Silent, like an unknown address.
+    if (!rateLimited(`forgot-email:${email}`, 3, 60 * 60_000)) requestPasswordReset(email);
+    sent = true;
+  }
+  if (error) Astro.response.status = 400;
+}
+---
+<AccountLayout title="Reset your password" bare>
+  <div class="auth panel">
+    <h1>Reset your password</h1>
+    {!available ? (
+      <p>Password reset by email isn’t available at the moment.</p>
+    ) : sent ? (
+      <Alert tone="ok"><p>If there’s an account for {email}, we’ve sent it a link to choose a new password. The link works for one hour. Check your spam folder if it doesn’t arrive.</p></Alert>
+    ) : (
+      <>
+        <p class="muted">Enter your email address and we’ll send you a link to choose a new password.</p>
+        {error && <Alert><p>{error}</p></Alert>}
+        <form method="post" class="form-stack" novalidate>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" required value={email} />
+          </div>
+          <button class="btn" type="submit">Send reset link</button>
+        </form>
+      </>
+    )}
+    <p class="auth__alt small"><a href="/account/sign-in">Back to sign in</a></p>
+  </div>
+</AccountLayout>
+
+<style>
+  .auth h1 { font-size: var(--fs-xl); margin-bottom: var(--s-2); }
+  .auth__alt { margin: var(--s-5) 0 0; color: var(--text-muted); }
+</style>

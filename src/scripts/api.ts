@@ -1,3 +1,5 @@
+import type { PatchNote } from '../data/patchNotes';
+
 /**
  * Fetch helper for static pages that enhance themselves with server data.
  * `unavailable` means there is no server or accounts are disabled (404/503):
@@ -43,3 +45,14 @@ export const newsCardHtml = (p: ApiPost) => `
 
 let session: Promise<ApiResult<{ enabled: boolean; user: { name: string; role: string; staff: boolean } | null }>> | undefined;
 export const getSession = () => (session ??= getJson('/api/session'));
+
+/** Shared by PatchNotes.astro at build time and its client script. */
+export const patchNoteHtml = (n: PatchNote) => `
+  <div class="patch__head">
+    <span class="badge badge--plain mono">v${esc(n.version)}</span>
+    <time class="mono small muted" datetime="${esc(n.date)}">${esc(formatDate(n.date))}</time>
+  </div>
+  <h4>${esc(n.title)}</h4>
+  <ul class="patch__changes" role="list">
+    ${n.changes.map((c) => `<li><span class="patch__kind patch__kind--${esc(c.kind.toLowerCase())}">${esc(c.kind)}</span> ${esc(c.text)}</li>`).join('')}
+  </ul>`;

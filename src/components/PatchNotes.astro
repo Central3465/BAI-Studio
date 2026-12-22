@@ -1,0 +1,53 @@
+---
+import Icon from './Icon.astro';
+import { patchNotes } from '../data/patchNotes';
+import { patchNoteHtml } from '../scripts/api';
+interface Props { product: string }
+const { product } = Astro.props;
+const notes = patchNotes[product] ?? [];
+---
+<div data-patch-notes={product}>
+  <ol class="patches" role="list" hidden={!notes.length}>
+    {notes.map((n) => <li class="card" data-date={n.date} set:html={patchNoteHtml(n)} />)}
+  </ol>
+  <div class="empty-state" role="status" hidden={!!notes.length}>
+    <Icon name="file" />
+    <h4>No patch notes published yet</h4>
+    <p>Each update will be listed here with what's new, what's improved and what's fixed.</p>
+  </div>
+</div>
+
+<style is:global>
+  .patches { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
+  .patches[hidden], [data-patch-notes] .empty-state[hidden] { display: none; }
+  .patches > li { margin: 0; }
+  .patches h4 { margin: var(--s-2) 0; }
+  .patch__head { display: flex; gap: var(--s-3); align-items: center; }
+  .patch__changes { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); font-size: var(--fs-sm); }
+  .patch__kind { display: inline-block; min-width: 5.5em; font: 500 var(--fs-xs) var(--font-mono); color: var(--ink-600); }
+  .patch__kind--new { color: var(--ok); }
+  .patch__kind--fixed { color: var(--brand); }
+  .patch__kind--balance { color: var(--warn); }
+  [data-patch-notes] .empty-state h4 { margin: 0; }
+</style>
+
+<script>
+  import { getJson, patchNoteHtml } from '../scripts/api';
+  import type { PatchNote } from '../data/patchNotes';
+
+  document.querySelectorAll<HTMLElement>('[data-patch-notes]').forEach(async (root) => {
+    const res = await getJson<{ notes: PatchNote[] }>(`/api/patch-notes?product=${root.dataset.patchNotes}`);
+    if (res.status !== 'ok' || !res.data.notes.length) return;
+    const list = root.querySelector<HTMLElement>('.patches')!;
+    for (const n of res.data.notes) {
+      const li = document.createElement('li');
+      li.className = 'card';
+      li.dataset.date = n.date;
+      li.innerHTML = patchNoteHtml(n);
+      list.append(li);
+    }
+    ([...list.children] as HTMLElement[]).sort((a, b) => b.dataset.date!.localeCompare(a.dataset.date!)).forEach((el) => list.append(el));
+    list.hidden = false;
+    root.querySelector<HTMLElement>('.empty-state')!.hidden = true;
+  });
+</script>

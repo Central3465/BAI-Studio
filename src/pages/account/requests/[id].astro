@@ -4,6 +4,7 @@ import Alert from '../../../components/account/Alert.astro';
 import StatusPill from '../../../components/account/StatusPill.astro';
 import { getRequest, getMessages, canView, canHandle, isRequester, addReply, setStatus } from '../../../server/requests';
 import { CATEGORIES, PRODUCTS, TEAM_LABELS, STAFF_STATUS, isStatus } from '../../../server/roles';
+import { emailEnabled, notifyRequester } from '../../../server/mail';
 import { field, type Errors } from '../../../server/forms';
 import { listAttachments, formatSize } from '../../../server/attachments';
 import Icon from '../../../components/Icon.astro';
@@ -30,7 +31,10 @@ if (req && user && Astro.request.method === 'POST') {
   const action = field(form, 'action', 20);
   if (action === 'status' && handler) {
     const s = field(form, 'status', 20);
-    if (isStatus(s)) setStatus(req.id, s);
+    if (isStatus(s) && s !== req.status) {
+      setStatus(req.id, s);
+      if (!requester) notifyRequester(req, { status: s });
+    }
     return Astro.redirect(`/account/requests/${req.id}?notice=status`, 303);
   }
   if (action === 'reply') {
@@ -43,6 +47,7 @@ if (req && user && Astro.request.method === 'POST') {
       // Staff who are also the requester reply as the requester on their own request.
       const asStaff = handler && !requester;
       addReply(user, req, draft, asStaff, asStaff && isStatus(s) ? s : undefined);
+      if (asStaff) notifyRequester(req, { reply: true });
       return Astro.redirect(`/account/requests/${req.id}?notice=replied#latest`, 303);
     }
   }
@@ -123,7 +128,7 @@ const back = handler && !requester ? { href: '/staff', label: 'Team inbox' } : {
             )}
             <button class="btn" type="submit">Send reply</button>
           </div>
-          <p class="hint">{handler && !requester ? 'The requester sees your reply in their account. No email is sent.' : 'The team sees your reply in their inbox.'}</p>
+          <p class="hint">{handler && !requester ? `The requester sees your reply in their account.${emailEnabled() ? ' They’re also emailed a link to it, unless they’ve turned that off.' : ' No email is sent.'}` : 'The team sees your reply in their inbox.'}</p>
         </form>
       )}
     </>

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type { AstroCookies } from 'astro';
-import { getDb } from './db';
+import { getDb, tx } from './db';
+import { sendPasswordChanged, sendPasswordReset } from './mail';
 import { isStaff, type Role } from './roles';
 
 export const SESSION_COOKIE = 'bai_session';
@@ -63,7 +64,9 @@ export function destroySession(cookies: AstroCookies) {
 }
 
 export function pruneExpiredSessions() {
-  getDb()?.prepare("DELETE FROM sessions WHERE expires_at < ?").run(new Date().toISOString());
+  const now = new Date().toISOString();
+  getDb()?.prepare('DELETE FROM sessions WHERE expires_at < ?').run(now);
+  getDb()?.prepare('DELETE FROM password_resets WHERE expires_at < ?').run(now);
 }
 
 // ---------- Accounts ----------
@@ -95,6 +98,49 @@ export function authenticate(email: string, password: string): number | null {
     db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(row.id);
   }
   return row.id;
+}
+
+// ---------- Password resets ----------
+const RESET_MINUTES = 60;
+
+/** Emails a single-use link if the account exists. Callers must show the same message either way. */
+export function requestPasswordReset(email: string) {
+  const db = getDb()!;
+  const user = db.prepare('SELECT id, email FROM users WHERE email = ?').get(email) as { id: number; email: string } | undefined;
+  if (!user) return;
+  const token = crypto.randomBytes(32).toString('base64url');
+  tx(db, () => {
+    db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(user.id); // only the newest link works
+    db.prepare('INSERT INTO password_resets (id, user_id, expires_at) VALUES (?, ?, ?)')
+      .run(sha256(token), user.id, new Date(Date.now() + RESET_MINUTES * 60_000).toISOString());
+  });
+  sendPasswordReset(user.email, token);
+}
+
+const resetUserId = (token: string) =>
+  (getDb()!.prepare('SELECT user_id FROM password_resets WHERE id = ? AND expires_at > ?').get(sha256(token), new Date().toISOString()) as
+    | { user_id: number }
+    | undefined)?.user_id;
+
+export const isResetTokenValid = (token: string) => resetUserId(token) !== undefined;
+
+/** Sets the new password, uses up the link and signs the account out everywhere. */
+export function resetPassword(token: string, password: string): boolean {
+  const userId = resetUserId(token);
+  if (userId === undefined) return false;
+  setPassword(userId, password);
+  return true;
+}
+
+export function setPassword(userId: number, password: string) {
+  const db = getDb()!;
+  const hash = hashPassword(password);
+  tx(db, () => {
+    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, userId);
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId);
+    db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(userId);
+  });
+  sendPasswordChanged((db.prepare('SELECT email FROM users WHERE id = ?').get(userId) as { email: string }).email);
 }
 
 // ---------- Rate limiting (in-memory, per IP + action) ----------

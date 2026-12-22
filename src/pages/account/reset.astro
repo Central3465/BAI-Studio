@@ -1,0 +1,59 @@
+---
+import AccountLayout from '../../layouts/AccountLayout.astro';
+import Alert from '../../components/account/Alert.astro';
+import { destroySession, isResetTokenValid, rateLimited, resetPassword } from '../../server/auth';
+import { field, clientIp, type Errors } from '../../server/forms';
+export const prerender = false;
+
+const { accountsEnabled } = Astro.locals;
+const token = (Astro.url.searchParams.get('token') ?? '').slice(0, 100);
+let valid = accountsEnabled && isResetTokenValid(token);
+const errors: Errors = {};
+if (valid && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const password = field(form, 'password', 200);
+  if (rateLimited(`reset:${clientIp(Astro.request, Astro.clientAddress)}`)) errors.form = 'Too many attempts. Please wait 15 minutes and try again.';
+  else if (password.length < 10) errors.password = 'Use at least 10 characters.';
+  else if (password !== field(form, 'confirm', 200)) errors.confirm = 'The passwords don’t match.';
+  else if (resetPassword(token, password)) {
+    destroySession(Astro.cookies);
+    return Astro.redirect('/account/sign-in?notice=reset', 303);
+  } else valid = false;
+}
+if (accountsEnabled && (!valid || Object.keys(errors).length)) Astro.response.status = 400;
+const invalid = (k: string) => (errors[k] ? { 'data-invalid': '' } : {});
+---
+<AccountLayout title="Choose a new password" bare>
+  <div class="auth panel">
+    <h1>Choose a new password</h1>
+    {!valid ? (
+      <>
+        <Alert><p>This link has expired or has already been used.</p></Alert>
+        <a class="btn" href="/account/forgot">Send a new link</a>
+      </>
+    ) : (
+      <>
+        <p class="muted">You’ll be signed out on every device.</p>
+        {errors.form && <Alert><p>{errors.form}</p></Alert>}
+        <form method="post" class="form-stack" novalidate>
+          <div class="field" {...invalid('password')}>
+            <label for="password">New password</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="10" required aria-describedby="pw-hint pw-err" />
+            <p class="hint" id="pw-hint">At least 10 characters.</p>
+            <p class="error" id="pw-err">{errors.password}</p>
+          </div>
+          <div class="field" {...invalid('confirm')}>
+            <label for="confirm">Confirm new password</label>
+            <input class="input" id="confirm" name="confirm" type="password" autocomplete="new-password" required aria-describedby="cf-err" />
+            <p class="error" id="cf-err">{errors.confirm}</p>
+          </div>
+          <button class="btn" type="submit">Save new password</button>
+        </form>
+      </>
+    )}
+  </div>
+</AccountLayout>
+
+<style>
+  .auth h1 { font-size: var(--fs-xl); margin-bottom: var(--s-2); }
+</style>

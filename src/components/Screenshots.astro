@@ -1,0 +1,33 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+interface Props { title: string; shots: { src: ImageMetadata; alt: string; caption: string }[] }
+const { title, shots } = Astro.props;
+---
+<section class="section section--tight shots">
+  <div class="container">
+    <p class="eyebrow">Screenshots</p>
+    <h2>{title}</h2>
+    <ul class="grid grid--3 shots__list" role="list">
+      {shots.map((s) => (
+        <li>
+          <figure>
+            <a href={s.src.src} target="_blank" rel="noopener">
+              <Image src={s.src} alt={s.alt} widths={[400, 768]} sizes="(max-width: 720px) 100vw, 400px" />
+              <span class="visually-hidden"> (view full size, opens in a new tab)</span>
+            </a>
+            <figcaption>{s.caption}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .shots__list { list-style: none; margin: var(--s-5) 0 0; padding: 0; }
+  .shots__list li, .shots__list figure { margin: 0; }
+  .shots__list a { display: block; border-radius: var(--radius-lg); overflow: hidden; }
+  .shots__list img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .shots__list figcaption { margin-top: var(--s-3); font-size: var(--fs-sm); color: var(--text-muted); }
+</style>
