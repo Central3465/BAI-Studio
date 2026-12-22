@@ -76,7 +76,7 @@ export const products: Product[] = [
       'A survival horror game on Roblox. The light is fading and something is hunting in the shadows. Collect magical orbs, survive the Glooms and save the last tree.',
     status: 'Beta',
     theme: { accent: '#8A5A0F', accentInk: '#ffffff', tint: '#FBF6EA' },
-    icon: 'sprout',
+    icon: 'ghost',
     highlights: ['Survival horror', 'Hunted by the Glooms', 'Special abilities', 'Beta updates'],
     links: [{ label: 'Play on Roblox', href: glowRobloxUrl }],
     playUrl: glowRobloxUrl,

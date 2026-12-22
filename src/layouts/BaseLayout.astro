@@ -11,10 +11,12 @@ interface Props {
   /** Optional class applied to <body>, e.g. for product themes. */
   bodyClass?: string;
   noindex?: boolean;
+  /** Browser toolbar colour for pages that look the same in light and dark mode. */
+  themeColor?: string;
   /** Social preview image. Defaults to the company card. */
   image?: OgImage;
 }
-const { title, description = site.description, bodyClass, noindex = false, image = { src: '/og/default.png', width: 1200, height: 630, alt: `${site.name}: ${site.tagline}` } } = Astro.props;
+const { title, description = site.description, bodyClass, noindex = false, themeColor, image = { src: '/og/default.png', width: 1200, height: 630, alt: `${site.name}: ${site.tagline}` } } = Astro.props;
 const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).toString();
 ---
@@ -28,8 +30,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).toString()
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#10151d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content={themeColor ?? '#ffffff'} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={themeColor ?? '#10151d'} media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />

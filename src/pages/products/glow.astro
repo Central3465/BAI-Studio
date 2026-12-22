@@ -32,6 +32,7 @@ const mechanics = [
 <ProductLayout
   slug="glow"
   tone="dark"
+  themeColor="#070d0a"
   title="The light is fading. You aren’t alone in the dark."
   lead="Glow is a survival horror game on Roblox. Deep in Glowroot Hollow, the last tree is dying and something is hunting in the shadows. Collect magical orbs, survive the Glooms and bring back the light."
 >
@@ -157,6 +158,7 @@ const mechanics = [
   </section>
 
   <section class="section section--tight gr-play">
+    <div class="gr-eyes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <div class="container gr-play__inner">
       <div>
         <h2 class="gr-title">Ready to enter the Hollow?</h2>
@@ -168,7 +170,22 @@ const mechanics = [
 </ProductLayout>
 
 <style>
-  /* Glow complementary identity — scoped to this page. */
+  /* Glow complementary identity — scoped to this page. It is a horror game, so
+     the whole page is dark whatever the visitor's system setting. */
+  :global(:root:has(body.product--glow)) { color-scheme: dark; }
+  :global(body.product--glow) {
+    --ink-900: #f1f4ee; --ink-800: #e0e6de; --ink-700: #c6d0c7; --ink-600: #a7b5aa; --ink-500: #8b9a8f; --ink-300: #48564c;
+    --line: #1f2c25; --line-strong: #33453a;
+    --paper: #0a120e; --paper-2: #070d0a; --paper-3: #14201a;
+    --brand: #e8c468; --brand-strong: #f1d488; --brand-tint: #241d0c; --brand-line: #4a3a14; --brand-on-dark: #e8c468; --on-brand: #1a1405;
+    --ok: #4fd1a5; --ok-tint: #0f2a22; --ok-line: #1d4b3c;
+    --warn: #f2c26b; --warn-tint: #2b2210; --warn-line: #5a4519;
+    --bg: var(--paper); --bg-subtle: var(--paper-2); --text: var(--ink-900); --text-muted: var(--ink-600); --text-faint: var(--ink-500);
+    --focus: #e8c468; --night: #050907; --header-bg: rgb(7 13 10 / 0.88); --tint-mix: 20%; --accent-lift: 50%;
+    --shadow: 0 4px 16px rgb(0 0 0 / 0.4); --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.6);
+  }
+  :global(.product--glow .logo .logo__bar--accent) { fill: #8a5a0f; }
+  :global(.product.product--glow .product-scope .eyebrow) { color: #e8c468; }
   .gr-title, .gr-h3 { font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; font-weight: 600; letter-spacing: -0.01em; }
   .gr-h3 { font-size: var(--fs-md); }
   :global(.product--glow .p-hero h1) { font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; letter-spacing: -0.015em; }
@@ -195,20 +212,14 @@ const mechanics = [
   @keyframes gr-float { from { transform: translateY(0); opacity: 0.45; } to { transform: translateY(-18px); opacity: 0.9; } }
   @media (max-width: 760px) { .gr-glow { opacity: 0.4; } }
 
-  .gr-beta { background: #fbf3dc; border-bottom: 1px solid #efdca6; }
+  .gr-beta { background: #221c0c; border-bottom: 1px solid #4a3a14; }
   .gr-beta__inner { display: flex; gap: var(--s-4); align-items: center; padding-block: var(--s-4); }
-  .gr-beta p { margin: 0; font-size: var(--fs-sm); color: #4a3a12; }
-  .gr-beta a { color: #7a4e00; }
-  @media (prefers-color-scheme: dark) {
-    .gr-beta { background: #221c0c; border-bottom-color: #4a3a14; }
-    .gr-beta p { color: #eadbb0; }
-    .gr-beta a { color: #f2c26b; }
-    .gr-steps__icon { box-shadow: 0 0 0 1px #2c4a36; }
-  }
+  .gr-beta p { margin: 0; font-size: var(--fs-sm); color: #eadbb0; }
+  .gr-beta a { color: #f2c26b; }
 
   .gr-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s-4); }
   .gr-steps li { margin: 0; padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper); }
-  .gr-steps__icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: var(--s-4); border-radius: 50%; background: #0b1611; color: #e8c468; }
+  .gr-steps__icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: var(--s-4); border-radius: 50%; background: #0b1611; color: #e8c468; box-shadow: 0 0 0 1px #2c4a36, 0 0 20px rgb(232 196 104 / 0.14); }
   .gr-steps__num { display: block; font-size: var(--fs-xs); color: var(--text-faint); margin-bottom: var(--s-1); }
   .gr-steps h3 { font-size: var(--fs-base); }
   .gr-steps p { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
@@ -221,8 +232,23 @@ const mechanics = [
   .gr-feed h4 { margin: var(--s-2) 0; }
   .empty-state h4 { margin: 0; }
 
-  .gr-play { background: #0b1611; color: #b6c8bc; }
+  /* Glooms watching from the dark. */
+  .gr-eyes span { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #ff3b30; box-shadow: 16px 0 0 #ff3b30, 0 0 14px 3px rgb(255 59 48 / 0.5), 16px 0 14px 3px rgb(255 59 48 / 0.5); opacity: 0.75; }
+  .gr-eyes span:nth-child(1) { left: 46%; top: 24%; }
+  .gr-eyes span:nth-child(2) { left: 57%; top: 66%; scale: 0.7; }
+  .gr-eyes span:nth-child(3) { left: 68%; top: 34%; scale: 0.55; }
+  .gr-eyes span:nth-child(4) { left: 95%; top: 14%; scale: 0.6; }
+  @media (prefers-reduced-motion: no-preference) {
+    .gr-eyes span { animation: gr-blink 6s infinite; }
+    .gr-eyes span:nth-child(2) { animation-duration: 7.5s; animation-delay: -2s; }
+    .gr-eyes span:nth-child(3) { animation-duration: 9s; animation-delay: -5s; }
+    .gr-eyes span:nth-child(4) { animation-duration: 8s; animation-delay: -4s; }
+  }
+  @keyframes gr-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.08); } }
+  @media (max-width: 760px) { .gr-eyes { display: none; } }
+
+  .gr-play { position: relative; overflow: hidden; border-top: 1px solid var(--line); background: #050907; color: #b6c8bc; }
   .gr-play h2 { color: #fff; font-size: var(--fs-lg); margin-bottom: var(--s-2); }
   .gr-play p { margin: 0; }
-  .gr-play__inner { display: flex; justify-content: space-between; align-items: center; gap: var(--s-5); flex-wrap: wrap; }
+  .gr-play__inner { position: relative; display: flex; justify-content: space-between; align-items: center; gap: var(--s-5); flex-wrap: wrap; }
 </style>

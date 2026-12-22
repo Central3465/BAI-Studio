@@ -11,13 +11,14 @@ interface Props {
   lead: string;
   /** "dark" for products whose identity suits a dark hero (e.g. games). */
   tone?: 'light' | 'dark';
+  themeColor?: string;
 }
-const { slug, title, lead, tone = 'light' } = Astro.props;
+const { slug, title, lead, tone = 'light', themeColor } = Astro.props;
 const p = getProduct(slug);
 const idx = products.findIndex((x) => x.slug === slug);
 const next = products[(idx + 1) % products.length];
 ---
-<BaseLayout title={p.name} description={p.summary} image={p.ogImage} bodyClass={`product product--${p.slug}`}>
+<BaseLayout title={p.name} description={p.summary} image={p.ogImage} themeColor={themeColor} bodyClass={`product product--${p.slug}`}>
   <div class="product-scope" style={`--p-accent:${p.theme.accent};--p-accent-ink:${p.theme.accentInk};--p-tint:${p.theme.tint}`}>
     <section class:list={['p-hero', `p-hero--${tone}`]}>
       <slot name="hero-bg" />
