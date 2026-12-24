@@ -1,0 +1,89 @@
+---
+import AccountLayout from '../../layouts/AccountLayout.astro';
+import Alert from '../../components/account/Alert.astro';
+import { createSession, safeNext } from '../../server/auth';
+import { challengeUser, checkSignInCode, endChallenge, isMethod, sendEmailCode, twoFactorMethods } from '../../server/twoFactor';
+import { emailEnabled } from '../../server/mail';
+import { field } from '../../server/forms';
+export const prerender = false;
+
+const { accountsEnabled, user } = Astro.locals;
+const params = Astro.url.searchParams;
+const next = safeNext(params.get('next'));
+if (accountsEnabled && user) return Astro.redirect(next, 303);
+
+const pending = accountsEnabled ? challengeUser(Astro.cookies) : null;
+const methods = pending ? twoFactorMethods(pending.id) : [];
+if (accountsEnabled && (!pending || !methods.length)) {
+  endChallenge(Astro.cookies);
+  return Astro.redirect(`/account/sign-in?${new URLSearchParams({ notice: 'expired', next })}`, 303);
+}
+
+const wanted = params.get('method');
+const method = isMethod(wanted) && methods.includes(wanted) ? wanted : methods[0];
+const notice = params.get('notice');
+const LIMIT = 'Too many codes have been sent. Use the most recent one, or wait 15 minutes and try again.';
+let error = notice === 'limit' ? LIMIT : '';
+
+if (pending && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (field(form, 'action', 20) === 'send') {
+    if (methods.includes('email') && emailEnabled()) {
+      const sent = sendEmailCode(pending.id, 'sign-in');
+      return Astro.redirect(`/account/verify?${new URLSearchParams({ method: 'email', notice: sent ? 'sent' : 'limit', next })}`, 303);
+    }
+  } else {
+    const result = checkSignInCode(pending.id, method, field(form, 'code', 20).replace(/\s/g, ''));
+    if (result === 'ok') {
+      endChallenge(Astro.cookies);
+      createSession(pending.id, Astro.cookies, Astro.url.protocol === 'https:');
+      return Astro.redirect(next, 303);
+    }
+    error =
+      result === 'limited'
+        ? 'Too many attempts. Please wait 15 minutes and try again.'
+        : method === 'app'
+          ? 'That code isn’t right. Each code works once, so wait for a new one and try again.'
+          : 'That code is wrong or has expired. Check you’re using the most recent email.';
+  }
+  Astro.response.status = 400;
+}
+const emailDown = method === 'email' && !emailEnabled();
+---
+<AccountLayout title="Verify it’s you" bare>
+  <div class="auth panel">
+    <h1>Verify it’s you</h1>
+    {emailDown ? (
+      <Alert><p>We can’t send email codes at the moment. Please try again later.</p></Alert>
+    ) : (
+      <>
+        <p class="muted">
+          {method === 'app' ? 'Enter the 6-digit code from your authenticator app.' : `Enter the 6-digit code we emailed to ${pending?.email}. It works for 10 minutes.`}
+        </p>
+        {error ? <Alert><p>{error}</p></Alert> : notice === 'sent' && <Alert tone="ok"><p>We’ve sent you a code. Check your spam folder if it doesn’t arrive.</p></Alert>}
+        <form method="post" class="form-stack" novalidate>
+          <div class="field">
+            <label for="code">Verification code</label>
+            <input class="input mono" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required autofocus />
+          </div>
+          <button class="btn" type="submit">Verify and sign in</button>
+        </form>
+      </>
+    )}
+    {methods.includes('email') && emailEnabled() && (
+      <form method="post" class="auth__alt small">
+        <input type="hidden" name="action" value="send" />
+        <button class="link-btn" type="submit">{method === 'email' ? 'Send a new code' : 'Email me a code instead'}</button>
+      </form>
+    )}
+    {method === 'email' && methods.includes('app') && (
+      <p class="auth__alt small"><a href={`/account/verify?${new URLSearchParams({ method: 'app', next })}`}>Use my authenticator app instead</a></p>
+    )}
+    <p class="auth__alt small muted">Lost access to your codes? Ask an administrator to turn off two-factor authentication for your account.</p>
+  </div>
+</AccountLayout>
+
+<style>
+  .auth h1 { font-size: var(--fs-xl); margin-bottom: var(--s-2); }
+  .auth__alt { margin: var(--s-5) 0 0; }
+</style>

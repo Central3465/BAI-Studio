@@ -142,6 +142,27 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX patch_notes_product ON patch_notes(product, published);
   `,
+  // v5 — two-factor authentication (authenticator app and email codes)
+  `
+  ALTER TABLE users ADD COLUMN totp_secret TEXT;                       -- base32; NULL when the app is off
+  ALTER TABLE users ADD COLUMN totp_last_step INTEGER NOT NULL DEFAULT 0; -- stops a code being used twice
+  ALTER TABLE users ADD COLUMN email_2fa INTEGER NOT NULL DEFAULT 0;
+
+  CREATE TABLE two_factor_challenges (   -- password accepted, second step outstanding
+    id TEXT PRIMARY KEY,                 -- SHA-256 of the cookie token
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TEXT NOT NULL
+  );
+  CREATE INDEX two_factor_challenges_user ON two_factor_challenges(user_id);
+
+  CREATE TABLE two_factor_pending (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    purpose TEXT NOT NULL,               -- sign-in, setup-email or setup-app
+    value TEXT NOT NULL,                 -- SHA-256 of an emailed code, or a new app's secret
+    expires_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, purpose)
+  );
+  `,
 ];
 
 function migrate(d: DatabaseSync) {

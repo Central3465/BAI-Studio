@@ -1,0 +1,140 @@
+---
+import AccountLayout from '../../layouts/AccountLayout.astro';
+import Alert from '../../components/account/Alert.astro';
+import { destroyOtherSessions, rateLimited, verifyPassword } from '../../server/auth';
+import {
+  appSetup, confirmSetup, emailSetupPending, isMethod, sendEmailCode, startAppSetup, turnOff, twoFactorMethods, type Method,
+} from '../../server/twoFactor';
+import { getDb } from '../../server/db';
+import { emailEnabled } from '../../server/mail';
+import { field } from '../../server/forms';
+export const prerender = false;
+
+const { accountsEnabled, user } = Astro.locals;
+if (accountsEnabled && !user) return Astro.redirect('/account/sign-in?next=/account/security', 303);
+
+const NOTICES: Record<string, string> = {
+  on: 'Two-factor authentication is on. You’ve been signed out on your other devices.',
+  off: 'That method has been turned off.',
+};
+const notice = NOTICES[Astro.url.searchParams.get('notice') ?? ''];
+const active = user && accountsEnabled ? twoFactorMethods(user.id) : [];
+const LIMITED = 'Too many attempts. Please wait 15 minutes and try again.';
+let error = '';
+let errorFor: Method | undefined;
+
+if (accountsEnabled && user && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = field(form, 'action', 20);
+  const method = field(form, 'method', 10);
+  if (isMethod(method)) {
+    errorFor = method;
+    const on = active.includes(method);
+    if (action === 'confirm') {
+      const result = on ? 'wrong' : confirmSetup(user.id, method, field(form, 'code', 20).replace(/\s/g, ''));
+      if (result === 'ok') {
+        destroyOtherSessions(user.id, Astro.cookies); // they signed in without a second step
+        return Astro.redirect('/account/security?notice=on', 303);
+      }
+      error = result === 'limited' ? LIMITED : 'That code is wrong or has expired.';
+    } else if (action === 'start' || action === 'off') {
+      const { password_hash } = getDb()!.prepare('SELECT password_hash FROM users WHERE id = ?').get(user.id) as { password_hash: string };
+      if (rateLimited(`2fa-password:${user.id}`)) error = LIMITED;
+      else if (!verifyPassword(field(form, 'password', 200), password_hash)) error = 'Your password is incorrect.';
+      else if (action === 'off') {
+        if (on) turnOff(user.id, method);
+        return Astro.redirect('/account/security?notice=off', 303);
+      } else if (on) return Astro.redirect('/account/security', 303);
+      else if (method === 'app') {
+        startAppSetup(user.id);
+        return Astro.redirect('/account/security?setup=app', 303);
+      } else if (!emailEnabled()) error = 'Email codes aren’t available at the moment.';
+      else if (!sendEmailCode(user.id, 'setup-email')) error = 'Too many codes have been sent. Please wait 15 minutes and try again.';
+      else return Astro.redirect('/account/security?setup=email', 303);
+    }
+  }
+  Astro.response.status = 400;
+}
+
+const setup = Astro.url.searchParams.get('setup');
+const app = user && accountsEnabled && setup === 'app' && !active.includes('app') ? appSetup(user.id, user.email) : null;
+const emailSetup = Boolean(user && accountsEnabled && setup === 'email' && !active.includes('email') && emailSetupPending(user.id));
+
+const cards = [
+  { method: 'app', title: 'Authenticator app', text: 'Get codes from an app such as Google Authenticator, Microsoft Authenticator or 1Password. This is the more secure option.', available: true, settingUp: app !== null },
+  { method: 'email', title: 'Email codes', text: `We email a code to ${user?.email} when you sign in.`, available: emailEnabled(), settingUp: emailSetup },
+] as const;
+---
+<AccountLayout title="Security" lead="Two-factor authentication asks for a code as well as your password when you sign in, so a stolen password isn’t enough.">
+  {notice && !error && <Alert tone="ok"><p>{notice}</p></Alert>}
+  {setup && !app && !emailSetup && !error && <Alert><p>That set-up has expired. Please start again.</p></Alert>}
+  {active.length === 1 && <p class="small muted">Turn on both methods if you can. If you lose access to one, you can still sign in with the other.</p>}
+
+  {cards.map((c) => {
+    const on = active.includes(c.method);
+    const err = errorFor === c.method ? error : '';
+    const invalid = err ? { 'data-invalid': '' } : {};
+    return (
+      <section class="panel" aria-labelledby={`${c.method}-h`}>
+        <div class="panel__head">
+          <h2 id={`${c.method}-h`}>{c.title}</h2>
+          <span class:list={['pill', { 'pill--resolved': on }]}>{on ? 'On' : 'Off'}</span>
+        </div>
+        <p class="small muted">{c.text}</p>
+
+        {c.settingUp ? (
+          <>
+            {c.method === 'app' && app ? (
+              <div class="setup">
+                <svg class="qr" viewBox={`0 0 ${app.size} ${app.size}`} role="img" aria-label="QR code for your authenticator app" shape-rendering="crispEdges">
+                  <path fill="#fff" d={`M0 0h${app.size}v${app.size}H0z`} /><path fill="#000" d={app.path} />
+                </svg>
+                <div class="small">
+                  <p>Scan this with your authenticator app, then enter the 6-digit code it shows.</p>
+                  <p>Can’t scan it? Enter this key in the app instead:</p>
+                  <p class="mono key">{app.secret.match(/.{4}/g)!.join(' ')}</p>
+                </div>
+              </div>
+            ) : (
+              <p class="small">We’ve sent a 6-digit code to {user?.email}. Enter it to turn on email codes.</p>
+            )}
+            <form method="post" class="form-stack narrow" novalidate>
+              <input type="hidden" name="action" value="confirm" />
+              <input type="hidden" name="method" value={c.method} />
+              <div class="field" {...invalid}>
+                <label for={`${c.method}-code`}>Verification code</label>
+                <input class="input mono" id={`${c.method}-code`} name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required aria-describedby={`${c.method}-err`} />
+                <p class="error" id={`${c.method}-err`}>{err}</p>
+              </div>
+              <div class="btn-row">
+                <button class="btn" type="submit">Turn on</button>
+                <a class="btn btn--secondary" href="/account/security">Cancel</a>
+              </div>
+            </form>
+          </>
+        ) : !on && !c.available ? (
+          <p class="small">Email codes aren’t available at the moment.</p>
+        ) : (
+          <form method="post" action="/account/security" class="form-stack narrow">
+            <input type="hidden" name="action" value={on ? 'off' : 'start'} />
+            <input type="hidden" name="method" value={c.method} />
+            <div class="field" {...invalid}>
+              <label for={`${c.method}-pw`}>Enter your password to {on ? 'turn this off' : 'set this up'}</label>
+              <input class="input" id={`${c.method}-pw`} name="password" type="password" autocomplete="current-password" required aria-describedby={`${c.method}-err`} />
+              <p class="error" id={`${c.method}-err`}>{err}</p>
+            </div>
+            <div><button class:list={['btn', on ? 'btn--danger' : 'btn--secondary']} type="submit">{on ? 'Turn off' : 'Set up'}<span class="visually-hidden"> {c.title.toLowerCase()}</span></button></div>
+          </form>
+        )}
+      </section>
+    );
+  })}
+</AccountLayout>
+
+<style>
+  .narrow { max-width: 26rem; }
+  .setup { display: flex; flex-wrap: wrap; gap: var(--s-5); align-items: center; margin-bottom: var(--s-5); }
+  .setup > div { flex: 1 1 14rem; }
+  .qr { width: 200px; height: 200px; flex: none; border-radius: var(--radius); border: 1px solid var(--line); }
+  .key { overflow-wrap: anywhere; user-select: all; }
+</style>

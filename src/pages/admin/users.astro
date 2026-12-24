@@ -4,6 +4,7 @@ import Alert from '../../components/account/Alert.astro';
 import { requireAdmin } from '../../server/guard';
 import { getDb } from '../../server/db';
 import { ROLES, isRole } from '../../server/roles';
+import { resetTwoFactor } from '../../server/twoFactor';
 import { field } from '../../server/forms';
 import { formatDateTime, formatDay } from '../../lib/datetime';
 export const prerender = false;
@@ -31,6 +32,12 @@ if (accountsEnabled && user && Astro.request.method === 'POST') {
       else db.prepare('UPDATE users SET banned_at = NULL, ban_reason = NULL WHERE id = ?').run(id);
       return Astro.redirect(`/admin/users?notice=${action}ned${q ? `&q=${encodeURIComponent(q)}` : ''}`, 303);
     }
+  } else if (action === 'reset-2fa') {
+    if (!target) error = 'That change could not be made.';
+    else {
+      resetTwoFactor(id);
+      return Astro.redirect(`/admin/users?notice=reset-2fa${q ? `&q=${encodeURIComponent(q)}` : ''}`, 303);
+    }
   } else if (!target || !isRole(role)) error = 'That change could not be made.';
   else if (target.role === 'admin' && role !== 'admin' && admins <= 1) error = 'There must always be at least one administrator.';
   else {
@@ -41,14 +48,14 @@ if (accountsEnabled && user && Astro.request.method === 'POST') {
   Astro.response.status = 400;
 }
 
-const notice = { saved: 'Role updated.', banned: 'Account banned. It can still sign in but can’t submit requests.', unbanned: 'Ban lifted.' }[Astro.url.searchParams.get('notice') ?? ''];
+const notice = { saved: 'Role updated.', banned: 'Account banned. It can still sign in but can’t submit requests.', unbanned: 'Ban lifted.', 'reset-2fa': 'Two-factor authentication turned off for that account.' }[Astro.url.searchParams.get('notice') ?? ''];
 const users = accountsEnabled
   ? (getDb()!
       .prepare(
-        `SELECT u.id, u.name, u.email, u.role, u.created_at, u.banned_at, u.ban_reason, (SELECT COUNT(*) FROM requests r WHERE r.user_id = u.id) AS requests
+        `SELECT u.id, u.name, u.email, u.role, u.created_at, u.banned_at, u.ban_reason, (u.totp_secret IS NOT NULL OR u.email_2fa = 1) AS two_factor, (SELECT COUNT(*) FROM requests r WHERE r.user_id = u.id) AS requests
          FROM users u ${q ? 'WHERE u.name LIKE ? OR u.email LIKE ?' : ''} ORDER BY u.role = 'user', u.created_at DESC LIMIT 500`
       )
-      .all(...(q ? [`%${q}%`, `%${q}%`] : [])) as { id: number; name: string; email: string; role: string; created_at: string; banned_at: string | null; ban_reason: string | null; requests: number }[])
+      .all(...(q ? [`%${q}%`, `%${q}%`] : [])) as { id: number; name: string; email: string; role: string; created_at: string; banned_at: string | null; ban_reason: string | null; two_factor: number; requests: number }[])
   : [];
 ---
 <AccountLayout title="Users & roles" lead="Assign account tiers and manage bans. Staff roles route requests to that team's inbox; administrators see everything. Banned accounts can still sign in but can't submit requests, applications or replies.">
@@ -69,6 +76,13 @@ const users = accountsEnabled
               <td class="who">
                 <span class="who__name">{u.name}{u.id === user?.id && <span class="muted small"> (you)</span>}{u.banned_at && <> <span class="pill pill--danger">Banned</span></>}</span>
                 <span class="muted small">{u.email}</span>
+                {u.two_factor === 1 && (
+                  <form method="post" class="muted small">
+                    <input type="hidden" name="id" value={u.id} />
+                    <input type="hidden" name="action" value="reset-2fa" />
+                    2FA on · <button class="link-btn link-btn--danger" type="submit">Turn off<span class="visually-hidden"> two-factor authentication for {u.name}</span></button>
+                  </form>
+                )}
               </td>
               <td class="nowrap muted">{formatDay(u.created_at)}</td>
               <td>{u.requests}</td>

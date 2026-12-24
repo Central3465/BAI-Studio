@@ -38,6 +38,21 @@ export function sendPasswordChanged(to: string) {
   ]);
 }
 
+export function sendVerificationCode(to: string, code: string, minutes: number) {
+  send(to, `Your ${site.name} verification code`, [
+    `Your verification code is ${code}. It works once, for ${minutes} minutes.`,
+    `Don’t share this code with anyone. ${site.name} will never ask you for it.`,
+    `If you didn’t ask for this code, someone may know your password. Change it now: ${link('/account/forgot')}`,
+  ]);
+}
+
+export function sendTwoFactorChanged(to: string, what: string) {
+  send(to, `Security change to your ${site.name} account`, [
+    `${what} for your ${site.name} account.`,
+    `If you didn’t expect this, reset your password now: ${link('/account/forgot')}`,
+  ]);
+}
+
 /** Tell the requester about a staff reply or status change, without including the message itself. */
 export function notifyRequester(request: { id: number; user_id: number }, change: { reply: true } | { status: Status }) {
   const user = getDb()!.prepare('SELECT email, notify_email FROM users WHERE id = ?').get(request.user_id) as

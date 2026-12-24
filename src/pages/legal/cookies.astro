@@ -4,13 +4,14 @@ import { requestLink } from '../../data/site';
 ---
 <LegalLayout title="Cookie policy" lead="What cookies and similar technologies this website uses, and how you can control them.">
   <h2>Summary</h2>
-  <p><strong>This website sets no cookies unless you sign in.</strong> We don’t use analytics, advertising or social media tracking on bai.studio. If you sign in to an account, we set one strictly necessary cookie to keep you signed in. Strictly necessary cookies don’t require consent under PECR.</p>
+  <p><strong>This website sets no cookies unless you sign in.</strong> We don’t use analytics, advertising or social media tracking on bai.studio. If you sign in to an account, we set one strictly necessary cookie to keep you signed in, and briefly a second one if you use two-factor authentication. Strictly necessary cookies don’t require consent under PECR.</p>
 
   <h2>Cookies we use</h2>
   <table>
     <thead><tr><th scope="col">Name</th><th scope="col">Purpose</th><th scope="col">Duration</th></tr></thead>
     <tbody>
       <tr><td><code>bai_session</code></td><td>Keeps you signed in to your account. Set only when you sign in, and removed when you sign out. It is HTTP-only and can’t be read by scripts.</td><td>Up to 30 days</td></tr>
+      <tr><td><code>bai_2fa</code></td><td>Remembers that your password was accepted while you enter your verification code. Set only if you have turned on two-factor authentication, and removed once you have signed in. It is HTTP-only and can’t be read by scripts.</td><td>Up to 10 minutes</td></tr>
     </tbody>
   </table>
 

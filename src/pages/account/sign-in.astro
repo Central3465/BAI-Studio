@@ -2,6 +2,7 @@
 import AccountLayout from '../../layouts/AccountLayout.astro';
 import Alert from '../../components/account/Alert.astro';
 import { authenticate, createSession, rateLimited, safeNext } from '../../server/auth';
+import { sendEmailCode, startChallenge, twoFactorMethods } from '../../server/twoFactor';
 import { emailEnabled } from '../../server/mail';
 import { field, clientIp } from '../../server/forms';
 export const prerender = false;
@@ -11,7 +12,7 @@ const next = safeNext(Astro.url.searchParams.get('next'));
 if (accountsEnabled && user) return Astro.redirect(next, 303);
 
 const reset = Astro.url.searchParams.get('notice') === 'reset';
-let error = '';
+let error = Astro.url.searchParams.get('notice') === 'expired' ? 'Your sign-in timed out. Please sign in again.' : '';
 let email = '';
 if (accountsEnabled && Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
@@ -22,8 +23,17 @@ if (accountsEnabled && Astro.request.method === 'POST') {
   } else {
     const id = email && password ? authenticate(email, password) : null;
     if (id) {
-      createSession(id, Astro.cookies, Astro.url.protocol === 'https:');
-      return Astro.redirect(safeNext(field(form, 'next', 300)), 303);
+      const target = safeNext(field(form, 'next', 300));
+      const secure = Astro.url.protocol === 'https:';
+      const methods = twoFactorMethods(id);
+      if (methods.length) {
+        startChallenge(id, Astro.cookies, secure);
+        const params = new URLSearchParams({ next: target });
+        if (methods[0] === 'email' && emailEnabled()) params.set('notice', sendEmailCode(id, 'sign-in') ? 'sent' : 'limit');
+        return Astro.redirect(`/account/verify?${params}`, 303);
+      }
+      createSession(id, Astro.cookies, secure);
+      return Astro.redirect(target, 303);
     }
     error = 'The email address or password is incorrect.';
   }

@@ -37,6 +37,19 @@ DATABASE_URL=file:./data/bai.db ADMIN_EMAILS=you@example.com npm start
   sent and the "forgotten password" link is hidden.
 - `SITE_URL` — base address for links in emails; defaults to `https://bai.studio`.
 
+Two-factor authentication is optional for each account, under **Security**: an authenticator app
+(TOTP), codes by email, or both. Email codes need `SMTP_URL` and `MAIL_FROM`; if you later unset
+them, accounts that use only email codes can't sign in until email is back or their 2FA is turned
+off. There are no recovery codes: an admin can turn off someone's 2FA under **Users & roles**
+(check who is asking first). If the only admin is locked out, run this on the server:
+
+```bash
+node -e 'new (require("node:sqlite").DatabaseSync)(process.argv[1]).prepare("UPDATE users SET totp_secret = NULL, totp_last_step = 0, email_2fa = 0 WHERE email = ?").run(process.argv[2])' ./data/bai.db you@example.com
+```
+
+Authenticator secrets are stored unencrypted in the database (the server needs them to check
+codes), so protect the database file and its backups.
+
 Roles: `user`, `admin`, `legal`, `privacy`, `careers`, and one team per product
 (`travelut`, `headway`, `jamtime`, `glow`, `wanted`). Requests are routed by category:
 general/business → admin, support → the chosen product's team, privacy → privacy,
