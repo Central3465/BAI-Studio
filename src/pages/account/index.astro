@@ -132,6 +132,7 @@ const invalid = (k: string) => (errors[k] ? { 'data-invalid': '' } : {});
   {user && (
     <section class="panel" aria-labelledby="set-h">
       <h2 id="set-h">Account settings</h2>
+      <p class="small muted">Add a second step to signing in from <a href="/account/security">security settings</a>.</p>
       <div class="settings">
         <form method="post" class="form-stack">
           <input type="hidden" name="action" value="profile" />

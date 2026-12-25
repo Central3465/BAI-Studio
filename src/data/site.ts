@@ -21,7 +21,7 @@ export const site = {
   },
 
   /** Date the current policy documents were last reviewed (ISO). */
-  policiesUpdated: '2026-12-22',
+  policiesUpdated: '2026-12-24',
 };
 
 export type NavLink = { label: string; href: string; description?: string };

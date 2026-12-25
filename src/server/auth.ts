@@ -31,7 +31,7 @@ let dummyHash: string | undefined;
 const DUMMY_HASH = () => (dummyHash ??= hashPassword(crypto.randomBytes(16).toString('hex')));
 
 // ---------- Sessions ----------
-const sha256 = (s: string) => crypto.createHash('sha256').update(s).digest('hex');
+export const sha256 = (s: string) => crypto.createHash('sha256').update(s).digest('hex');
 
 export function createSession(userId: number, cookies: AstroCookies, secure: boolean) {
   const db = getDb()!;
@@ -63,10 +63,18 @@ export function destroySession(cookies: AstroCookies) {
   cookies.delete(SESSION_COOKIE, { path: '/' });
 }
 
+/** Signs the account out everywhere except this browser. */
+export function destroyOtherSessions(userId: number, cookies: AstroCookies) {
+  const token = cookies.get(SESSION_COOKIE)?.value ?? '';
+  getDb()!.prepare('DELETE FROM sessions WHERE user_id = ? AND id <> ?').run(userId, sha256(token));
+}
+
 export function pruneExpiredSessions() {
   const now = new Date().toISOString();
   getDb()?.prepare('DELETE FROM sessions WHERE expires_at < ?').run(now);
   getDb()?.prepare('DELETE FROM password_resets WHERE expires_at < ?').run(now);
+  getDb()?.prepare('DELETE FROM two_factor_challenges WHERE expires_at < ?').run(now);
+  getDb()?.prepare('DELETE FROM two_factor_pending WHERE expires_at < ?').run(now);
 }
 
 // ---------- Accounts ----------
@@ -139,6 +147,7 @@ export function setPassword(userId: number, password: string) {
     db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, userId);
     db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId);
     db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(userId);
+    db.prepare('DELETE FROM two_factor_challenges WHERE user_id = ?').run(userId); // these passed the old password
   });
   sendPasswordChanged((db.prepare('SELECT email FROM users WHERE id = ?').get(userId) as { email: string }).email);
 }

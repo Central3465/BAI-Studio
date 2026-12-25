@@ -33,7 +33,9 @@ import { site, requestLink } from '../../data/site';
     team and administrators; they are deleted if you delete your account.
     Account passwords are never stored in readable form — only a one-way scrypt hash. Messages from our teams are
     shown in your account. We may email you to say that a request has been updated, without including the message
-    itself; you can turn this off in your account settings. We also email you about password resets and changes.
+    itself; you can turn this off in your account settings. We also email you about password resets and
+    changes to your account’s security. If you turn on two-factor authentication, we store which methods you use and, for
+    an authenticator app, the key it shares with us; we email you verification codes if you choose email codes.
   </p>
   <p>
     We take enquiries only through requests submitted from an account on this website, so we can route them to the
@@ -45,7 +47,7 @@ import { site, requestLink } from '../../data/site';
   </p>
 
   <h2 id="cookies">4. Cookies and analytics</h2>
-  <p>This website does not use advertising, tracking or analytics cookies. If you sign in, one strictly necessary session cookie keeps you signed in. See our <a href="/legal/cookies">cookie policy</a>.</p>
+  <p>This website does not use advertising, tracking or analytics cookies. If you sign in, one strictly necessary session cookie keeps you signed in; if you use two-factor authentication, a second short-lived one is set while you enter your code. See our <a href="/legal/cookies">cookie policy</a>.</p>
 
   <h2 id="sharing">5. Who we share information with</h2>
   <p>We do not sell personal information. We share it only with:</p>
