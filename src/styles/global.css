@@ -441,6 +441,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: var(--s-7) 0; }
 .badge--plain::before { display: none; }
 .badge--live { color: var(--ok); background: var(--ok-tint); border-color: var(--ok-line); }
 .badge--beta { color: var(--warn); background: var(--warn-tint); border-color: var(--warn-line); }
+.badge--paused { color: #fff; background: #b91c1c; border-color: #b91c1c; }
 .badge--oss { color: var(--brand); background: var(--brand-tint); border-color: var(--brand-line); }
 
 /* ---------- Callouts & notices ---------- */

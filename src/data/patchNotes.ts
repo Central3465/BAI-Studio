@@ -15,4 +15,5 @@ export type PatchNote = {
 export const patchNotes: Record<string, PatchNote[]> = {
   glow: [],
   wanted: [],
+  'escape-baron-von-toast': [],
 };

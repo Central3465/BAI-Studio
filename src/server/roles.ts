@@ -10,6 +10,7 @@ export const ROLES = {
   jamtime: 'JamTime team',
   glow: 'Glow team',
   wanted: 'WANTED team',
+  'escape-baron-von-toast': 'Escape Baron Von Toast team',
 } as const;
 
 export type Role = keyof typeof ROLES;
@@ -27,6 +28,7 @@ export const TEAM_LABELS: Record<string, string> = {
   jamtime: 'JamTime team',
   glow: 'Glow team',
   wanted: 'WANTED team',
+  'escape-baron-von-toast': 'Escape Baron Von Toast team',
 };
 
 export const CATEGORIES = {
@@ -46,6 +48,7 @@ export const PRODUCTS = {
   jamtime: 'JamTime',
   glow: 'Glow',
   wanted: 'WANTED',
+  'escape-baron-von-toast': 'Escape Baron Von Toast',
 } as const;
 export const isProduct = (p: unknown): p is keyof typeof PRODUCTS => typeof p === 'string' && p in PRODUCTS;
 

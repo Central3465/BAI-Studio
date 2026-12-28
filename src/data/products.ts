@@ -12,20 +12,25 @@ export type Product = {
   name: string;
   category: string;
   summary: string;
-  status: 'Live' | 'Beta' | 'Open source' | 'In development';
+  status: 'Live' | 'Beta' | 'Open source' | 'In development' | 'New' | 'Paused';
   /** CSS custom property values for the product's complementary identity. */
   theme: { accent: string; accentInk: string; tint: string };
   icon: string;
   highlights: string[];
   links: ProductLink[];
-  /** Set for games: where to play. Also lists the product on /games. */
+  /** Lists the product on /games. */
+  game?: boolean;
+  /** For games: where to play. Leave unset while a game is private or its link is unconfirmed. */
   playUrl?: string;
+  /** For paused products: shown wherever the product is promoted. */
+  pausedNote?: string;
   /** Social preview image in /public, if the product has its own. */
   ogImage?: OgImage;
 };
 
 /** Roblox experience URLs. Glow was formerly called Glowroot Hollow. */
 export const glowRobloxUrl = 'https://www.roblox.com/games/85870653760592/Glow';
+/** Private while WANTED is revamped. To relaunch, restore `playUrl`, `links` and `status` below. */
 export const wantedRobloxUrl = 'https://www.roblox.com/games/118180891967097/WANTED';
 
 export const products: Product[] = [
@@ -79,6 +84,7 @@ export const products: Product[] = [
     icon: 'ghost',
     highlights: ['Survival horror', 'Hunted by the Glooms', 'Special abilities', 'Beta updates'],
     links: [{ label: 'Play on Roblox', href: glowRobloxUrl }],
+    game: true,
     playUrl: glowRobloxUrl,
     ogImage: { src: '/og/glow.jpg', width: 768, height: 400, alt: 'Glow: Survive the Hollow. A dying tree with one last light stands over a dark forest full of watching eyes.' },
   },
@@ -88,17 +94,34 @@ export const products: Product[] = [
     category: 'Roblox game',
     summary:
       'An open-city chase game on Roblox. Steal cars, build a bounty and outrun the police in eight-minute free-for-all rounds where the most cash wins.',
-    status: 'Live',
+    status: 'Paused',
     theme: { accent: '#B91C1C', accentInk: '#ffffff', tint: '#FEF2F2' },
     icon: 'car',
     highlights: ['Five-star police pursuits', 'Player bounties', 'PC, mobile and gamepad', 'Cosmetic-only shop'],
-    links: [{ label: 'Play on Roblox', href: wantedRobloxUrl }],
-    playUrl: wantedRobloxUrl,
+    links: [],
+    game: true,
+    pausedNote:
+      'WANTED is paused and has been made private while we revamp it. Some of its features were rushed, so we’re taking the time to rework them properly. It can’t be played on Roblox for now.',
     ogImage: { src: '/og/wanted.jpg', width: 768, height: 403, alt: 'A red car speeding away from police cars in WANTED' },
+  },
+  {
+    slug: 'escape-baron-von-toast',
+    name: 'Escape Baron Von Toast',
+    category: 'Roblox game',
+    summary: 'Our newest Roblox game. Can you escape Baron Von Toast?',
+    status: 'New',
+    theme: { accent: '#9A3412', accentInk: '#ffffff', tint: '#FFF7ED' },
+    icon: 'sparkle',
+    highlights: ['New on Roblox'],
+    links: [],
+    game: true,
   },
 ];
 
-export const games = products.filter((p) => p.playUrl);
+/** Paused games are listed last. */
+export const games = products
+  .filter((p) => p.game)
+  .sort((a, b) => Number(a.status === 'Paused') - Number(b.status === 'Paused'));
 
 export const getProduct = (slug: string) => {
   const p = products.find((x) => x.slug === slug);

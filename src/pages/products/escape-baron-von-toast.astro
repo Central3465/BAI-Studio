@@ -1,0 +1,28 @@
+---
+import ProductLayout from '../../layouts/ProductLayout.astro';
+import Icon from '../../components/Icon.astro';
+import PatchNotes from '../../components/PatchNotes.astro';
+import { getProduct } from '../../data/products';
+import { requestLink } from '../../data/site';
+
+const { playUrl } = getProduct('escape-baron-von-toast');
+---
+<ProductLayout
+  slug="escape-baron-von-toast"
+  title="Can you escape Baron Von Toast?"
+  lead="Escape Baron Von Toast is our newest Roblox game."
+>
+  <Fragment slot="actions">
+    {playUrl && <a href={playUrl} class="btn p-btn" target="_blank" rel="noopener">Play on Roblox <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>}
+    <a href={requestLink('support', 'escape-baron-von-toast')} class="btn btn--secondary">Send feedback</a>
+  </Fragment>
+
+  <section class="section" id="updates" aria-labelledby="updates-title">
+    <div class="container container--narrow">
+      <p class="eyebrow">Updates</p>
+      <h2 id="updates-title">Patch notes</h2>
+      <h3 class="visually-hidden">All versions</h3>
+      <PatchNotes product="escape-baron-von-toast" />
+    </div>
+  </section>
+</ProductLayout>

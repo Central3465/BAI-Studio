@@ -11,7 +11,7 @@ const news = defineCollection({
     summary: z.string(),
     date: z.coerce.date(),
     category: z.enum(newsCategories),
-    product: z.enum(['travelut', 'headway', 'jamtime', 'glow', 'wanted']).optional(),
+    product: z.enum(['travelut', 'headway', 'jamtime', 'glow', 'wanted', 'escape-baron-von-toast']).optional(),
     draft: z.boolean().default(false),
   }),
 });

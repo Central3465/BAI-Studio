@@ -8,8 +8,11 @@ import getaway from '../../assets/games/wanted/getaway.png';
 import cityChase from '../../assets/games/wanted/city-chase.png';
 import shootout from '../../assets/games/wanted/shootout.png';
 import surrounded from '../../assets/games/wanted/surrounded.png';
-import { wantedRobloxUrl } from '../../data/products';
+import Notice from '../../components/Notice.astro';
+import { getProduct } from '../../data/products';
 import { requestLink } from '../../data/site';
+
+const { pausedNote } = getProduct('wanted');
 
 const loop = [
   { icon: 'car', title: 'Steal a car', text: 'Take a hatchback, taxi, van, sports car or even a police car, and learn to drift it.' },
@@ -41,9 +44,15 @@ const controls = [
   <div slot="hero-bg" class="wt-lights" aria-hidden="true"></div>
   <Image slot="hero-media" class="p-hero__art" src={getaway} widths={[480, 768]} sizes="(max-width: 960px) 100vw, 580px" alt="A red car speeding away from police cars through the city" loading="eager" />
   <Fragment slot="actions">
-    <a href={wantedRobloxUrl} class="btn wt-btn" target="_blank" rel="noopener">Play on Roblox <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
-    <a href="#how-to-play" class="btn btn--outline-light">How to play</a>
+    <a href="#paused" class="btn wt-btn">Why WANTED is paused</a>
+    <a href="#how-to-play" class="btn btn--outline-light">How it played</a>
   </Fragment>
+
+  <section class="section section--tight" id="paused" aria-label="WANTED is paused">
+    <div class="container">
+      <Notice tone="warn"><p><strong>Paused for a revamp.</strong> {pausedNote}</p><p>The details below describe the game before the pause and may change.</p></Notice>
+    </div>
+  </section>
 
   <section class="section" id="how-to-play">
     <div class="container">
@@ -107,7 +116,7 @@ const controls = [
       <div class="card card--flat">
         <span class="icon-tile"><Icon name="users" /></span>
         <h2 class="wt-h3">Feedback & support</h2>
-        <p>Found a bug or have an idea? Tell the team through our <a href={requestLink('support', 'wanted')}>product support form</a>.</p>
+        <p>Have an idea for the revamp? Tell the team through our <a href={requestLink('support', 'wanted')}>product support form</a>.</p>
         <p class="small muted">WANTED is played on Roblox and is subject to Roblox's own Terms of Use and community standards, including its rules for younger players.</p>
       </div>
     </div>
@@ -125,10 +134,10 @@ const controls = [
   <section class="section section--tight wt-play">
     <div class="container wt-play__inner">
       <div>
-        <h2>Ready to run?</h2>
-        <p>Jump into a round on Roblox.</p>
+        <h2>WANTED is paused</h2>
+        <p>It’s private on Roblox while we revamp it.</p>
       </div>
-      <a href={wantedRobloxUrl} class="btn wt-btn" target="_blank" rel="noopener">Play on Roblox <Icon name="external" size={16} /><span class="visually-hidden"> (opens in a new tab)</span></a>
+      <a href="/games" class="btn wt-btn">See our other games</a>
     </div>
   </section>
 </ProductLayout>

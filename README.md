@@ -51,7 +51,8 @@ Authenticator secrets are stored unencrypted in the database (the server needs t
 codes), so protect the database file and its backups.
 
 Roles: `user`, `admin`, `legal`, `privacy`, `careers`, and one team per product
-(`travelut`, `headway`, `jamtime`, `glow`, `wanted`). Requests are routed by category:
+(`travelut`, `headway`, `jamtime`, `glow`, `wanted`,
+`escape-baron-von-toast`). Requests are routed by category:
 general/business → admin, support → the chosen product's team, privacy → privacy,
 legal → legal, careers (applications) → careers. Staff see and reply to their team's
 inbox at `/staff`; admins see everything and can manage news posts, game patch notes and
